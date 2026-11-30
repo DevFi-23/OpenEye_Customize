@@ -4887,7 +4887,7 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
   `2026-11-30_wght_send/`, chỉ đo, không sửa RTL / Python): (1) luồng DMA weight chở bản sao cho từng cluster: chỉ 1/2–1/8 số làn khác nhau,
   bit DMA = 2,0–10,7 lần số weight × 12 bit (MNIST đã huấn luyện 3,58 lần weight 8 bit), định dạng 12 bit chỉ là hệ số 1,5; (2) mỗi lượt bộ đệm
   gửi lại 96 hàng weight vào PE (Conv 14×14×16→32: 112 lượt, 98 chu kỳ / lượt = 42 % pha tính toán, 7×7×32→32: 46 %), trong lúc đó **0 % PE
-  đang tính**; phần gửi iact (73 chu kỳ) chạy song song và cũng chặn; (3) mỗi PE có 1 RAMB18 mà SPad weight chỉ dùng 2,3 / 18 kbit. Đề xuất ba
+  đang tính**; phần gửi iact (73 chu kỳ) chạy song song và cũng chặn; (3) mỗi PE có 1 RAMB18E2 chỉ chứa SPad weight: Vivado 256 × 24 = 6.144 / 18.432 bit (33 %), chiếm cả hai cổng (A 256 × 18 + B 256 × 6) (đính chính: bản đầu ghi 2,3 kbit, rồi 4,6 kbit). Đề xuất ba
   bậc: (1) DMA chỉ chở làn khác nhau, 8 bit, gói liền (−67…−94 % bit weight; MNIST khoảng −14 %), (2) weight 8 bit gốc trong PE, nạp một lần mỗi
   layer vào RAMB18 + SPad iact đệm đôi (mỗi layer conv −31…−34 %; chỉ phần weight −8 %), (3) nạp trước W1. P1-A bỏ, phần 8 bit nằm trong bậc 1.
 - **2026-11-30: Verilator so với Icarus** (`doc/experiments/2026-11-30_verilator.md`): một layer dev (32.725 chu kỳ) khớp từng chu kỳ ở cả hai;
@@ -4902,3 +4902,20 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
   `IACT_SPARSITY_EN` / `WGHT_SPARSITY_EN` (mặc định = `SPARSITY_EN`), PE tái cấu trúc thành khối theo toán hạng (khối iact, khối weight, khối
   MAC / psum, một FSM) thay cho hai FSM sparse / dense; các bước S1 (tách ngoài PE, khớp từng chu kỳ) → S2 (PE theo khối) → S3 (bật iact sparse +
   weight dense 8 bit) → S4 (các bước tốc độ). Yosys: `data_pipeline_wght` sparse 257 LUT / 146 FF so với dense 107 / 69 mỗi PE.
+- **2026-11-30: thiết kế giao tiếp P-B** (`doc/experiments/2026-11-30_pe_b_interface.md`, chỉ thiết kế, không sửa RTL / Python): PE tách thành
+  `pe_ctrl` (FSM theo lượt, giữ IDLE / WAIT_SEND / SEND / EMPTY như hôm nay, thêm DRAIN), `pe_iact_unit` (luồng token {giá trị, index từ trường
+  overhead của IACT DATA SPad, last}, FIFO sâu 2), `pe_wght_unit` (luồng beat {PM weight, địa chỉ psum, mặt nạ làn, last}; dense: đầu cột =
+  index × ⌈M0/PM⌉, không chu kỳ trống; CSC: giữ cho bản (1,1)), `pe_mac_unit` (pipeline beat → ghi psum 2 chu kỳ, chuyển tiếp khoảng cách
+  1 và 2 bắt buộc, #46). Chọn bằng define `USE_PE_B` qua macro `PE_MODULE` sẵn có, PE cũ làm chuẩn so sánh. Kế hoạch kiểm theo khối,
+  5 câu hỏi O1–O5 cần trả lời trước khi viết RTL.
+- **2026-11-30: kiểm các góp ý cho thiết kế P-B và trả lời O1–O5** (`doc/experiments/2026-11-30_pe_b_interface.md` mục 10–11, thư mục
+  `2026-11-30_pe_b_checks/`: probe chỉ quan sát `probe_tags.py` / `probe_ready.py` / `probe_psum.py`, mô hình `fifo_model.py`, TCL chỉ đọc
+  `ram_pe.tcl` + `ram_pe_excerpt.txt`; RTL không đổi):
+  - O1: tag của IACT DATA SPad = vị trí 0-based = chỉ số cột weight; SPad địa chỉ weight lưu con trỏ cuối, nên "− 1" chỉ là địa chỉ đọc con
+    trỏ đầu, và địa chỉ dense = cột × ⌈M0/PM⌉.
+  - O2: bỏ `SERIAL = 0` khỏi `pe_b`. O4: PE không có logic riêng cho FC / GEMM ngoài `raw_wght`.
+  - O5: ghi psum cuối ở +1, đọc ra sớm nhất ở +5, nên bỏ trạng thái DRAIN.
+  - O3: Vivado 1 RAMB18E2 / PE, 256 × 24, 33 % bit, cả hai cổng đã dùng.
+  - 3.2: số lần ghi psum ≠ số MAC (ghi khi beat không hợp lệ; 1.566 lần ghi bị chặn ở M0 = 2), bất biến đúng là theo từng địa chỉ.
+  - 3.3: hai đường chuyển tiếp cùng khớp 92 / 174 chu kỳ, RTL đã ưu tiên kết quả mới nhất.
+  - 3.4: FIFO sâu 2 với quyết định đọc qua thanh ghi: 0 chu kỳ trống, 0 lỗi trên 136 tổ hợp, có cả backpressure.

@@ -52,9 +52,9 @@ Mỗi hàng của bộ đệm có một làn 24 bit cho mỗi cặp (cluster, h�
 
 ### 1.3 Bên trong PE
 
-- SPad weight là 96 word × 24 bit = 2.304 bit, gồm 2 ô {overhead 4, giá trị 8}. Weight thật có 95–99,7 % số khác 0, nên 4 bit overhead gần như không bao giờ có ích. Bỏ qua weight 0 chỉ lợi 0–26 chu kỳ mỗi mạng MNIST (bước 2 ngày 18/11).
+- SPad weight có 192 word × 24 bit = 4.608 bit (RTL `WGHT_DATA_WORDS` = 192; Python lấp tới 96 word = 192 weight), mỗi word gồm 2 ô {overhead 4, giá trị 8}. (Đính chính 30/11: bản đầu ghi nhầm 96 word = 2.304 bit.) Weight thật có 95–99,7 % số khác 0, nên 4 bit overhead gần như không bao giờ có ích. Bỏ qua weight 0 chỉ lợi 0–26 chu kỳ mỗi mạng MNIST (bước 2 ngày 18/11).
 - Ngoài ra còn SPad địa chỉ weight (đếm ô theo cột) và logic giải mã overhead (`data_pipeline_wght.v`). Hai thứ này cũng là nguồn của #22, #47, #48 và lý do PE không làm được `PARALLEL_MACS` khác 2.
-- Theo báo cáo Vivado 22/11, mỗi PE có **1 RAMB18 (18 kbit), mà SPad weight chỉ dùng 2,3 kbit của nó**.
+- Theo báo cáo Vivado 22/11, mỗi PE có **1 RAMB18E2 (18 kbit)**, chỉ chứa SPad dữ liệu weight. Theo `report_ram_utilization` trên checkpoint đã route (`2026-11-30_pe_b_checks/ram_pe_excerpt.txt`), bộ nhớ là 256 × 24, dùng 6.144 / 18.432 bit (33 %), và **chiếm cả hai cổng** (A 256 × 18 + B 256 × 6). Vì vậy còn dung lượng bit nhưng không còn cổng rảnh; với weight 8 bit (word 16 bit, một cổng) thì cổng B được giải phóng.
 
 ## 2. Thiết kế lại (thay P1-A), ba bậc
 

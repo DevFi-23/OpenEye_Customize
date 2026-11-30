@@ -1,0 +1,16 @@
+| D | variant | backpressure | runs | errors | max bubbles (no backpressure) | first beat at cycle |
+|---:|---|---|---:|---:|---:|---|
+| 1 | comb | none | 136 | 0 | 0 | [3] |
+| 1 | comb | 30 % | 408 | 0 | - | - |
+| 1 | reg | none | 136 | 0 | 15 | [3] |
+| 1 | reg | 30 % | 408 | 0 | - | - |
+| 2 | comb | none | 136 | 0 | 0 | [3] |
+| 2 | comb | 30 % | 408 | 0 | - | - |
+| 2 | reg | none | 136 | 0 | 0 | [3] |
+| 2 | reg | 30 % | 408 | 0 | - | - |
+| 3 | comb | none | 136 | 0 | 0 | [3] |
+| 3 | comb | 30 % | 408 | 0 | - | - |
+| 3 | reg | none | 136 | 0 | 0 | [3] |
+| 3 | reg | 30 % | 408 | 0 | - | - |
+
+D = 2, reg: cfg_wpc 1: 0 bubbles over 16 tokens; cfg_wpc 2: 0 bubbles over 16 tokens; cfg_wpc 3: 0 bubbles over 16 tokens; cfg_wpc 4: 0 bubbles over 16 tokens

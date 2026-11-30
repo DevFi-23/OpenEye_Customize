@@ -1,0 +1,41 @@
+# Excerpt of ram_pe.rpt (Vivado 2024.2, report_ram_utilization -detail on the routed checkpoint of 2026-11-22 fix51, xczu7ev), produced by ram_pe.tcl
+1. Summary
+----------
+
++--------------------------+------------+-----------+-------+-----------+
+| Memory Type              | Total Used | Available | Util% | Inferred% |
++--------------------------+------------+-----------+-------+-----------+
+| URAM                     |         12 |        96 | 12.50 |    100.00 |
+|  URAM288                 |         12 |           |       |    100.00 |
+| BlockRAM                 |        188 |       312 | 60.26 |    100.00 |
+|  RAMB36E2                |        164 |           |       |    100.00 |
+|  RAMB18E2                |         48 |           |       |    100.00 |
+| LUTMs as Distributed RAM |       2220 |    101760 |  2.18 |    100.00 |
+|  LUTMs as RAM64X1S       |        384 |           |       |    100.00 |
+|  LUTMs as RAM32X1S       |        384 |           |       |    100.00 |
+|  LUTMs as RAM32M16       |       1064 |           |       |    100.00 |
+|  LUTMs as RAM32M         |        388 |           |       |    100.00 |
++--------------------------+------------+-----------+-------+-----------+
+*  Each RAMB18 is calculated as 0.5 BlockRAM
+**  Tables 2, 3, 4 and 5 cover RAMs inferred by Vivado Synthesis using XPMs or RTL inference
+***  XRAMs are not reported for detailed tables
+
+
+2. Memory Description
+
+## the weight data SPad of one PE (cluster 0 0, column 1, row 0); every PE has the same
+| Memory Name                                                                                                                             | Array Size | Memory Type | Port 1 Dimension / Map | Port 2 Dimension / Map |
++-----------------------------------------------------------------------------------------------------------------------------------------+------------+-------------+------------------------+------------------------+
+| OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/weight_data_SPad/ram/impl/gen_write_lane[0].mem      |       6144 | RAM_SP      | 256x24                 |                        |
+|  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/weight_data_SPad/ram/impl/gen_write_lane[0].mem_reg |       6144 |             |  A:A:256x18 B:B:256x6  |                        |
+| Memory Name                                                                                                                             | Primitive | Available Bits | Used Bits | Bit Util% | A Depth | A Depth Avail | A Depth Util% | A Width | A Width Avail | A Width Util% | B Depth | B Depth Avail | B Depth Util% | B Width | B Width Avail | B Width Util% |
++-----------------------------------------------------------------------------------------------------------------------------------------+-----------+----------------+-----------+-----------+---------+---------------+---------------+---------+---------------+---------------+---------+---------------+---------------+---------+---------------+---------------+
+| OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/weight_data_SPad/ram/impl/gen_write_lane[0].mem      |           |                |           |           |         |               |               |         |               |               |         |               |               |         |               |               |
+|  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/weight_data_SPad/ram/impl/gen_write_lane[0].mem_reg | RAMB18E2  |          18432 |      6144 |     33.33 |     256 |          1024 |         25.00 |      18 |            18 |        100.00 |     256 |          1024 |         25.00 |       6 |            18 |         33.33 |
+
+## memories mapped to block RAM inside that PE
+######## block RAM primitives inside OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe
+OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/weight_data_SPad/ram/impl/gen_write_lane[0].mem_reg  RAMB18E2  READ_WIDTH_A=18 WRITE_WIDTH_A=18 READ_WIDTH_B=18 WRITE_WIDTH_B=18 RAM_MODE=
+
+
+## RAMB18E2 count in the design: 192 lines naming a PE weight data SPad (3 tables x 48 PEs)
