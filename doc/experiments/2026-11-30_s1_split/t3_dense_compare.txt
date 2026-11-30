@@ -1,0 +1,3 @@
+identical 16, different 0, missing 0 (of 16)
+doc/perf/paper_table3_2026-11-18_dense status: {'PASS': 16}
+doc/experiments/2026-11-30_s1_split/t3_dense status: {'PASS': 16}

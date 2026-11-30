@@ -1,0 +1,254 @@
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[1-1] ======================== 1 passed in 233.98s (0:03:53) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[1-8] ======================== 1 passed in 234.20s (0:03:54) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[1-2] ======================== 1 passed in 235.63s (0:03:55) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[2-2] ======================== 1 passed in 237.29s (0:03:57) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[2-8] ======================== 1 passed in 238.36s (0:03:58) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[2-1] ======================== 1 passed in 239.22s (0:03:59) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact3_ch1-1-8] ======================== 1 passed in 239.98s (0:03:59) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact3_ch1-1-1] ======================== 1 passed in 241.14s (0:04:01) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact1_ch4-1-8] ======================== 1 passed in 239.12s (0:03:59) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact1_ch4-1-1] ======================== 1 passed in 240.28s (0:04:00) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact3_ch1-2-1] ======================== 1 passed in 243.69s (0:04:03) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact3_ch1-2-8] ======================== 1 passed in 243.51s (0:04:03) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact1_ch4-2-1] ======================== 1 passed in 247.14s (0:04:07) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact1_ch4-2-8] ======================== 1 passed in 247.26s (0:04:07) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_ramp_writeback[4-20] ======================== 1 passed in 244.99s (0:04:04) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_ramp_writeback[4-32] ======================== 1 passed in 245.73s (0:04:05) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_ramp_writeback[8-20] ======================== 1 passed in 246.43s (0:04:06) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_ramp_writeback[8-32] ======================== 1 passed in 245.87s (0:04:05) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_input_mapping[1-3] ======================== 1 passed in 234.88s (0:03:54) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_input_mapping[1-1] ======================== 1 passed in 237.81s (0:03:57) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_input_mapping[4-3] ======================== 1 passed in 236.12s (0:03:56) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_input_mapping[4-1] ======================== 1 passed in 238.53s (0:03:58) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_channel_order ======================== 1 passed in 243.85s (0:04:03) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_single_channel_writeback[1] ======================== 1 passed in 241.36s (0:04:01) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_input[1-1] ======================== 1 passed in 233.47s (0:03:53) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_input[1-4] ======================== 1 passed in 232.92s (0:03:52) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_input[3-1] ======================== 1 passed in 233.44s (0:03:53) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_single_channel_writeback[3] ======================== 1 passed in 241.82s (0:04:01) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_ramp[1-3] ======================== 1 passed in 233.50s (0:03:53) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_input[3-4] ======================== 1 passed in 236.46s (0:03:56) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_bias_order[2_kernels] ============================== 1 passed in 14.23s ==============================
+test/cocotb_fpga/test_conv_const.py::test_conv_bias_order[4_kernels] ============================== 1 passed in 13.95s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-1] ============================== 1 passed in 13.21s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-2] ============================== 1 passed in 13.02s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-3] ============================== 1 passed in 14.51s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-4] ============================== 1 passed in 14.59s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-5] ============================== 1 passed in 16.49s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-8] ============================== 1 passed in 16.87s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-1] ============================== 1 passed in 14.19s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-2] ============================== 1 passed in 13.61s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-3] ============================== 1 passed in 14.84s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-4] ============================== 1 passed in 14.83s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-5] ============================== 1 passed in 19.45s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-8] ============================== 1 passed in 19.83s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_mnist_conv[conv1_28x28_c1_f32] ======================== 1 passed in 103.59s (0:01:43) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_ramp[1-4] ======================== 1 passed in 227.42s (0:03:47) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_ramp[3-3] ======================== 1 passed in 229.25s (0:03:49) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_ramp[3-4] ======================== 1 passed in 228.60s (0:03:48) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_writeback ======================== 1 passed in 236.74s (0:03:56) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[8x4_c8_f4] ============================== 1 passed in 23.54s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[8x4_c8_f64] ============================== 1 passed in 58.94s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[8x4_c32_f32] ========================= 1 passed in 90.61s (0:01:30) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_mnist_conv1_with_padding ======================== 1 passed in 200.17s (0:03:20) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[20x8_c1_f8] ============================== 1 passed in 31.20s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[8x4_c64_f64] ======================== 1 passed in 295.64s (0:04:55) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[40x8_c1_f8] ============================== 1 passed in 36.48s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[8x4_c1_f64] ============================== 1 passed in 36.36s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[28x28_c1_f32] ======================== 1 passed in 188.43s (0:03:08) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_mnist_conv[conv3_7x7_c64_f64] ======================== 1 passed in 444.69s (0:07:24) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[14x14_c32_f32] ======================== 1 passed in 427.54s (0:07:07) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_mnist_conv[conv2_14x14_c32_f64] ======================== 1 passed in 665.91s (0:11:05) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_trained_mnist_conv[conv1_28x28_c1_f32] ======================== 1 passed in 161.93s (0:02:41) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_layer[row_stationary-3-4-3-2-32-32-1] ======================== 1 passed in 229.70s (0:03:49) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[mnist_conv2_14x14_c32_f64] ======================== 1 passed in 651.33s (0:10:51) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_trained_mnist_conv[conv3_7x7_c64_f64] ======================== 1 passed in 321.46s (0:05:21) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_layer[row_stationary-3-4-3-2-32-32-2] ======================== 1 passed in 235.44s (0:03:55) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_layer[output_stationary-3-4-3-2-32-32-1] ======================== 1 passed in 235.00s (0:03:55) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_trained_mnist_conv[conv2_14x14_c32_f64] ======================== 1 passed in 463.82s (0:07:43) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_ten_outputs[1-1] ======================== 1 passed in 226.98s (0:03:46) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_layer[output_stationary-3-4-3-2-32-32-2] ======================== 1 passed in 253.64s (0:04:13) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_ten_outputs[1-2] ======================== 1 passed in 228.63s (0:03:48) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_ten_outputs[2-1] ======================== 1 passed in 229.32s (0:03:49) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_ten_outputs[2-2] ======================== 1 passed in 231.09s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_36_activations[1-1] ======================== 1 passed in 231.82s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_36_activations[1-2] ======================== 1 passed in 232.96s (0:03:52) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_36_activations[2-1] ======================== 1 passed in 231.61s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[1-1-row_stationary-1] ======================== 1 passed in 231.75s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[1-1-row_stationary-2] ======================== 1 passed in 230.99s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[1-1-row_stationary-4] ======================== 1 passed in 228.79s (0:03:48) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[1-1-output_stationary-1] ======================== 1 passed in 231.25s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[1-1-output_stationary-2] ======================== 1 passed in 231.13s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[1-1-output_stationary-4] ======================== 1 passed in 231.18s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[2-2-row_stationary-1] ======================== 1 passed in 232.50s (0:03:52) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[2-2-row_stationary-2] ======================== 1 passed in 230.36s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[2-2-row_stationary-4] ======================== 1 passed in 233.13s (0:03:53) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[2-2-output_stationary-1] ======================== 1 passed in 233.54s (0:03:53) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[2-2-output_stationary-2] ======================== 1 passed in 233.91s (0:03:53) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_k_tiles[1] ======================== 1 passed in 228.72s (0:03:48) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_activation_banks[2-2-output_stationary-4] ======================== 1 passed in 232.53s (0:03:52) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_k_tiles[2] ======================== 1 passed in 232.32s (0:03:52) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_pe_rows[row_stationary-1-4-48-1-1] ======================== 1 passed in 230.88s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_pe_rows[row_stationary-4-1-36-1-1] ======================== 1 passed in 231.73s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_pe_rows[row_stationary-1-4-48-2-2] ======================== 1 passed in 235.04s (0:03:55) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_pe_rows[row_stationary-4-1-36-2-2] ======================== 1 passed in 228.19s (0:03:48) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_pe_rows[output_stationary-1-4-48-1-1] ======================== 1 passed in 229.01s (0:03:49) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_pe_rows[output_stationary-4-1-36-1-1] ======================== 1 passed in 230.05s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_pe_rows[output_stationary-1-4-48-2-2] ======================== 1 passed in 232.15s (0:03:52) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_unequal_pe_rows[output_stationary-4-1-36-2-2] ======================== 1 passed in 230.67s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_equal_banks_multirow[1-36] ======================== 1 passed in 232.26s (0:03:52) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_one_pe_row_multirow_single_tile[row_stationary-1] ======================== 1 passed in 229.43s (0:03:49) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_equal_banks_multirow[4-48] ======================== 1 passed in 234.66s (0:03:54) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_one_pe_row_multirow_single_tile[row_stationary-4] ======================== 1 passed in 230.58s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_one_pe_row_multirow_single_tile[output_stationary-1] ======================== 1 passed in 230.40s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_one_pe_row_multirow_single_tile[output_stationary-4] ======================== 1 passed in 230.91s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_four_pe_rows_shared_bank_multirow[16] ======================== 1 passed in 235.68s (0:03:55) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_padding[31] ======================== 1 passed in 232.19s (0:03:52) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_dense_four_pe_rows_shared_bank_multirow[32] ======================== 1 passed in 235.85s (0:03:55) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_padding[63] ======================== 1 passed in 234.27s (0:03:54) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[row_stationary-1-K4-N4] ======================== 1 passed in 230.71s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[row_stationary-1-K8-N8] ======================== 1 passed in 231.17s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[row_stationary-1-K8-N4] ======================== 1 passed in 230.08s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[row_stationary-1-K4-N8] ======================== 1 passed in 234.63s (0:03:54) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[row_stationary-1-K16-N16] ======================== 1 passed in 237.41s (0:03:57) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[row_stationary-2-K4-N4] ======================== 1 passed in 230.16s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[row_stationary-2-K8-N8] ======================== 1 passed in 230.03s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[row_stationary-2-K4-N8] ======================== 1 passed in 231.34s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[row_stationary-2-K8-N4] ======================== 1 passed in 230.31s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[output_stationary-1-K4-N4] ======================== 1 passed in 228.10s (0:03:48) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[row_stationary-2-K16-N16] ======================== 1 passed in 235.62s (0:03:55) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[output_stationary-1-K8-N8] ======================== 1 passed in 229.91s (0:03:49) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[output_stationary-1-K4-N8] ======================== 1 passed in 231.42s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[output_stationary-1-K8-N4] ======================== 1 passed in 231.65s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[output_stationary-2-K4-N4] ======================== 1 passed in 230.44s (0:03:50) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[output_stationary-1-K16-N16] ======================== 1 passed in 236.83s (0:03:56) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[output_stationary-2-K8-N8] ======================== 1 passed in 231.29s (0:03:51) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[output_stationary-2-K4-N8] ======================== 1 passed in 232.88s (0:03:52) =========================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[output_stationary-2-K8-N4] ======================== 1 passed in 230.86s (0:03:50) =========================
+test/cocotb_fpga/test_nets.py::test_mnist[MNIST-0-3-4-3-8-1-0-0] ======================= 1 passed, 11 warnings in 33.13s ========================
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[k16_n8_n10] ============================== 1 passed in 11.04s ==============================
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[k64_n10_n10] ============================== 1 passed in 11.97s ==============================
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[k256_n32_n10] ============================== 1 passed in 17.08s ==============================
+test/cocotb_fpga/test_gemm_layer.py::test_gemm_split_k_shapes[output_stationary-2-K16-N16] ======================== 1 passed in 238.69s (0:03:58) =========================
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[k16_n64_n10] ============================== 1 passed in 16.92s ==============================
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[k1568_n32_n10] ============================== 1 passed in 50.85s ==============================
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[k64_n8_n10_psum2] ============================== 1 passed in 13.02s ==============================
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[mlp] ============================== 1 passed in 18.31s ==============================
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[k64_n8_n10_cr1] ============================== 1 passed in 13.72s ==============================
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[k64_n8_n10_iact3] ============================== 1 passed in 16.07s ==============================
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[k64_n32_n10_cr4] ============================== 1 passed in 23.62s ==============================
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[mlp_cr4] ============================== 1 passed in 22.77s ==============================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_single] ============================== 1 passed in 14.34s ==============================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_stack] ============================== 1 passed in 15.67s ==============================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_stack_w14] ============================== 1 passed in 24.77s ==============================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[2-6] ======================== 1 passed in 256.10s (0:04:16) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[2-8] ======================== 1 passed in 257.05s (0:04:17) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[4-8] ======================== 1 passed in 256.14s (0:04:16) =========================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_pool_conv_w8] ============================== 1 passed in 23.99s ==============================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_pool_conv_w6] ============================== 1 passed in 23.50s ==============================
+test/cocotb_fpga/test_int8_clamp.py::test_int8_clamp[sat_conv_stack] ============================== 1 passed in 28.52s ==============================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_stack_c16] ========================= 1 passed in 67.92s (0:01:07) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[4-6] ======================== 1 passed in 262.80s (0:04:22) =========================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_pool_conv_x2] ============================== 1 passed in 46.87s ==============================
+test/cocotb_fpga/test_int8_clamp.py::test_int8_clamp[relu_conv_stack] ============================== 1 passed in 29.66s ==============================
+test/cocotb_fpga/test_int8_clamp.py::test_int8_clamp[relu_sat_conv_stack] ============================== 1 passed in 29.75s ==============================
+test/cocotb_fpga/test_int8_clamp.py::test_int8_clamp[relu_sat_dense_chain] ============================== 1 passed in 24.47s ==============================
+test/cocotb_fpga/test_int8_clamp.py::test_int8_clamp[relu_sat_conv_pool_conv] ============================== 1 passed in 29.54s ==============================
+test/cocotb_fpga/test_int8_clamp.py::test_int8_clamp[sat_conv_stack_psum2] ============================== 1 passed in 22.92s ==============================
+test/cocotb_fpga/test_int8_clamp.py::test_int8_clamp[relu_mlp] ============================== 1 passed in 24.84s ==============================
+test/cocotb_fpga/test_empty_pass.py::test_empty_pass[conv_first_pass] ============================== 1 passed in 22.17s ==============================
+test/cocotb_fpga/test_empty_pass.py::test_empty_pass[conv_middle_pass] ============================== 1 passed in 25.47s ==============================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[leaky_conv_stack] ============================== 1 passed in 29.44s ==============================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[leaky_round_conv_stack] ============================== 1 passed in 30.76s ==============================
+test/cocotb_fpga/test_empty_pass.py::test_empty_pass[dense_zero_block] ============================== 1 passed in 42.64s ==============================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[leaky_dense_chain] ============================== 1 passed in 25.26s ==============================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[round_relu_conv_stack] ============================== 1 passed in 30.40s ==============================
+test/cocotb_fpga/test_int8_clamp.py::test_int8_clamp[relu_sat_conv_stack_c16] ======================== 1 passed in 106.78s (0:01:46) =========================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[table_conv_stack] ============================== 1 passed in 31.38s ==============================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[table_round_conv_stack] ============================== 1 passed in 30.53s ==============================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[table_conv_pool_conv] ============================== 1 passed in 30.37s ==============================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[table_conv_stack_psum2] ============================== 1 passed in 23.38s ==============================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[table_keep_mlp] ============================== 1 passed in 23.44s ==============================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[table_dense_chain] ============================== 1 passed in 24.38s ==============================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[table_conv_stack_dma32] ============================== 1 passed in 31.56s ==============================
+test/cocotb_fpga/test_int8_clamp.py::test_int8_clamp[relu_paper_network] ======================== 1 passed in 536.76s (0:08:56) =========================
+test/cocotb_fpga/test_activation_rtl.py::test_activation_rtl[table_paper_network] ======================== 1 passed in 543.52s (0:09:03) =========================
+test/cocotb_fpga/test_real_model.py::test_real_model[0] ======================== 1 passed in 1420.55s (0:23:40) ========================
+test/cocotb_fpga/test_real_model.py::test_real_model[1] ======================== 1 passed in 1490.17s (0:24:50) ========================
+test/cocotb_fpga/test_real_model.py::test_real_model_activation[leaky_relu-0] ======================== 1 passed in 1636.83s (0:27:16) ========================
+test/cocotb_fpga/test_cluster_rows1.py::test_cluster_rows1[dense32_10_x2] ============================== 1 passed in 18.14s ==============================
+test/cocotb_fpga/test_real_model.py::test_real_model_activation[leaky_relu-1] ======================== 1 passed in 1670.31s (0:27:50) ========================
+test/cocotb_fpga/test_cluster_rows1.py::test_cluster_rows1[dense1568_32_10_x2] ============================== 1 passed in 39.93s ==============================
+test/cocotb_fpga/test_cluster_rows1.py::test_cluster_rows1[dense1568_32_10_x4] ========================= 1 passed in 72.99s (0:01:12) =========================
+test/cocotb_fpga/test_cluster_rows1.py::test_cluster_rows1[conv14_c32_x2] ======================== 1 passed in 379.92s (0:06:19) =========================
+test/cocotb_fpga/test_cluster_rows1.py::test_cluster_rows1[paper_x2_y3] ======================== 1 passed in 399.73s (0:06:39) =========================
+test/cocotb_fpga/test_real_model.py::test_real_model_activation[silu-0] ======================== 1 passed in 1714.66s (0:28:34) ========================
+test/cocotb_fpga/test_quant_mantissa.py::test_quant_mantissa[mant17_conv_stack] ========================= 1 passed in 60.39s (0:01:00) =========================
+test/cocotb_fpga/test_quant_mantissa.py::test_quant_mantissa[mant24_conv_stack] ============================== 1 passed in 59.29s ==============================
+test/cocotb_fpga/test_quant_mantissa.py::test_quant_mantissa[mant24_dense_chain] ============================== 1 passed in 47.65s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[single_8x8] ============================== 1 passed in 42.08s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[single_4x8] ============================== 1 passed in 44.71s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[single_12x8] ============================== 1 passed in 49.96s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[single_7x7] ============================== 1 passed in 39.84s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[single_7x8_glbp2] ============================== 1 passed in 33.30s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[single_24x8] ============================== 1 passed in 55.49s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[stack_8x8] ============================== 1 passed in 52.05s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[stack_14x8] ============================== 1 passed in 47.76s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[stack_16x14] ============================== 1 passed in 58.05s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[conv_dense_8x8] ============================== 1 passed in 42.81s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[conv_dense_16x14] ============================== 1 passed in 53.78s ==============================
+test/cocotb_fpga/test_stride.py::test_stride2[conv_pool_conv_28] ========================= 1 passed in 82.59s (0:01:22) =========================
+test/cocotb_fpga/test_real_model.py::test_real_model_activation[silu-1] ======================== 1 passed in 1907.46s (0:31:47) ========================
+test/cocotb_fpga/test_dense_mode.py::test_dense[single_c4_f2] ======================== 1 passed in 238.74s (0:03:58) =========================
+test/cocotb_fpga/test_dense_mode.py::test_dense[single_c4_f4] ======================== 1 passed in 242.97s (0:04:02) =========================
+test/cocotb_fpga/test_dense_mode.py::test_dense[single_c8_f8] ======================== 1 passed in 245.47s (0:04:05) =========================
+test/cocotb_fpga/test_dense_mode.py::test_dense[single_c4_f16] ======================== 1 passed in 246.82s (0:04:06) =========================
+test/cocotb_fpga/test_dense_mode.py::test_dense[single_c16_f16] ======================== 1 passed in 258.79s (0:04:18) =========================
+test/cocotb_fpga/test_dense_mode.py::test_dense[stack_c4_f4_glbp2] ======================== 1 passed in 241.12s (0:04:01) =========================
+test/cocotb_fpga/test_dense_mode.py::test_dense[stack_c4_f4] ======================== 1 passed in 252.30s (0:04:12) =========================
+test/cocotb_fpga/test_dense_mode.py::test_dense[conv_pool_conv_c2_f8] ======================== 1 passed in 253.52s (0:04:13) =========================
+test/cocotb_fpga/test_real_model.py::test_real_model_activation[hardswish-0] ======================== 1 passed in 1597.25s (0:26:37) ========================
+test/cocotb_fpga/test_real_model.py::test_real_model_activation[hardswish-1] ======================== 1 passed in 1557.89s (0:25:57) ========================
+test/cocotb_fpga/test_dense_mode.py::test_dense[stack_c4_f16] ======================== 1 passed in 272.44s (0:04:32) =========================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter[single_c4_f16] ======================== 1 passed in 253.26s (0:04:13) =========================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter[single_c4_f4] ======================== 1 passed in 238.91s (0:03:58) =========================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter[single_c4_f16_cr1] ======================== 1 passed in 251.52s (0:04:11) =========================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter[single_c4_f16_cr4] ======================== 1 passed in 261.37s (0:04:21) =========================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter[stack_c4_f4_glbp2] ======================== 1 passed in 249.61s (0:04:09) =========================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter[stack_c4_f16] ======================== 1 passed in 288.78s (0:04:48) =========================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter[conv_pool_conv_c2_f8] ======================== 1 passed in 259.26s (0:04:19) =========================
+test/cocotb_fpga/test_dense_mode.py::test_dense_trained_mnist ======================== 1 passed in 628.47s (0:10:28) =========================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter[single_c4_f16_dense] ======================== 1 passed in 250.24s (0:04:10) =========================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter[stack_c4_f16_dense] ======================== 1 passed in 276.80s (0:04:36) =========================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k64_n40] ============================== 1 passed in 18.86s ==============================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k64_n34] ============================== 1 passed in 19.60s ==============================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k16_n64] ============================== 1 passed in 19.77s ==============================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter_off[single_c4_f16_off] ======================== 1 passed in 245.27s (0:04:05) =========================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k64_n100] ============================== 1 passed in 34.45s ==============================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter_off[conv_pool_conv_c2_f8_off] ======================== 1 passed in 252.01s (0:04:12) =========================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k64_n40_cr1] ============================== 1 passed in 20.60s ==============================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k64_n40_cr4] ============================== 1 passed in 29.96s ==============================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k64_n40_iact3] ============================== 1 passed in 23.90s ==============================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k64_n40_psum2] ============================== 1 passed in 17.81s ==============================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k64_n40_dense] ============================== 1 passed in 21.61s ==============================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k64_n32_n40] ============================== 1 passed in 25.69s ==============================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k64_n64_n40] ============================== 1 passed in 31.59s ==============================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout[k1568_n40] ======================== 1 passed in 126.98s (0:02:06) =========================
+test/cocotb_fpga/test_bug49.py::test_bug49[paper_relu_cr2_x2_y3] ======================== 1 passed in 307.91s (0:05:07) =========================
+test/cocotb_fpga/test_bug49.py::test_bug49[paper_relu_cr2_x2_y4] ======================== 1 passed in 373.66s (0:06:13) =========================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout_gemm[cx1_k64_n40] ======================== 1 passed in 275.42s (0:04:35) =========================
+test/cocotb_fpga/test_cluster_columns1.py::test_cluster_columns1[cr4_4x4_c4_f8] ======================== 1 passed in 241.93s (0:04:01) =========================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout_gemm[pm1_k64_n40] ======================== 1 passed in 282.06s (0:04:42) =========================
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout_gemm[os_k64_n40] ======================== 1 passed in 281.10s (0:04:41) =========================
+test/cocotb_fpga/test_cluster_columns1.py::test_cluster_columns1[cr4_6x2_c1_f16] ======================== 1 passed in 245.48s (0:04:05) =========================
+test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter_trained_mnist ======================== 1 passed in 767.94s (0:12:47) =========================
+test/cocotb_fpga/test_cluster_columns1.py::test_cluster_columns1[cr4_4x8_c16_f8] ======================== 1 passed in 250.75s (0:04:10) =========================
+test/cocotb_fpga/test_cluster_columns1.py::test_cluster_columns1[cr2_8x4_c4_f16] ======================== 1 passed in 245.99s (0:04:05) =========================
+test/cocotb_fpga/test_cluster_columns1.py::test_cluster_columns1[cr8_8x4_c4_f16] ======================== 1 passed in 258.83s (0:04:18) =========================
+test/cocotb_fpga/test_cluster_columns1.py::test_cluster_columns1[cr2_4x4_c4_f8] ======================== 1 passed in 242.75s (0:04:02) =========================
+test/cocotb_fpga/test_dense_input.py::test_dense_input[k4096_cr2] ======================== 1 passed in 285.85s (0:04:45) =========================
+test/cocotb_fpga/test_dense_input.py::test_dense_input[k6001_cr2] ======================== 1 passed in 302.10s (0:05:02) =========================
+test/cocotb_fpga/test_dense_input.py::test_dense_input[k4096_cr1] ======================== 1 passed in 251.77s (0:04:11) =========================
+test/cocotb_fpga/test_dense_input.py::test_dense_input[k8136_cr2] ======================== 1 passed in 311.93s (0:05:11) =========================
+test/cocotb_fpga/test_dense_input.py::test_dense_input[k4096_cr4] ======================== 1 passed in 305.98s (0:05:05) =========================
+test/cocotb_fpga/test_dense_input.py::test_dense_input[conv_flatten4096] ======================== 1 passed in 353.44s (0:05:53) =========================

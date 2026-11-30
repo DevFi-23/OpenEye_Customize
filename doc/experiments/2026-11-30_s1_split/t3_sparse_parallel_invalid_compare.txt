@@ -1,0 +1,9 @@
+DIFF paper_cr1_x2_y3.json total 201915 -> 0; layer 0 compute 16758 -> None; layer 0 convert_iact 971 -> None; layer 0 load_bias 8 -> None; layer 0 load_config 17 -> None; layer 0 load_iact 100 -> None
+DIFF paper_cr1_x4_y3.json total 122108 -> 0; layer 0 compute 9582 -> None; layer 0 convert_iact 1091 -> None; layer 0 load_bias 8 -> None; layer 0 load_config 17 -> None; layer 0 load_iact 100 -> None
+MISSING paper_cr2_x2_y3.json
+MISSING paper_cr2_x4_y3.json
+DIFF paper_cr4_x2_y3.json total 86514 -> 86612; layer 0 compute 4798 -> 4657; layer 2 compute 22337 -> 22356; layer 4 compute 10880 -> 11156; layer 5 compute 2239 -> 2186; layer 6 readout 14 -> 11
+DIFF paper_cr4_x4_y3.json total 56489 -> 56382; layer 0 compute 2406 -> 2333; layer 2 compute 11166 -> 11156; layer 4 compute 7188 -> 7220; layer 5 compute 2239 -> 2186; layer 6 readout 14 -> 11
+identical 10, different 4, missing 2 (of 16)
+doc/perf/paper_table3_2026-11-18 status: {'PASS': 16}
+doc/experiments/2026-11-30_s1_split/t3_sparse status: {'FAIL (iact after L0,1,2,3,4,5)': 3, 'FAIL': 2, 'PASS': 11}

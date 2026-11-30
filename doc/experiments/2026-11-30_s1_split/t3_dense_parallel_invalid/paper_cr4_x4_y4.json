@@ -1,0 +1,276 @@
+{
+ "config": {
+  "LAYER": "PAPER_MNIST",
+  "NUM_FILTERS": "4",
+  "KERNEL_SIZE_X": "3",
+  "KERNEL_SIZE_Y": "3",
+  "INPUT_SIZE_X": "8",
+  "INPUT_SIZE_Y": "28",
+  "INPUT_CHANNELS": "1",
+  "STRIDE": "1",
+  "OPENEYE_SEED": "1",
+  "DMA_BITWIDTH": 64,
+  "DATA_PSUM_BITWIDTH": 20,
+  "CLUSTER_ROWS": 4,
+  "CLUSTER_COLUMNS": 2,
+  "NUM_GLB_IACT": 1,
+  "NUM_GLB_WGHT": 4,
+  "NUM_GLB_PSUM": 4,
+  "QUANT_AMOUNT": "32",
+  "CLOCK_NS": 10,
+  "MEMORY": {
+   "name": "ideal (legacy driver)"
+  }
+ },
+ "total_cycles": 0,
+ "layer_starts": [
+  0,
+  7645,
+  10264,
+  30383,
+  31826
+ ],
+ "phases": {},
+ "layers": [
+  {
+   "index": 0,
+   "start_cycle": 0,
+   "phases": {},
+   "total_cycles": 0,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 28,
+    "iact_size_y": 28,
+    "channels": 1,
+    "filters": 16,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 0,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "none",
+     "round": false,
+     "keep_table": false
+    },
+    "input": {
+     "values": 784,
+     "zeros": 0,
+     "negatives": 401
+    },
+    "weights": {
+     "values": 144,
+     "zeros": 5,
+     "layout": "csc"
+    }
+   },
+   "activation_cycles": 3590
+  },
+  {
+   "index": 1,
+   "start_cycle": 7645,
+   "phases": {},
+   "total_cycles": 0,
+   "info": {
+    "name": "Pooling",
+    "iact_size_x": 28,
+    "iact_size_y": 28,
+    "channels": 16,
+    "filters": 1,
+    "kernel": [],
+    "stride": 2,
+    "skip_iact": 1,
+    "send_values_out": 1,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "none",
+     "round": false,
+     "keep_table": false
+    },
+    "input": {
+     "values": 12544,
+     "zeros": 867,
+     "negatives": 6290
+    }
+   }
+  },
+  {
+   "index": 2,
+   "start_cycle": 10264,
+   "phases": {},
+   "total_cycles": 0,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 14,
+    "iact_size_y": 14,
+    "channels": 16,
+    "filters": 32,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "none",
+     "round": false,
+     "keep_table": false
+    },
+    "weights": {
+     "values": 4608,
+     "zeros": 159,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 3136,
+     "zeros": 140,
+     "negatives": 197
+    }
+   },
+   "activation_cycles": 1798
+  },
+  {
+   "index": 3,
+   "start_cycle": 30383,
+   "phases": {},
+   "total_cycles": 0,
+   "info": {
+    "name": "Pooling",
+    "iact_size_x": 14,
+    "iact_size_y": 14,
+    "channels": 32,
+    "filters": 1,
+    "kernel": [],
+    "stride": 2,
+    "skip_iact": 1,
+    "send_values_out": 1,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "none",
+     "round": false,
+     "keep_table": false
+    },
+    "input": {
+     "values": 6272,
+     "zeros": 458,
+     "negatives": 4256
+    }
+   }
+  },
+  {
+   "index": 4,
+   "start_cycle": 31826,
+   "phases": {},
+   "total_cycles": 0,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 7,
+    "iact_size_y": 7,
+    "channels": 32,
+    "filters": 32,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "none",
+     "round": false,
+     "keep_table": false
+    },
+    "weights": {
+     "values": 9216,
+     "zeros": 357,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 1568,
+     "zeros": 137,
+     "negatives": 671
+    }
+   }
+  }
+ ],
+ "pending": {
+  "load_config": {
+   "cycles": 112,
+   "in_offered": 100,
+   "in_accepted": 100,
+   "out_words": 0,
+   "in_stall": 8,
+   "out_stall": 0
+  },
+  "load_iact": {
+   "cycles": 100,
+   "in_offered": 100,
+   "in_accepted": 100,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "load_wght": {
+   "cycles": 9504,
+   "in_offered": 9504,
+   "in_accepted": 9504,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "load_bias": {
+   "cycles": 40,
+   "in_offered": 40,
+   "in_accepted": 40,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "load_quant": {
+   "cycles": 100,
+   "in_offered": 100,
+   "in_accepted": 60,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "convert_iact": {
+   "cycles": 3837,
+   "in_offered": 3,
+   "in_accepted": 0,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "writeback": {
+   "cycles": 5536,
+   "in_offered": 0,
+   "in_accepted": 0,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "compute": {
+   "cycles": 13659,
+   "in_offered": 0,
+   "in_accepted": 0,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "pooling": {
+   "cycles": 3976,
+   "in_offered": 2,
+   "in_accepted": 0,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  }
+ }
+}

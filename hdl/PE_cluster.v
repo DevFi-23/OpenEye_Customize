@@ -161,6 +161,9 @@ module PE_cluster #(
     `else
       `include "parameters_PE_cluster.vh"
     `endif
+    // Zero compression per operand (OpenEye_FPGA.v, doc/experiments/2026-11-30_split_sparsity_en.md, step S1).
+    parameter  IACT_SPARSITY_EN       = SPARSITY_EN,
+    parameter  WGHT_SPARSITY_EN       = SPARSITY_EN,
     parameter  TOP_CLUSTER            = 1,
     // Approach 3: set to 1 to add horizontal iact pass-through ports for systolic GEMM
     parameter  SYSTOLIC_GEMM_EN       = 0,
@@ -173,8 +176,8 @@ module PE_cluster #(
     // Transfer widths hold PARALLEL_MACS words of the payload plus, in sparse
     // mode, the zero-skip overhead bits. Fixed defaults only matched the dense
     // single-MAC build and truncated every other configuration.
-    parameter  TRANS_BITWIDTH_IACT    = PARALLEL_MACS * (DATA_IACT_BITWIDTH + (SPARSITY_EN ? DATA_IACT_OVERHEAD : 0)),
-    parameter  TRANS_BITWIDTH_WGHT    = PARALLEL_MACS * (DATA_WGHT_BITWIDTH + (SPARSITY_EN ? DATA_WGHT_IGNORE_ZEROS : 0)),
+    parameter  TRANS_BITWIDTH_IACT    = PARALLEL_MACS * (DATA_IACT_BITWIDTH + (IACT_SPARSITY_EN ? DATA_IACT_OVERHEAD : 0)),
+    parameter  TRANS_BITWIDTH_WGHT    = PARALLEL_MACS * (DATA_WGHT_BITWIDTH + (WGHT_SPARSITY_EN ? DATA_WGHT_IGNORE_ZEROS : 0)),
     parameter  TRANS_BITWIDTH_PSUM    = 20,
     parameter  NUM_GLB_IACT           = 3,
     parameter  IACT_ADDR_WORDS        = 9,
@@ -272,6 +275,11 @@ module PE_cluster #(
 
   genvar i, j, g;
   generate
+    // Step S1 of the sparsity split: the PE still has one flag, so activation and weight compression must be equal.
+    // Any other pair stops the build here: the module below does not exist (portable elaboration error).
+    if (IACT_SPARSITY_EN != WGHT_SPARSITY_EN) begin : gen_s1_sparsity_check
+      ERROR_IACT_SPARSITY_EN_must_equal_WGHT_SPARSITY_EN_until_step_S3 sparsity_check ();
+    end
     if (IS_TOPLEVEL) begin : gen_reset_control
       RST_SYNC rst_sync_pe_cluster (
           .clk_i (clk_i),
@@ -311,7 +319,7 @@ module PE_cluster #(
             .IS_TOPLEVEL           (0),
             .SERIAL                (SERIAL),
             .PARALLEL_MACS         (PARALLEL_MACS),
-            .SPARSITY_EN           (SPARSITY_EN),
+            .SPARSITY_EN           (IACT_SPARSITY_EN),   // = WGHT_SPARSITY_EN (checked above) until step S2
             .SYSTOLIC_GEMM_EN      (SYSTOLIC_GEMM_EN),
             .DATA_IACT_BITWIDTH    (DATA_IACT_BITWIDTH),
             .DATA_WGHT_BITWIDTH    (DATA_WGHT_BITWIDTH),

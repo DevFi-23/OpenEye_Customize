@@ -37,6 +37,18 @@ import os
 import open_eye.generic_test_utils as generic_test_utils
 
 
+def check_sparsity_pair(iact_sparsity_en, wght_sparsity_en):
+    """Allowed pairs of (IACT_SPARSITY_EN, WGHT_SPARSITY_EN). Step S1 (doc/experiments/2026-11-30_split_sparsity_en.md):
+    the flags are separate everywhere outside the PE, but the PE still has one flag, so only (1, 1) and (0, 0) build;
+    PE_cluster.v stops any other pair at elaboration. Step S3 adds (1, 0); (0, 1) is not planned."""
+    for name, value in (("IACT_SPARSITY_EN", iact_sparsity_en), ("WGHT_SPARSITY_EN", wght_sparsity_en)):
+        if value not in (0, 1):
+            raise ValueError(f"{name}={value!r}: use 0 or 1")
+    if iact_sparsity_en != wght_sparsity_en:
+        raise ValueError(f"IACT_SPARSITY_EN={iact_sparsity_en} with WGHT_SPARSITY_EN={wght_sparsity_en}: the PE supports "
+                         "only equal flags until step S3 of the sparsity split (doc/experiments/2026-11-30_split_sparsity_en.md)")
+
+
 class OpenEyeParameters(object):
     """Hardware configuration parameters for the OpenEye neural network accelerator.
 
@@ -237,6 +249,16 @@ class OpenEyeParameters(object):
         except:
             self.SPARSITY_EN = 1        # Sparsity enabled
 
+        # Zero compression per operand (parameters IACT_SPARSITY_EN / WGHT_SPARSITY_EN of OpenEye_FPGA.v, step S1 of
+        # doc/experiments/2026-11-30_split_sparsity_en.md). Both default to SPARSITY_EN, so every existing setting keeps
+        # its meaning. IACT: iact words carry the 4-bit position tag and only non-zero activations are stored. WGHT: weight
+        # columns are zero-compressed (CSC, 12-bit entries). Until step S3 the PE has one flag, so the two must be equal.
+        self.IACT_SPARSITY_EN = int(os.getenv("IACT_SPARSITY_EN", self.SPARSITY_EN))
+        self.WGHT_SPARSITY_EN = int(os.getenv("WGHT_SPARSITY_EN", self.SPARSITY_EN))
+        check_sparsity_pair(self.IACT_SPARSITY_EN, self.WGHT_SPARSITY_EN)
+        # SPARSITY_EN stays the flag of the PE (sparse or dense FSM): equal to both flags while they are equal
+        self.SPARSITY_EN = self.IACT_SPARSITY_EN
+
         try:
             self.DMA_BITWIDTH = int(os.getenv("DMA_BITWIDTH"))
         except:
@@ -278,12 +300,9 @@ class OpenEyeParameters(object):
 
         # Bitwidths with overhead (WOH = With OverHead)
         # Additional 4 bits for metadata (e.g., validity, address info)
-        if (self.SPARSITY_EN == 1):
-            self.IACT_WOH_Bitwidth = self.IACT_Bitwidth + 4  # Activation + overhead: 12 bits
-            self.WGHT_WOH_Bitwidth = self.WGHT_Bitwidth + 4  # Weight + overhead: 12 bits
-        else:
-            self.IACT_WOH_Bitwidth = self.IACT_Bitwidth  # Activation
-            self.WGHT_WOH_Bitwidth = self.WGHT_Bitwidth  # Weight
+        # per operand: the 4-bit overhead exists only for the zero-compressed operand
+        self.IACT_WOH_Bitwidth = self.IACT_Bitwidth + (4 if self.IACT_SPARSITY_EN == 1 else 0)  # 12 or 8 bits
+        self.WGHT_WOH_Bitwidth = self.WGHT_Bitwidth + (4 if self.WGHT_SPARSITY_EN == 1 else 0)  # 12 or 8 bits
 
         # Address bitwidths for memory indexing
         self.IACT_Addr_Bitwidth = 4    # Activation address: 4 bits (16 locations)

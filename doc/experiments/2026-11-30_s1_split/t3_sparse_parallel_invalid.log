@@ -1,0 +1,25 @@
+running 16 configuration(s), 6 in parallel; logs in test/.temp/run_profile_logs/
+  FAIL (iact after L0,1,2,3,4,5) paper_cr1_x2_y3 (830 s)
+  FAIL                 paper_cr2_x2_y3 (2 s), no profile.json
+  FAIL (iact after L0,1,2,3,4,5) paper_cr4_x2_y3 (1128 s)
+  PASS                 paper_cr8_x2_y3 (1866 s)
+  PASS                 paper_cr1_x4_y3 (992 s)
+  FAIL                 paper_cr2_x4_y3 (5 s), no profile.json
+  FAIL (iact after L0,1,2,3,4,5) paper_cr4_x4_y3 (1294 s)
+  PASS                 paper_cr8_x4_y3 (2509 s)
+  PASS                 paper_cr1_x2_y4 (1185 s)
+  PASS                 paper_cr2_x2_y4 (1265 s)
+  PASS                 paper_cr4_x2_y4 (1597 s)
+  PASS                 paper_cr8_x2_y4 (1897 s)
+  PASS                 paper_cr1_x4_y4 (976 s)
+  PASS                 paper_cr2_x4_y4 (1055 s)
+  PASS                 paper_cr4_x4_y4 (1075 s)
+  PASS                 paper_cr8_x4_y4 (1238 s)
+Traceback (most recent call last):
+  File "./tools/paper_table3.py", line 196, in <module>
+    sys.exit(main())
+  File "./tools/paper_table3.py", line 187, in main
+    text = tables(runs, args.clock_mhz)
+  File "./tools/paper_table3.py", line 146, in tables
+    + f" | **{fmt(total * ns)}** | {load / total:.0%} |")
+ZeroDivisionError: division by zero

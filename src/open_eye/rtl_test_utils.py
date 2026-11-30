@@ -1043,10 +1043,11 @@ def profile_set_layer_input(index, values):
 def profile_set_layer_weights(weights, layout=None):
     """Weight count and zero weights of every layer with weights (the DRAM contents the mapper sends), and the conv
     weight layout of the run ("csc" zero-compressed, today's sparse default; "dense" from OPENEYE_WGHT_LAYOUT; "plain"
-    on dense hardware), into the
+    for dense weights, WGHT_SPARSITY_EN = 0), into the
     layers' descriptions in profile.json. Zero weights are what the zero-compressed layout skips in compute."""
     if layout is None:
-        layout = "plain" if os.environ.get("SPARSITY_EN") == "0" else (os.environ.get("OPENEYE_WGHT_LAYOUT") or "csc")
+        wght_sparse = os.environ.get("WGHT_SPARSITY_EN", os.environ.get("SPARSITY_EN", "1"))
+        layout = "plain" if wght_sparse == "0" else (os.environ.get("OPENEYE_WGHT_LAYOUT") or "csc")
     for index, w in enumerate(weights):
         if index >= len(_PROFILE_LAYER_INFO):
             return

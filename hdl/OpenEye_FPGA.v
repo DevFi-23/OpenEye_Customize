@@ -65,7 +65,9 @@
 ///   IS_TOPLEVEL           - Selects top-level behavior for this instance
 ///   SERIAL                - Enables serial execution mode
 ///   PARALLEL_MACS         - Number of parallel MAC units
-///   SPARSITY_EN           - Enables sparse-mode operation
+///   SPARSITY_EN           - Enables sparse-mode operation (default of the two flags below)
+///   IACT_SPARSITY_EN      - Zero-compressed activations (4-bit position tag per iact)
+///   WGHT_SPARSITY_EN      - Zero-compressed weight columns (CSC); equal to IACT_SPARSITY_EN until step S3
 ///   ADDR_IACT_BITWIDTH    - Address width for activation memories
 ///   ADDR_WGHT_BITWIDTH    - Address width for weight memories
 ///   DATA_IACT_BITWIDTH    - Width of activation data
@@ -123,7 +125,12 @@ module OpenEye_FPGA #(
       parameter DMA_BITWIDTH  = 64,
       parameter TRANSMISSIONS = 8,
       parameter PARALLEL_MACS = 2,
-      parameter SPARSITY_EN   = 1,  // 1=sparse mode (default), 0=dense mode
+      parameter SPARSITY_EN   = 1,  // 1=sparse mode (default), 0=dense mode; default of the two flags below
+      // Zero compression per operand (doc/experiments/2026-11-30_split_sparsity_en.md, step S1). IACT: iact words carry
+      // the 4-bit position tag and only non-zero activations are stored; WGHT: weights are zero-compressed columns (CSC).
+      // Until step S3 both must be equal (PE_cluster.v stops any other pair at elaboration).
+      parameter IACT_SPARSITY_EN = SPARSITY_EN,
+      parameter WGHT_SPARSITY_EN = SPARSITY_EN,
       parameter TRANS_BITWIDTH_IACT = 24,
       parameter TRANS_BITWIDTH_WGHT = 8,
       parameter STRIDE_ENABLED = 1,  // 1: use each layer's stride_x/y_reg; 0: stride tied to 1 (smaller). 1 since 2026-11-09
@@ -226,8 +233,8 @@ module OpenEye_FPGA #(
     parameter integer EXPONENT_WIDTH = 7,  
     parameter integer MANTISSA_WIDTH = 25,
 
-    localparam FINAL_DATA_IACT_BITWIDTH = SPARSITY_EN ? 4 + DATA_IACT_BITWIDTH : DATA_IACT_BITWIDTH,
-    localparam FINAL_DATA_WGHT_BITWIDTH = SPARSITY_EN ? 4 + DATA_WGHT_BITWIDTH : DATA_WGHT_BITWIDTH,
+    localparam FINAL_DATA_IACT_BITWIDTH = IACT_SPARSITY_EN ? 4 + DATA_IACT_BITWIDTH : DATA_IACT_BITWIDTH,
+    localparam FINAL_DATA_WGHT_BITWIDTH = WGHT_SPARSITY_EN ? 4 + DATA_WGHT_BITWIDTH : DATA_WGHT_BITWIDTH,
 
     // Address width of the iact layer buffer of every iact_stream_constructor (8,192 words). The buffer fields of
     // the status stream (words per write, read / write address increments) have this width: they were 12 bits, so a
@@ -2981,7 +2988,7 @@ end
             .CLUSTER_COLUMNS   (CLUSTER_COLUMNS),
             .CLUSTER_ROWS      (CLUSTER_ROWS),
             .CLUSTER_ROW_ID    (j_gen),
-            .SPARSITY_EN       (SPARSITY_EN),
+            .IACT_SPARSITY_EN  (IACT_SPARSITY_EN),
             .NUM_GLB_IACT      (NUM_GLB_IACT),
             .PE_X              (NUM_GLB_PSUM),
             .PE_Y              (NUM_GLB_WGHT),
@@ -3328,6 +3335,8 @@ end
         .IS_TOPLEVEL(0),
         .SERIAL     (SERIAL),
         .SPARSITY_EN(SPARSITY_EN),
+        .IACT_SPARSITY_EN(IACT_SPARSITY_EN),
+        .WGHT_SPARSITY_EN(WGHT_SPARSITY_EN),
 
         .DATA_IACT_BITWIDTH(DATA_IACT_BITWIDTH),
         .DATA_PSUM_BITWIDTH(DATA_PSUM_BITWIDTH),

@@ -538,7 +538,7 @@ Một test cocotb là một tiến trình; máy 12 nhân / 7 GB RAM chạy song 
 venv/bin/python -m pytest -q test/test_*.py
 ```
 
-Hiện tại (2026-11-30): **652 pass, 0 fail** (2026-11-30: 5 test `test_sim_backend.py`; 2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
+Hiện tại (2026-11-30): **661 pass, 0 fail** (2026-11-30: 9 test `test_sparsity_params.py` của bước S1, 5 test `test_sim_backend.py`; 2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
 fixture `SimpleNamespace` của test (viết ở upstream `08c90ae`) thiếu `output_cycles` (8 test) và `needed_psum_transmissions` (3 test), hai trường
 upstream `23be043` (01/10, trước nền `c4bd562` của `dev`) thêm vào `compare_stream_Dense` / `make_ref`. **Sửa 2026-11-21** (được bạn đồng ý,
 `doc/experiments/2026-11-21_test_dense_output.md`): thêm hai trường; bộ giải mã Dense của testbench sai khi nhiều lượt psum = **#21** (mục 8b), cũng đã sửa. Các file của fork: `test_profile_report.py`, `test_profile_phases.py`, `test_channel_pad.py`, `test_conv_wght_encoding.py`, `test_paper_table3.py`,
@@ -680,6 +680,7 @@ Khoá bộ nhớ đệm gồm nội dung mọi file RTL và mọi file `.vh` sin
 | Biến | Tác dụng | Mặc định |
 |---|---|---|
 | `OPENEYE_SIM=verilator` | Mọi runner đi qua `test_conv_const._run_conv_const` (profiler, các thí nghiệm, phần lớn hồi quy) chạy bằng Verilator 5.044 (`test/cocotb_fpga/sim_backend.py`). Mỗi bộ tham số dựng được biên dịch một lần vào `test/.temp/verilator_cache/<mã băm>/` (1,5–5 phút), các lần chạy sau dùng lại (chạy song song an toàn). Kết quả khớp từng chu kỳ với Icarus (12 ca mốc, 2026-11-30). Verilator 2 trạng thái: không có X, nên **hồi quy và gỡ lỗi vẫn dùng Icarus**. Biến phụ: `OPENEYE_VERILATOR_OPT` (1: C++ `-O1`, 3: `-O3`), `OPENEYE_SIM_JOBS` (`make -j`), `OPENEYE_VERILATOR`, `OPENEYE_VERILATOR_CACHE` | `icarus` (luồng cũ, không đổi) |
+| `IACT_SPARSITY_EN`, `WGHT_SPARSITY_EN` | Tham số dựng: nén số 0 của activation (tag vị trí 4 bit) / của weight (cột CSC), tách từ `SPARSITY_EN` ở bước S1 (`doc/experiments/2026-11-30_s1_split.md`). Đến bước S3 hai cờ phải bằng nhau (Python báo `ValueError`, `PE_cluster.v` dừng lúc elaboration) | bằng `SPARSITY_EN` |
 | `OPENEYE_PROFILE=1` | Bật profiler, ghi `profile.json` | tắt (`test_profile.py` tự bật) |
 | `OPENEYE_SEED=<n>` | Cố định model Keras và dữ liệu ngẫu nhiên (`tf.keras.utils.set_random_seed`) | không cố định |
 | `OPENEYE_IACT_ZERO_FRACTION=<0..1>` | Đặt đúng tỉ lệ này của input layer đầu về 0 (vị trí ngẫu nhiên theo `OPENEYE_SEED` + 4049; `DRAM.py`, `apply_iact_zero_fraction`), để đo theo tỉ lệ số 0 (bước 1b của kế hoạch theo layer, 2026-11-18) | không đặt: dữ liệu như cũ |
@@ -799,6 +800,7 @@ OpenEye_orig/
 │   ├── cocotb_parallel/          Test của OpenEye_Parallel (SERIAL=0), đã cũ (mục 5.7)
 │   ├── test_model_guards.py   ★  Phép kiểm tra nhóm A (mục 8e), gồm #50: 76 unit test
 │   ├── test_sim_backend.py    ★  sim_backend.py: mặc định Icarus, khoá bộ nhớ đệm, dựng một lần chạy nhiều lần: 5 unit test
+│   ├── test_sparsity_params.py ★ IACT_SPARSITY_EN / WGHT_SPARSITY_EN (bước S1): mặc định, chặn cặp lệch, file .vh: 9 unit test
 │   ├── test_dense_output.py      Bộ giải mã output Dense và stream tham chiếu (của upstream; ★ 2026-11-21: sửa fixture, thêm nhiều lượt psum và round trip, #21): 31 test
 │   ├── test_stride_params.py  ★  Tham số phía host của Conv có stride (#41b, #41d): 15 unit test
 │   ├── test_memory_model.py   ★  16 unit test của mô hình bộ nhớ
@@ -4919,3 +4921,23 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
   - 3.2: số lần ghi psum ≠ số MAC (ghi khi beat không hợp lệ; 1.566 lần ghi bị chặn ở M0 = 2), bất biến đúng là theo từng địa chỉ.
   - 3.3: hai đường chuyển tiếp cùng khớp 92 / 174 chu kỳ, RTL đã ưu tiên kết quả mới nhất.
   - 3.4: FIFO sâu 2 với quyết định đọc qua thanh ghi: 0 chu kỳ trống, 0 lỗi trên 136 tổ hợp, có cả backpressure.
+- **2026-11-30: bước S1, tách `SPARSITY_EN` thành `IACT_SPARSITY_EN` / `WGHT_SPARSITY_EN` ở ngoài PE** (bạn đồng ý sửa RTL;
+  `doc/experiments/2026-11-30_s1_split.md`, thư mục `2026-11-30_s1_split/`):
+  - **RTL, 5 file, không đổi logic:**
+    - `OpenEye_FPGA.v`: hai tham số mới, theo mẫu `BIAS_PER_FILTER_EN` (khối tham số nội bộ + `parameters_FPGA.vh`). Hai độ rộng `FINAL_DATA_*` theo từng cờ.
+    - `OpenEye_Parallel.v`, `OpenEye_Cluster.v`: truyền hai cờ xuống.
+    - `PE_cluster.v`: độ rộng truyền iact / weight theo từng cờ. PE vẫn nhận một cờ (= cờ iact). Generate dừng lúc elaboration nếu hai cờ khác nhau.
+    - `iact_stream_constructor.v`: tham số đổi tên thành `IACT_SPARSITY_EN`.
+  - **Python:**
+    - `open_eye_parameters.py`: hai cờ từ biến môi trường, mặc định `SPARSITY_EN`. `check_sparsity_pair` chặn cặp lệch tới bước S3. Độ rộng tính theo từng toán hạng.
+    - `vh_file_creator.py`, `wght_stream_mapper.py`, `layer_parameters.py` (#48), `rtl_test_utils.py`: dùng cờ weight ở những chỗ chỉ thuộc weight.
+    - Test mới `test_sparsity_params.py`, 9 test.
+  - **Kiểm chứng (mọi so sánh giống hệt):**
+    - Unit test 661 PASS; lint 436, 0 mới; cặp (1,0) dừng ở `PE_cluster.v:281`.
+    - 12 ca mốc (Verilator) thay đổi 0.
+    - Bảng 3: sparse 16 / 16, dense 16 / 16, ReLU 16 / 16 giống hệt `paper_table3_2026-11-18*`.
+    - Hồi quy RTL **254 / 254 PASS**.
+  - **Hai sự cố khi chạy kiểm chứng, không do S1:**
+    - Bảng 3 sparse và dense chạy cùng lúc dùng chung `test/.temp/<id>/` và ghi đè nhau (`t3_*_parallel_invalid*`, giữ làm bằng chứng). Đã chạy lại lần lượt.
+    - Sửa `verify.sh` khi nó đang chạy làm bash đọc lệch và chạy lại hồi quy từ đầu (mất khoảng 3 giờ).
+  - Bước tiếp theo, S2 (PE theo khối `pe_b`), cần bạn đồng ý.

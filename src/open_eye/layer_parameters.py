@@ -159,7 +159,7 @@ def check_full_passes(layer_params):
 
 
 def check_dense_wght_slots(layer_params, params):
-    """Stop a convolution whose weight block the dense PE (SPARSITY_EN = 0) would read with another layout. Returns the
+    """Stop a convolution whose weight block the dense PE (WGHT_SPARSITY_EN = 0) would read with another layout. Returns the
     weight words per PE and pass, None for sparse hardware.
 
     The dense FSM of PE.v reads ceil(used_psum_per_PE / PARALLEL_MACS) weight words for every activation of a pass
@@ -169,7 +169,7 @@ def check_dense_wght_slots(layer_params, params):
     3 filters per PE, 12 activations, 24 words read, 18 sent): every later weight is shifted and the outputs are wrong
     without any sign (bug #48, doc/experiments/2026-11-10_bug46_47.md section 5). Sparse hardware stops the same layer
     in the column encoder of bug #22 (ValueError "encoded columns need ... words")."""
-    if int(getattr(params, "SPARSITY_EN", 1)):
+    if int(getattr(params, "WGHT_SPARSITY_EN", getattr(params, "SPARSITY_EN", 1))):
         return None
     macs = params.PARALLEL_MACS
     block = math.ceil(layer_params.used_wght_per_PE / macs)
@@ -177,7 +177,7 @@ def check_dense_wght_slots(layer_params, params):
     if read != block:
         refuse(
             f"{layer_params.layer_name}: {layer_params.used_psum_per_PE} filters per PE with PARALLEL_MACS={macs} on "
-            f"dense hardware (SPARSITY_EN=0): the PE reads {read} weight words per pass, the stream packs {block} "
+            f"dense weights (WGHT_SPARSITY_EN=0): the PE reads {read} weight words per pass, the stream packs {block} "
             f"(bug #48); use a filter count that gives a multiple of {macs} filters per PE")
     return block
 

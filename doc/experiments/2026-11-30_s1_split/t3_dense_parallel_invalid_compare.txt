@@ -1,0 +1,17 @@
+DIFF paper_cr1_x2_y4.json total 192506 -> 197170; layer 0 compute 16865 -> 17346; layer 0 load_wght 48 -> 72; layer 2 compute 89559 -> 89401; layer 2 load_wght 1536 -> 2304; layer 4 compute 44759 -> 43497
+DIFF paper_cr1_x4_y3.json total 115836 -> 0; layer 0 compute 9305 -> None; layer 0 convert_iact 1091 -> None; layer 0 load_bias 8 -> None; layer 0 load_config 17 -> None; layer 0 load_iact 100 -> None
+DIFF paper_cr1_x4_y4.json total 111842 -> 0; layer 0 compute 9641 -> None; layer 0 convert_iact 1091 -> None; layer 0 load_bias 8 -> None; layer 0 load_config 17 -> None; layer 0 load_iact 100 -> None
+MISSING paper_cr2_x2_y3.json
+DIFF paper_cr2_x2_y4.json total 119355 -> 127016; layer 0 compute 9641 -> 9918; layer 0 load_wght 96 -> 144; layer 2 compute 44759 -> 44723; layer 2 load_wght 3072 -> 4608; layer 4 compute 22359 -> 21784
+MISSING paper_cr2_x4_y3.json
+DIFF paper_cr2_x4_y4.json total 71325 -> 0; layer 0 compute 4825 -> None; layer 0 convert_iact 1091 -> None; layer 0 load_bias 8 -> None; layer 0 load_config 18 -> None; layer 0 load_iact 100 -> None
+DIFF paper_cr4_x2_y3.json total 78731 -> 0; layer 0 compute 4657 -> None; layer 0 convert_iact 1091 -> None; layer 0 load_bias 8 -> None; layer 0 load_config 18 -> None; layer 0 load_iact 100 -> None
+DIFF paper_cr4_x2_y4.json total 82265 -> 91842; layer 0 compute 4825 -> 4966; layer 0 load_wght 192 -> 288; layer 2 compute 22359 -> 22340; layer 2 load_wght 6144 -> 9216; layer 4 compute 11159 -> 10883
+DIFF paper_cr4_x4_y3.json total 50805 -> 56382; layer 0 load_wght 144 -> 216; layer 2 load_wght 2304 -> 3456; layer 4 load_wght 2304 -> 3456; layer 5 load_wght 6336 -> 9504; layer 6 load_wght 72 -> 108
+DIFF paper_cr4_x4_y4.json total 52719 -> 0; layer 0 compute 2417 -> None; layer 0 convert_iact 1091 -> None; layer 0 load_bias 8 -> None; layer 0 load_config 20 -> None; layer 0 load_iact 100 -> None
+DIFF paper_cr8_x2_y3.json total 59891 -> 0; layer 0 compute 2333 -> None; layer 0 convert_iact 1091 -> None; layer 0 load_bias 8 -> None; layer 0 load_config 21 -> None; layer 0 load_iact 100 -> None
+DIFF paper_cr8_x2_y4.json total 62434 -> 0; layer 0 compute 2417 -> None; layer 0 convert_iact 1091 -> None; layer 0 load_bias 8 -> None; layer 0 load_config 21 -> None; layer 0 load_iact 100 -> None
+DIFF paper_cr8_x4_y3.json total 44796 -> 50978; layer 0 compute 1793 -> 1870; layer 0 load_wght 144 -> 216; layer 2 compute 7220 -> 7322; layer 2 load_wght 2304 -> 3456; layer 4 compute 5896 -> 6020
+identical 2, different 12, missing 2 (of 16)
+doc/perf/paper_table3_2026-11-18_dense status: {'PASS': 16}
+doc/experiments/2026-11-30_s1_split/t3_dense status: {'FAIL (hang)': 1, 'FAIL': 4, 'PASS': 11}
