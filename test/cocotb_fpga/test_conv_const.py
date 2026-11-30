@@ -54,9 +54,19 @@ Usage:
 """
 
 import os
+import sys
 
 import pytest
 import cocotb_test.simulator
+
+# OPENEYE_SIM=verilator runs the simulations below with a cached Verilator build; unset / icarus keeps the Icarus flow
+# unchanged (sim_backend.py, doc/experiments/2026-11-30_verilator.md). Installed before any wrapper captures
+# cocotb_test.simulator.run, so the wrappers of the other runners keep working with both simulators.
+if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sim_backend  # noqa: E402
+
+sim_backend.install()
 
 import open_eye.test_utils_main as ptu
 import open_eye.vh_file_creator as vh_file_creator

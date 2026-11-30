@@ -1,0 +1,8 @@
+TIMING sim=verilator opt=3: 510.3 s
+======================== 1 passed in 469.33s (0:07:49) =========================
+WALL opt=3 510 s
+start_test_fpga   PASS      327310.00          15.28
+TIMING sim=verilator opt=1: 189.4 s
+======================== 1 passed in 171.90s (0:02:51) =========================
+WALL opt=1 190 s
+start_test_fpga   PASS      327310.00          16.29

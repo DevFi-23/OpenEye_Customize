@@ -476,8 +476,11 @@ Mẹo:
 - `/tmp` bị xoá khi WSL khởi động lại. Thứ gì cần giữ thì phải nằm trong repo.
 - Verilator 5.020 (đúng phiên bản CI dùng) đã được build từ source vào `~/tools/verilator-5.020`
   (công cụ build lấy qua micromamba ở `~/tools/vbuild`, không cần sudo). Lint giống CI: `tools/lint_check.py` (mục 9c).
-- Verilator 5.044 (micromamba, `~/tools/verilator-5.044`, 2026-11-06) chỉ để chạy luồng Makefile cocotb của upstream (cocotb 2.0.1 cần ≥ 5.036);
-  lint vẫn dùng 5.020. Cách chạy: `doc/experiments/2026-11-06_upstream_dw_review/mkv.sh`.
+- Verilator 5.044 (micromamba, `~/tools/verilator-5.044`, 2026-11-06; cocotb 2.0.1 cần ≥ 5.036) dùng cho hai việc:
+  - luồng Makefile cocotb của upstream (`doc/experiments/2026-11-06_upstream_dw_review/mkv.sh`);
+  - từ 2026-11-30, mô phỏng Verilator của dev qua `OPENEYE_SIM=verilator` (mục 3c, "Chọn bộ mô phỏng").
+
+  Lint vẫn dùng 5.020.
 - Yosys 0.69 (micromamba, `~/tools/yosys/bin/yosys`) để ước lượng tài nguyên nhanh; Vivado 2024.2 chạy trên Windows (mục 6d).
 
 ## 3b. Một lần mô phỏng chạy những gì (Python và RTL)
@@ -535,7 +538,7 @@ Một test cocotb là một tiến trình; máy 12 nhân / 7 GB RAM chạy song 
 venv/bin/python -m pytest -q test/test_*.py
 ```
 
-Hiện tại (2026-11-22): **647 pass, 0 fail** (2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
+Hiện tại (2026-11-30): **652 pass, 0 fail** (2026-11-30: 5 test `test_sim_backend.py`; 2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
 fixture `SimpleNamespace` của test (viết ở upstream `08c90ae`) thiếu `output_cycles` (8 test) và `needed_psum_transmissions` (3 test), hai trường
 upstream `23be043` (01/10, trước nền `c4bd562` của `dev`) thêm vào `compare_stream_Dense` / `make_ref`. **Sửa 2026-11-21** (được bạn đồng ý,
 `doc/experiments/2026-11-21_test_dense_output.md`): thêm hai trường; bộ giải mã Dense của testbench sai khi nhiều lượt psum = **#21** (mục 8b), cũng đã sửa. Các file của fork: `test_profile_report.py`, `test_profile_phases.py`, `test_channel_pad.py`, `test_conv_wght_encoding.py`, `test_paper_table3.py`,
@@ -596,6 +599,7 @@ Kiểm tra độc lập một lần chạy Conv (mọi output so với numpy, m�
 
 ```bash
 venv/bin/python tools/run_profile.py --jobs 4 --compare doc/perf/baseline_2026-11-18 --clock-mhz 250   # 12 case mốc, khoảng 15–20 phút
+OPENEYE_SIM=verilator venv/bin/python tools/run_profile.py --jobs 4 --compare doc/perf/baseline_2026-11-18 # cùng 12 case bằng Verilator: khoảng 3 phút khi đã có bản dựng
 venv/bin/python tools/run_profile.py -k "not model" --compare doc/perf/baseline_2026-11-18             # 9 case một layer, khoảng 5 phút
 venv/bin/python tools/run_profile.py -k model --compare doc/perf/baseline_2026-11-18 --clock-mhz 250    # 3 model (4, 11, 11 phút)
 venv/bin/python tools/run_profile.py -k q32 --mem typical                                               # bộ nhớ thực tế hơn (mục 6c)
@@ -607,6 +611,47 @@ venv/bin/python -m open_eye.profile_report --clock-mhz 250 doc/perf/activation_2
 
 `run_profile.py` mặc định **không** chạy 16 case Bảng 3; chỉ chạy khi biểu thức `-k` có chữ `paper` (ví dụ `-k paper_cr2_x4_y3` để chạy một cấu hình).
 Chi tiết: mục 6 (profiler), 6.13 (model nhiều layer), 6.14 (Bảng 3), 6.15 (hàm kích hoạt).
+
+### Chọn bộ mô phỏng: Icarus hay Verilator (2026-11-30)
+
+`test/cocotb_fpga/sim_backend.py` (móc trong `test_conv_const.py`) chọn bộ mô phỏng cho mọi runner đi qua `test_conv_const._run_conv_const`, gồm:
+- `tools/run_profile.py`, `test_profile.py`, `tools/paper_table3.py`;
+- `test_activation_rtl.py`, `test_real_model.py`, `test_mnist_layers.py`;
+- các thí nghiệm `doc/experiments/*/test_*.py` và `run_*.py`.
+
+Các runner riêng lấy từ upstream (`test_single_layers.py`, `test_nets.py`, `test_attention.py`, `test_gemm_layer.py`, `test_conv3x3_sparse.py`) vẫn chạy Icarus.
+
+| | Icarus (mặc định) | Verilator (`OPENEYE_SIM=verilator`) |
+|---|---|---|
+| Biên dịch | vài giây mỗi ca | một lần cho mỗi bộ tham số dựng (CR, CC, Y, X, PM, `SPARSITY_EN`, DMA, `QUANT_AMOUNT`, độ sâu bộ đệm…): 1,5–5 phút, lưu ở `test/.temp/verilator_cache/<mã băm>/`. Các lần chạy sau dùng lại, chạy song song an toàn (khoá file) |
+| Chạy | khoảng 510 chu kỳ / s ở CR 2 × CC 2 | 30–60 lần nhanh hơn. Mỗi ca còn khoảng 12–15 s, chủ yếu là Python sinh dữ liệu |
+| Trạng thái X | có (4 trạng thái) | **không** (2 trạng thái, `--x-assign/--x-initial fast`): lỗi lộ ra dưới dạng X (đọc RAM chưa ghi, output X) bị che |
+| Kết quả | chuẩn | khớp từng chu kỳ với Icarus: 12 ca mốc (144 dòng bảng), quét số channel 27/11 (28 / 28) |
+| Nên dùng cho | hồi quy, gỡ lỗi, ca nhỏ, cấu hình chạy một lần | mạng đầy đủ (MNIST, Bảng 2 / 3), phép quét nhiều lần chạy trên cùng cấu hình (tỉ lệ số 0, hàm kích hoạt, số channel, seed) |
+
+```bash
+OPENEYE_SIM=verilator venv/bin/python tools/run_profile.py --jobs 4 --compare doc/perf/baseline_2026-11-18   # 191 s khi đã có bản dựng (Icarus: khoảng 15–20 phút)
+OPENEYE_SIM=verilator venv/bin/python tools/paper_table3.py --run --jobs 6 --save doc/perf/paper_table3_<ngày>
+doc/experiments/2026-11-30_verilator/sweep_timing.sh verilator <thư mục> 4                                    # quét số channel 27/11: 238 s (Icarus 1.158 s)
+rm -rf test/.temp/verilator_cache                                                                             # xoá bộ nhớ đệm bất cứ lúc nào
+```
+
+Thời gian đo ngày 2026-11-30, máy WSL 12 luồng, 4 job:
+
+| Phép chạy | Icarus | Verilator, dựng lần đầu | Verilator, dùng lại bản dựng |
+|---|---:|---:|---:|
+| 12 ca mốc | tổng các ca 2.412 s | 603 s | 191 s |
+| `model_mnist_real_c2` | 734 s | 275 s | 125 s |
+| Quét số channel (28 lần) | 1.158 s | 483 s | 238 s |
+
+Biến môi trường:
+- `OPENEYE_VERILATOR_OPT=1` (C++ `-O1`, mặc định) hoặc `3` (`-O3`: dựng lâu hơn khoảng 3 lần, chạy gần như bằng);
+- `OPENEYE_SIM_JOBS` (`make -j`, mặc định 8);
+- `OPENEYE_VERILATOR` (đường dẫn file chạy);
+- `OPENEYE_VERILATOR_CACHE` (thư mục bộ nhớ đệm);
+- `OPENEYE_VERILATOR_KEEP_OBJ=1`: giữ file trung gian của bản dựng. Mặc định chỉ giữ file chạy, khoảng 5 MB mỗi cấu hình thay cho khoảng 285 MB.
+
+Khoá bộ nhớ đệm gồm nội dung mọi file RTL và mọi file `.vh` sinh ra, nên sửa RTL hay đổi tham số sẽ tự dựng lại. Gặp X, treo lạ hoặc cần xem sóng thì chạy lại bằng Icarus. Chi tiết và số đo: `doc/experiments/2026-11-30_verilator.md`.
 
 ### Tái hiện các lỗi và thí nghiệm
 
@@ -634,6 +679,7 @@ Chi tiết: mục 6 (profiler), 6.13 (model nhiều layer), 6.14 (Bảng 3), 6.1
 
 | Biến | Tác dụng | Mặc định |
 |---|---|---|
+| `OPENEYE_SIM=verilator` | Mọi runner đi qua `test_conv_const._run_conv_const` (profiler, các thí nghiệm, phần lớn hồi quy) chạy bằng Verilator 5.044 (`test/cocotb_fpga/sim_backend.py`). Mỗi bộ tham số dựng được biên dịch một lần vào `test/.temp/verilator_cache/<mã băm>/` (1,5–5 phút), các lần chạy sau dùng lại (chạy song song an toàn). Kết quả khớp từng chu kỳ với Icarus (12 ca mốc, 2026-11-30). Verilator 2 trạng thái: không có X, nên **hồi quy và gỡ lỗi vẫn dùng Icarus**. Biến phụ: `OPENEYE_VERILATOR_OPT` (1: C++ `-O1`, 3: `-O3`), `OPENEYE_SIM_JOBS` (`make -j`), `OPENEYE_VERILATOR`, `OPENEYE_VERILATOR_CACHE` | `icarus` (luồng cũ, không đổi) |
 | `OPENEYE_PROFILE=1` | Bật profiler, ghi `profile.json` | tắt (`test_profile.py` tự bật) |
 | `OPENEYE_SEED=<n>` | Cố định model Keras và dữ liệu ngẫu nhiên (`tf.keras.utils.set_random_seed`) | không cố định |
 | `OPENEYE_IACT_ZERO_FRACTION=<0..1>` | Đặt đúng tỉ lệ này của input layer đầu về 0 (vị trí ngẫu nhiên theo `OPENEYE_SEED` + 4049; `DRAM.py`, `apply_iact_zero_fraction`), để đo theo tỉ lệ số 0 (bước 1b của kế hoạch theo layer, 2026-11-18) | không đặt: dữ liệu như cũ |
@@ -730,7 +776,8 @@ OpenEye_orig/
 │   ├── cocotb_fpga/              Testbench top-level FPGA và các bộ test (cách chạy: mục 3c)
 │   │   ├── OpenEye_FPGA_tb.py ★  Testbench (★ seed, đệm channel, weight TFLite, KEEP_GOING, profiler, các hook dữ liệu)
 │   │   ├── test_profile.py    ★  Case đo: 9 một layer + 3 cả model (mốc, mục 6.7) + 16 cấu hình Bảng 3 của paper (mục 6.14)
-│   │   ├── test_conv_const.py ★  Test Conv (36 test dùng làm hồi quy; ★ thêm random_data, thứ tự bias #32)
+│   │   ├── test_conv_const.py ★  Test Conv (36 test dùng làm hồi quy; ★ thêm random_data, thứ tự bias #32; gọi sim_backend.install())
+│   │   ├── sim_backend.py     ★  Chọn bộ mô phỏng: OPENEYE_SIM=icarus (mặc định) / verilator (bản dựng dùng lại theo mã băm, mục 3c)
 │   │   ├── test_gemm_layer.py    Test GEMM/Dense (63 test dùng làm hồi quy)
 │   │   ├── test_mnist_layers.py ★ 26 test: quét channel × NUM_GLB_IACT (lỗi #6/#7), 3 layer Conv MNIST thật, dữ liệu ngẫu nhiên + kiểm tra
 │   │   │                         độc lập (lỗi #18), 1 channel rộng 20/28/40 (lỗi #17, nay chạy 1 channel thật), 3 Conv với weight MNIST đã huấn luyện (lỗi #22)
@@ -751,6 +798,7 @@ OpenEye_orig/
 │   │   └── regmap.yaml        ★  Định nghĩa các thanh ghi cấu hình gửi qua DMA (nguồn của dma_storage.v; ★ `quant_clamp_low` #30, 5 trường hàm kích hoạt)
 │   ├── cocotb_parallel/          Test của OpenEye_Parallel (SERIAL=0), đã cũ (mục 5.7)
 │   ├── test_model_guards.py   ★  Phép kiểm tra nhóm A (mục 8e), gồm #50: 76 unit test
+│   ├── test_sim_backend.py    ★  sim_backend.py: mặc định Icarus, khoá bộ nhớ đệm, dựng một lần chạy nhiều lần: 5 unit test
 │   ├── test_dense_output.py      Bộ giải mã output Dense và stream tham chiếu (của upstream; ★ 2026-11-21: sửa fixture, thêm nhiều lượt psum và round trip, #21): 31 test
 │   ├── test_stride_params.py  ★  Tham số phía host của Conv có stride (#41b, #41d): 15 unit test
 │   ├── test_memory_model.py   ★  16 unit test của mô hình bộ nhớ
@@ -1048,6 +1096,9 @@ venv/bin/python tools/run_profile.py -k "not mnist" --compare doc/perf/baseline_
 
 # Chạy cả 12 case mốc (khoảng 15–20 phút; 3 case kiểu MNIST 4–9 phút, 3 model 4–11 phút mỗi case):
 venv/bin/python tools/run_profile.py --jobs 4 --compare doc/perf/baseline_2026-11-18 --clock-mhz 250
+
+# Cùng 12 case bằng Verilator (mục 3c): 603 s lần đầu (4 bản dựng), 191 s khi đã có bản dựng; số chu kỳ giống hệt:
+OPENEYE_SIM=verilator venv/bin/python tools/run_profile.py --jobs 4 --compare doc/perf/baseline_2026-11-18 --clock-mhz 250
 
 # Chỉ in bảng, không so sánh:
 venv/bin/python tools/run_profile.py -k "8x1_f4_q32"
@@ -4818,3 +4869,36 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
     (FSM chính trên bộ đệm int8, công thức ⌈C/4⌉ × H/2 × (1,5 W + 4) khớp cả 4 layer đo).
   - Bảng 12 đổi nhãn "MNIST cùng weight" thành "MNIST, weight ReLU, đổi hàm" và chú thích ghi rõ mọi cột dùng chung weight của model ReLU.
   - Bảng đánh số lại (thêm 3 bảng: 4.5 thành Bảng 21, commit trong tuần thành Bảng 25); mục 7 thêm 293c655, cf4bffd và việc 27/11.
+- **2026-11-29: hướng triển khai P1 chi tiết** (`doc/experiments/2026-11-29_p1_design.md`, chỉ đề xuất, không sửa RTL / Python; ước lượng từ
+  profile có sẵn bằng `2026-11-29_p1_design/estimate.py` → `estimate.md`, 37 mạng): pha nạp weight chiếm 8,4–40,5 % tổng chu kỳ và nằm trên đường
+  găng. P1-A như kế hoạch (8 bit trần, giãn ở `GET_WGHT`, PE không đổi, +281 LUT) −2,8 … −13,5 %. Đề xuất mới **W1: bộ nạp weight chạy song song**
+  (URAM 2 cổng, địa chỉ gốc theo layer, `skipWght` thật — hiện RTL không đọc cờ này — nạp weight layer sau trong lúc layer trước tính): cận trên
+  −8,4 … −37,3 %, cộng P1 −8,4 … −40,0 % (MNIST −19,7 %); hai layer liên tiếp và cả mạng đều vừa bộ đệm 8.192 hàng (MNIST 7.776) → W2 giữ weight
+  giữa các ảnh. Xét thêm B (bản chỉ 8 bit), C (CSC dài theo khối dài nhất, có thể chỉ Python), D (bitmap), E (nén trên chip), P2: không làm bây giờ.
+  Khuyến nghị: bước 3a = P1-A, bước 3b = W1 (cả hai cần bạn đồng ý sửa RTL).
+- **2026-11-29: rà upstream `12340ab..0c5c303`** (8 commit 20–27/11, `doc/experiments/2026-11-29_upstream_0c5c303_review.md`): **không lấy commit
+  nào**. `3096593` (nối nhánh / SqueezeNet, bỏ overhead sparse khỏi bộ đệm iact, mặc định DMA 32 / psum 32 / bộ đệm 2^23–2^24), `a26a1d0`,
+  `2034595`, `8e2dbcd` (RTL trên mã dev đã viết khác), `8137f7b` / `aee6e2c` (viết lại Python cho nhanh, đổi bộ sinh ngẫu nhiên), `07b8445` /
+  `0c5c303` (testbench: theo dõi FSM, tính trước + Verilator + chạy song song). Đo: luồng Makefile của upstream PASS Conv_Pool_Conv / conv 8×8
+  (dense PM 1, sparse PM 2 có số 0) ở 1 cluster, **FAIL** `Concat_Block`, FC (hồi quy so với 12340ab), CR 2 × CC 2 (PM 1 và 2); bộ 18 ca cấu hình dev
+  (CR 2 × CC 2, PM 2, DMA 64): dense 11 → 1, sparse 0 → 1 (chỉ ca 1 channel đúng); dev 16 / 18. Ý tưởng nên học: chạy dev bằng Verilator — đã thử
+  một layer dev: PASS, khớp từng chu kỳ với Icarus (32.725), mô phỏng vài giây nhưng biên dịch khoảng 9 phút → lợi khi dùng chung bản biên dịch.
+- **2026-11-30: lãng phí của đường weight đo được, thiết kế lại thay P1-A** (`doc/experiments/2026-11-30_weight_path_redesign.md`, thư mục
+  `2026-11-30_wght_send/`, chỉ đo, không sửa RTL / Python): (1) luồng DMA weight chở bản sao cho từng cluster: chỉ 1/2–1/8 số làn khác nhau,
+  bit DMA = 2,0–10,7 lần số weight × 12 bit (MNIST đã huấn luyện 3,58 lần weight 8 bit), định dạng 12 bit chỉ là hệ số 1,5; (2) mỗi lượt bộ đệm
+  gửi lại 96 hàng weight vào PE (Conv 14×14×16→32: 112 lượt, 98 chu kỳ / lượt = 42 % pha tính toán, 7×7×32→32: 46 %), trong lúc đó **0 % PE
+  đang tính**; phần gửi iact (73 chu kỳ) chạy song song và cũng chặn; (3) mỗi PE có 1 RAMB18 mà SPad weight chỉ dùng 2,3 / 18 kbit. Đề xuất ba
+  bậc: (1) DMA chỉ chở làn khác nhau, 8 bit, gói liền (−67…−94 % bit weight; MNIST khoảng −14 %), (2) weight 8 bit gốc trong PE, nạp một lần mỗi
+  layer vào RAMB18 + SPad iact đệm đôi (mỗi layer conv −31…−34 %; chỉ phần weight −8 %), (3) nạp trước W1. P1-A bỏ, phần 8 bit nằm trong bậc 1.
+- **2026-11-30: Verilator so với Icarus** (`doc/experiments/2026-11-30_verilator.md`): một layer dev (32.725 chu kỳ) khớp từng chu kỳ ở cả hai;
+  Icarus 83,5 s (mô phỏng khoảng 64 s); Verilator `-O1` 190 s (biên dịch khoảng 170 s, mô phỏng 1–2 s), `-O3` 510 s. Đề xuất giữ Icarus cho hồi
+  quy (4 trạng thái, biên dịch nhanh), dùng Verilator cho mạng đầy đủ và phép quét dùng chung một bản biên dịch (cần bạn đồng ý sửa hạ tầng).
+- **2026-11-30: hạ tầng Verilator triển khai** (bạn đồng ý; `test/cocotb_fpga/sim_backend.py`, móc trong `test_conv_const.py`,
+  `test/test_sim_backend.py` 5 test, `doc/experiments/2026-11-30_verilator.md` mục 4): `OPENEYE_SIM=verilator` dựng mỗi bộ tham số một lần
+  (bộ nhớ đệm theo mã băm, khoá file, `make -j`, chỉ giữ file chạy), mặc định vẫn Icarus không đổi. Kiểm chứng: 12 ca mốc giống hệt
+  `baseline_2026-11-18` (144 dòng, thay đổi 0), 4 job: 603 s khi dựng lần đầu, 191 s khi dùng lại (model MNIST 734 → 125 s); quét số channel
+  27/11 (28 lần): Icarus 1.158 s, Verilator 483 s (gồm dựng) / 238 s (dùng lại), 28 / 28 giống hệt ở cả hai; unit test 652 PASS. Không sửa RTL.
+- **2026-11-30: đề xuất tách `SPARSITY_EN`** (`doc/experiments/2026-11-30_split_sparsity_en.md`, chỉ đề xuất): hai tham số dựng
+  `IACT_SPARSITY_EN` / `WGHT_SPARSITY_EN` (mặc định = `SPARSITY_EN`), PE tái cấu trúc thành khối theo toán hạng (khối iact, khối weight, khối
+  MAC / psum, một FSM) thay cho hai FSM sparse / dense; các bước S1 (tách ngoài PE, khớp từng chu kỳ) → S2 (PE theo khối) → S3 (bật iact sparse +
+  weight dense 8 bit) → S4 (các bước tốc độ). Yosys: `data_pipeline_wght` sparse 257 LUT / 146 FF so với dense 107 / 69 mỗi PE.

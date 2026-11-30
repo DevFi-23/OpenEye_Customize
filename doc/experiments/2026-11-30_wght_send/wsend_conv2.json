@@ -1,0 +1,46 @@
+{
+ "compute": 26064,
+ "wght_send_cycles": 10976,
+ "wght_sends": 112,
+ "wght_enable_cycles": 10752,
+ "total": 32730,
+ "pe_states_compute": {
+  "0": 599568,
+  "9": 82131,
+  "1": 4592,
+  "2": 4592,
+  "3": 4592,
+  "4": 4592,
+  "5": 4592,
+  "6": 414624,
+  "7": 45773,
+  "8": 86016
+ },
+ "pe_states_wsend": {
+  "0": 404304,
+  "9": 5106,
+  "7": 32190,
+  "8": 85248
+ },
+ "passes_n": 112,
+ "passes_first": [
+  {
+   "send_start": 6668,
+   "send_end": 6766,
+   "iact_last": 6744,
+   "compute": 6766
+  },
+  {
+   "send_start": 6843,
+   "send_end": 6941,
+   "iact_last": 6916,
+   "compute": null
+  },
+  {
+   "send_start": 7016,
+   "send_end": 7114,
+   "iact_last": 7089,
+   "compute": null
+  }
+ ]
+}

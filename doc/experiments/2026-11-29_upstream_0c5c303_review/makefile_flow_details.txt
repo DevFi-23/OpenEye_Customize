@@ -1,0 +1,45 @@
+cpc_default:    520.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+cpc_default:  48460.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+cpc_default:  63990.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+cpc_default:                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                122130.00           0.99     122770.74  **
+cpc_default: 	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:39.12
+concat:    520.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+concat:  48440.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+concat: 208530.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+concat: 368620.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+concat: 670760.00ns ERROR    cocotb                             16 of 16 feature maps differ from the reference (first: [0, 1, 2, 3, 4, 5, 6, 7])
+concat:                                                         assert (False)
+concat:                                                             assert dram_ok and file_ok, (
+concat:                                                         assert (False)
+concat:                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0                670760.00           3.37     198910.35  **
+concat: 	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:41.57
+conv8x8:    520.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+conv8x8:                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 84570.00           0.69     123256.77  **
+conv8x8: 	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:30.16
+fc:    520.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+fc:  48440.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+fc:                                                         assert 9 == 10
+fc:                                                             assert layer_parameters.psum_output_words == expected_words, (
+fc:                                                         assert 9 == 10
+fc:                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0                117930.00           0.93     126432.43  **
+fc: 	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:45.17
+conv8x8_sparse:    520.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+conv8x8_sparse:                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 68570.00           0.74      93022.98  **
+conv8x8_sparse: 	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:07.92
+conv8x8_cc2:    520.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+conv8x8_cc2:  52500.00ns ERROR    cocotb                             16 of 16 feature maps differ from the reference (first: [0, 1, 2, 3, 4, 5, 6, 7])
+conv8x8_cc2:                                                         assert (False)
+conv8x8_cc2:                                                             assert dram_ok and file_ok, (
+conv8x8_cc2:                                                         assert (False)
+conv8x8_cc2:                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0                 52500.00           0.96      54450.55  **
+conv8x8_cc2: 	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:31.32
+conv8x8_cc2_pm1:    520.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+conv8x8_cc2_pm1:  56570.00ns ERROR    cocotb                             16 of 16 feature maps differ from the reference (first: [0, 1, 2, 3, 4, 5, 6, 7])
+conv8x8_cc2_pm1:                                                         assert (False)
+conv8x8_cc2_pm1:                                                             assert dram_ok and file_ok, (
+conv8x8_cc2_pm1:                                                         assert (False)
+conv8x8_cc2_pm1:                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0                 56570.00           0.86      66099.19  **
+conv8x8_cc2_pm1: 	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:02.41
+conv8x8_sparse_zeros:    520.00ns INFO     cocotb                             DUT fully_connected_layer = 0
+conv8x8_sparse_zeros:                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 56710.00           0.65      87462.95  **
+conv8x8_sparse_zeros: 	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:37.97
