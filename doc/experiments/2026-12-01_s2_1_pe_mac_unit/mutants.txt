@@ -1,0 +1,11 @@
+original: passes
+no_forward_d1: caught (distance 1 (bug #46 case) reads the stale SPad value) ..otb.Test test_random.test_random cycle 61: psum_data_o 90595, expected 58707
+no_forward_d2: caught (distance 2 reads nothing (read skipped) instead of the forwarded sum) ..otb.Test test_random.test_random cycle 123: psum_data_o not resolvable (XXXXXXXXXXXXXXXXXXXX)
+d2_before_d1: caught (older value wins when distances 1 and 2 both match) ..otb.Test test_random.test_random cycle 61: psum_data_o 90595, expected 58707
+read_on_collision: caught (read and write of one address in one cycle (RAM_DP_generic: X)) RAM_DP_generic: R/W collision
+no_clear: caught (the next pass accumulates onto the previous one) ..otb.Test test_random.test_random cycle 125: psum_data_o 79045, expected 117264
+psum_in_all_lanes: caught (the incoming psum is added once per lane) ..otb.Test test_random.test_random cycle 23: psum_data_o 51932, expected 25966
+ignore_lane_en: caught (products of disabled lanes are added) ..otb.Test test_random.test_random cycle 177: busy_o 1, expected 0
+enable_one_early: caught (psum_enable_o one cycle before the data) ..otb.Test test_random.test_random cycle 22: psum_enable_o 1, expected 0
+rd_addr_no_restart: caught (a read-out does not start at address 0) ..otb.Test test_random.test_random cycle 60: psum_data_o 127146, expected 165365
+9 / 9 mutants caught
