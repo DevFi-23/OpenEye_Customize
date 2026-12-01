@@ -1,0 +1,7 @@
+2026-12-01 15:30:05 start (OPENEYE_PE=b)
+2026-12-01 15:44:39 baseline12 exit 0 (12 PASS)
+2026-12-01 16:33:09 Table 3 sparse: identical 14, different 2, missing 0 (of 16)
+2026-12-01 17:14:46 Table 3 dense: identical 16, different 0, missing 0 (of 16)
+2026-12-01 20:29:45 Table 3 ReLU: identical 14, different 2, missing 0 (of 16)
+2026-12-01 20:29:45 regression: 254 254 0 
+2026-12-01 20:29:45 done

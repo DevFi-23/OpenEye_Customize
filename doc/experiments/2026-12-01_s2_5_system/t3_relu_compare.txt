@@ -1,0 +1,5 @@
+DIFF paper_cr8_x4_y3.json total 50199 -> 50191; layer 4 compute 5621 -> 5613
+DIFF paper_cr8_x4_y4.json total 51879 -> 51871; layer 4 compute 5624 -> 5616
+identical 14, different 2, missing 0 (of 16)
+doc/perf/paper_table3_2026-11-18_relu_sparse status: {'PASS': 16}
+doc/experiments/2026-12-01_s2_5_system/t3_relu status: {'PASS': 16}

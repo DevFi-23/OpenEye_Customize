@@ -8,10 +8,14 @@
 // Selects which Processing Element implementation the cluster instantiates.
 // Defaults to the sparsity-capable PE.v. Define USE_PE_SIMPLE (e.g.
 // `+define+USE_PE_SIMPLE` or cocotb `defines={"USE_PE_SIMPLE": 1}`) to build the
-// cluster from the dense-only PE_simple.v. Both modules expose an identical port
-// list, so only the instantiated module name changes.
+// cluster from the dense-only PE_simple.v. Define USE_PE_B for the block-structured
+// pe_b.v (step S2 of the sparsity split, doc/experiments/2026-12-01_s2_4_pe_b.md;
+// the tests select it with OPENEYE_PE=b). All expose an identical port list, so
+// only the instantiated module name changes.
 `ifdef USE_PE_SIMPLE
   `define PE_MODULE PE_simple
+`elsif USE_PE_B
+  `define PE_MODULE pe_b
 `else
   `define PE_MODULE PE
 `endif
