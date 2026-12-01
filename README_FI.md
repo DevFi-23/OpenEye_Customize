@@ -736,6 +736,7 @@ OpenEye_orig/
 │   ├── data_pipeline_wght.v      Giải mã weight nén vào 2 SPad của PE (định dạng mà lỗi #22 phải khớp)
 │   ├── pe_mac_unit.v          ★  Khối MAC / psum của PE theo khối `pe_b` (bước S2.1, 2026-12-01; chưa được dùng)
 │   ├── pe_iact_unit.v         ★  Khối activation của `pe_b`: bộ ghi cũ + bộ đọc ra luồng token (bước S2.2, chưa được dùng)
+│   ├── pe_wght_unit.v         ★  Khối weight của `pe_b`: bộ ghi cũ + đọc cột CSC / dense ra luồng beat (bước S2.3, chưa được dùng)
 │   ├── quantization_unit.v    ★  Lượng tử hoá kết quả khi ghi ngược cho layer sau (★ kẹp int8 về [act_min, 127], ReLU = act_min 0, lỗi #30;
 │   │                             độ dốc âm của Leaky ReLU, làm tròn gần nhất)
 │   ├── activation_table.v     ★  Bảng 256 ô int8 → int8 của hàm kích hoạt dạng bảng (SiLU, hard-swish), các bank LUTRAM
@@ -800,7 +801,7 @@ OpenEye_orig/
 │   │   ├── test_pooling.py, test_nets.py   Conv → MaxPool → Conv và model MNIST nhỏ (của upstream, nằm trong bộ hồi quy)
 │   │   └── regmap.yaml        ★  Định nghĩa các thanh ghi cấu hình gửi qua DMA (nguồn của dma_storage.v; ★ `quant_clamp_low` #30, 5 trường hàm kích hoạt)
 │   ├── cocotb_parallel/          Test của OpenEye_Parallel (SERIAL=0), đã cũ (mục 5.7)
-│   ├── cocotb_pe_b/           ★  Test từng khối của `pe_b` (S2): `test_pe_mac_unit.py` 22 ca, `test_pe_iact_unit.py` 16 ca
+│   ├── cocotb_pe_b/           ★  Test từng khối của `pe_b` (S2): `test_pe_mac_unit.py` 22 ca, `test_pe_iact_unit.py` 16 ca, `test_pe_wght_unit.py` 8 ca
 │   ├── test_model_guards.py   ★  Phép kiểm tra nhóm A (mục 8e), gồm #50: 76 unit test
 │   ├── test_sim_backend.py    ★  sim_backend.py: mặc định Icarus, khoá bộ nhớ đệm, dựng một lần chạy nhiều lần: 5 unit test
 │   ├── test_sparsity_params.py ★ IACT_SPARSITY_EN / WGHT_SPARSITY_EN (bước S1): mặc định, chặn cặp lệch, file .vh: 9 unit test
@@ -4980,3 +4981,14 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
     - Biên nhóm cuối cộng trong 4 bit (12 + 4 = 0), và SPad địa chỉ 4 bit (16 → 0). `PE.v` sai y hệt.
     - Lượt sparse tối đa 15 vị trí; kernel 3×3 với C0 ≤ 5 không chạm tới, nhưng chưa kiểm hết.
     - `pe_iact_unit` báo `$error` nếu gặp.
+- **2026-12-01: bước S2.3, khối weight `pe_wght_unit`** (bạn đồng ý; RTL mới `hdl/pe_wght_unit.v`, chưa được dùng ở đâu; `doc/experiments/2026-12-01_s2_3_pe_wght_unit.md`):
+  - **Khối:** dùng nguyên `data_pipeline_wght` làm bộ ghi, cùng SPad địa chỉ / dữ liệu. Nhận token, đưa beat ra `pe_mac_unit`.
+    - CSC: tầng F lấy đầu / cuối cột (cột tiếp nối cột trước chỉ cần 1 lần đọc SPad địa chỉ, đọc ngay khi nhận token, dùng kết quả ngay khi ra). Tầng E đọc word.
+    - Địa chỉ psum = vị trí filter như `PE.v`.
+    - Dense: bộ đếm word chạy suốt lượt, beat đầu ở +2.
+    - `run_i` để khớp thời gian của `PE.v`; có `last_beat_o`, `done_o`.
+  - **Cột 1 word tiếp nối nhau không còn chu kỳ trống** (`PE.v` mất 1 chu kỳ mỗi cột như vậy, S2.0). Chỉ cột không tiếp nối sau một cột 1 word mới có 1 chu kỳ trống (SPad 1 cổng).
+  - **Test** (`test/cocotb_pe_b/test_pe_wght_unit.py`, luồng weight tạo bằng `conv_wght_encoding` của dự án, cả raw / FC):
+    - **8 / 8 PASS**, 11.627 beat, 467 cột 1 word, 288 lượt kiểm thời gian.
+    - 11 / 11 bản RTL cố tình làm sai bị bắt. `lint_check` 436, 0 mới.
+  - **Chưa test:** cột rỗng (bộ mã hoá không bao giờ tạo ra) và PM ≠ 2.

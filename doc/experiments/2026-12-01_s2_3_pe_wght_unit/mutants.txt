@@ -1,0 +1,14 @@
+original (sparse 1): passes
+original (sparse 0): passes
+no_shortcut: caught (every column after the first needs two address reads (idle cycles after 1-word columns)) ..otb.Test test_random.test_random pass 2 (csc, M0 12, 8 cols, tokens [0, 1, 4, 5, 6]): 4 idle cycles between beats, 1 a
+start_off_by_one: caught (a following column starts one word late) ..otb.Test test_random.test_random pass 0 (raw, M0 3, 5 cols, tokens [0, 1, 2, 3, 4]): 6 beats, expected 10
+late_read_result: caught (the end pointer is used a cycle after it arrives (idle cycles)) ..otb.Test test_random.test_random pass 2 (csc, M0 12, 8 cols, tokens [0, 1, 4, 5, 6]): 5 idle cycles between beats, 1 a
+base_no_reset: caught (the filter position is not reset at a new column) ..otb.Test test_random.test_random pass 0 (raw, M0 3, 5 cols, tokens [0, 1, 2, 3, 4]) beat 2: lanes [(128, 4, 1), (255, 
+ignore_overhead: caught (skipped zeros are not counted in lane 0) ..otb.Test test_random.test_random pass 2 (csc, M0 12, 8 cols, tokens [0, 1, 4, 5, 6]) beat 0: lanes [(219, 0, 1), (0, 6
+dense_no_lane: caught (dense lane 1 gets lane 0's filter) ..otb.Test test_random.test_random pass 0 (dense, M0 5, 10 cols, tokens [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) beat 0: lanes [(
+dense_all_lanes: caught (the padding lane of an odd M0 is enabled) ..otb.Test test_random.test_random pass 0 (dense, M0 5, 10 cols, tokens [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) beat 2: lanes [(
+no_direct: caught (a column is read a cycle after it is known (dense first beat +3)) ..otb.Test test_random.test_random pass 36 (csc, M0 6, 3 cols, tokens [1, 2]): first beat at +6 with run_i from +4, expe
+final_late: caught (one word too many per column) 
+last_every_column: caught (last_beat_o at the end of every column) ..otb.Test test_random.test_random pass 0 (raw, M0 3, 5 cols, tokens [0, 1, 2, 3, 4]): last_beat_o [0, 1, 0, 1, 0, 1, 0,
+done_early: caught (done_o before the last beat) ..otb.Test test_random.test_random pass 0 (raw, M0 3, 5 cols, tokens [0, 1, 2, 3, 4]): 7 beats, expected 10
+11 / 11 mutants caught
