@@ -735,6 +735,7 @@ OpenEye_orig/
 │   │                             trạng thái `EMPTY_PASS`, lỗi #31)
 │   ├── data_pipeline_wght.v      Giải mã weight nén vào 2 SPad của PE (định dạng mà lỗi #22 phải khớp)
 │   ├── pe_mac_unit.v          ★  Khối MAC / psum của PE theo khối `pe_b` (bước S2.1, 2026-12-01; chưa được dùng)
+│   ├── pe_iact_unit.v         ★  Khối activation của `pe_b`: bộ ghi cũ + bộ đọc ra luồng token (bước S2.2, chưa được dùng)
 │   ├── quantization_unit.v    ★  Lượng tử hoá kết quả khi ghi ngược cho layer sau (★ kẹp int8 về [act_min, 127], ReLU = act_min 0, lỗi #30;
 │   │                             độ dốc âm của Leaky ReLU, làm tròn gần nhất)
 │   ├── activation_table.v     ★  Bảng 256 ô int8 → int8 của hàm kích hoạt dạng bảng (SiLU, hard-swish), các bank LUTRAM
@@ -799,7 +800,7 @@ OpenEye_orig/
 │   │   ├── test_pooling.py, test_nets.py   Conv → MaxPool → Conv và model MNIST nhỏ (của upstream, nằm trong bộ hồi quy)
 │   │   └── regmap.yaml        ★  Định nghĩa các thanh ghi cấu hình gửi qua DMA (nguồn của dma_storage.v; ★ `quant_clamp_low` #30, 5 trường hàm kích hoạt)
 │   ├── cocotb_parallel/          Test của OpenEye_Parallel (SERIAL=0), đã cũ (mục 5.7)
-│   ├── cocotb_pe_b/           ★  Test từng khối của `pe_b` (S2): `test_pe_mac_unit.py` 22 ca, mô hình Python
+│   ├── cocotb_pe_b/           ★  Test từng khối của `pe_b` (S2): `test_pe_mac_unit.py` 22 ca, `test_pe_iact_unit.py` 16 ca
 │   ├── test_model_guards.py   ★  Phép kiểm tra nhóm A (mục 8e), gồm #50: 76 unit test
 │   ├── test_sim_backend.py    ★  sim_backend.py: mặc định Icarus, khoá bộ nhớ đệm, dựng một lần chạy nhiều lần: 5 unit test
 │   ├── test_sparsity_params.py ★ IACT_SPARSITY_EN / WGHT_SPARSITY_EN (bước S1): mặc định, chặn cặp lệch, file .vh: 9 unit test
@@ -4964,3 +4965,18 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
     - Đọc mã + test khối, chưa chạy trên `PE.v`. PM = 2 không bị ảnh hưởng.
     - `pe_mac_unit` đã tính enable theo số tầng; `PE.v` không sửa.
   - **Unit test mới:** `test/cocotb_pe_b/` cần mô phỏng, nên nằm ngoài bộ 661 unit test Python.
+- **2026-12-01: bước S2.2, khối activation `pe_iact_unit`** (bạn đồng ý; RTL mới `hdl/pe_iact_unit.v`, chưa được dùng ở đâu; `doc/experiments/2026-12-01_s2_2_pe_iact_unit.md`):
+  - **Khối:** dùng nguyên `data_pipeline_iact` làm bộ ghi, cùng SPad địa chỉ / dữ liệu. Bộ đọc ra luồng token {giá trị, cột = vị trí, last}.
+    - N như `PE.v`: sparse = SPad địa chỉ[`addr_max − 1`], dense = C0 × `addr_max`.
+    - FIFO sâu 2, quyết định đọc qua thanh ghi; ô vừa đọc đi thẳng ra khi FIFO trống.
+    - Token đầu ở +2 (sparse) / +1 (dense), sau đó mỗi chu kỳ một token.
+  - **Lỗi thấy khi test, đã sửa:**
+    - Khối: N của lượt trước còn được dùng ở chu kỳ `pass_start`.
+    - Testbench: xung bị hạ trước cạnh đồng hồ; với C0 = 1, cluster gửi 1 activation mỗi word.
+  - **Test** (`test/cocotb_pe_b/test_pe_iact_unit.py`): sparse / dense, 2 độ rộng word, 4 seed × 60 lượt, bên nhận luôn sẵn sàng / ngẫu nhiên / 1 token mỗi 2, 3, 8 chu kỳ, nạp lượt sau chồng lên lúc lấy token.
+    - **16 / 16 PASS**, 4.817 token; 9 / 9 bản RTL cố tình làm sai bị bắt.
+    - `lint_check` 436, 0 mới.
+  - **Phát hiện #53:** lượt sparse 16 vị trí mất activation, do giới hạn của bộ ghi cũ.
+    - Biên nhóm cuối cộng trong 4 bit (12 + 4 = 0), và SPad địa chỉ 4 bit (16 → 0). `PE.v` sai y hệt.
+    - Lượt sparse tối đa 15 vị trí; kernel 3×3 với C0 ≤ 5 không chạm tới, nhưng chưa kiểm hết.
+    - `pe_iact_unit` báo `$error` nếu gặp.

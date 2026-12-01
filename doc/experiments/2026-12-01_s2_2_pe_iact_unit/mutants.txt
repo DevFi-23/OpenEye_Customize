@@ -1,0 +1,12 @@
+original (sparse 1): passes
+original (sparse 0): passes
+stale_n: caught (the pass_start cycle uses the previous pass's N) ..otb.Test test_random.test_random pass 1 (C0 5, addr max 1, wpc2): tokens [(248, 1, 0)], expected []
+no_bypass: caught (a token waits one cycle in the FIFO (first token late, gaps)) ..otb.Test test_random.test_random pass 0 (C0 2, addr max 1, always): tokens [], expected [(248, 1, 1)]
+credit_3: caught (reads issued without room: the FIFO overflows under backpressure) ..otb.Test test_random.test_random pass 4 (C0 5, addr max 2, wpc3): tokens [(255, 1, 0), (2, 2, 0), (2, 2, 0), (250, 4, 
+last_off_by_one: caught (tok_last one token early) INFO cocotb: FATAL: ./test/.temp/pe_iact_mutants/last_off_by_one/pe_iact_unit.v:252: pe_iact_
+dense_col_zero: caught (dense column index lost) ..otb.Test test_random.test_random pass 0 (C0 2, addr max 1, always): tokens [(0, 0, 0), (248, 0, 1)], expected [(0, 0, 
+sparse_n_dense: caught (sparse N = C0 x addr max (zeros counted)) 
+rd_ptr_no_reset: caught (the next pass starts reading where the last ended) ..otb.Test test_random.test_random pass 1 (C0 4, addr max 4, random): tokens [(154, 2, 0), (186, 1, 0), (154, 2, 0), (13
+fifo_keep_head: caught (push and pop with one entry stored keeps the old head (token repeated / lost)) ..otb.Test test_random.test_random pass 17 (C0 4, addr max 2, random): tokens [(239, 1, 0), (239, 1, 0), (11, 3, 0), (11
+never_idle: caught (busy_o never falls (the next pass_start is refused)) INFO cocotb: FATAL: ./test/.temp/pe_iact_mutants/never_idle/pe_iact_unit.v:252: pe_iact_unit:
+9 / 9 mutants caught
