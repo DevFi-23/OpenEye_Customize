@@ -1,0 +1,8 @@
+pass 31208: beats 12, bubbles 0 | column lengths (words) [2, 2, 2, 2, 2, 2, 2] | 1-word columns before the last: 0 | idle CALCULATING cycles at []
+pass 31310: beats 16, bubbles 0 | column lengths (words) [2, 2, 2, 2, 2, 2, 2, 2, 0] | 1-word columns before the last: 0 | idle CALCULATING cycles at []
+pass 31716: beats 13, bubbles 1 | column lengths (words) [2, 2, 2, 2, 2, 1, 2] | 1-word columns before the last: 1 | idle CALCULATING cycles at [17]
+pass 32569: beats 21, bubbles 1 | column lengths (words) [2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2] | 1-word columns before the last: 1 | idle CALCULATING cycles at [25]
+pass 33446: beats 19, bubbles 0 | column lengths (words) [2, 2, 2, 2, 2, 2, 2, 2, 2, 1] | 1-word columns before the last: 0 | idle CALCULATING cycles at []
+pass 34319: beats 19, bubbles 1 | column lengths (words) [2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 1] | 1-word columns before the last: 1 | idle CALCULATING cycles at [23]
+pass 35192: beats 19, bubbles 1 | column lengths (words) [2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 1] | 1-word columns before the last: 1 | idle CALCULATING cycles at [23]
+pass 36069: beats 19, bubbles 0 | column lengths (words) [2, 2, 2, 2, 2, 2, 2, 2, 2, 1] | 1-word columns before the last: 0 | idle CALCULATING cycles at []

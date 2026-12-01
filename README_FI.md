@@ -4941,3 +4941,12 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
     - Bảng 3 sparse và dense chạy cùng lúc dùng chung `test/.temp/<id>/` và ghi đè nhau (`t3_*_parallel_invalid*`, giữ làm bằng chứng). Đã chạy lại lần lượt.
     - Sửa `verify.sh` khi nó đang chạy làm bash đọc lệch và chạy lại hồi quy từ đầu (mất khoảng 3 giờ).
   - Bước tiếp theo, S2 (PE theo khối `pe_b`), cần bạn đồng ý.
+- **2026-12-01: bước S2.0, chu kỳ trống trong lượt của PE hiện tại** (bạn đồng ý; chỉ đo, RTL / testbench / Python không đổi;
+  `doc/experiments/2026-12-01_s2_0_bubbles.md`, thư mục `2026-12-01_s2_0_bubbles/`):
+  - **Cách đo:** probe cocotb chờ thay đổi của `current_state_computing` và `values_valid` ở mọi PE. 60 lần chạy Icarus: 12 ca mốc, Bảng 3 sparse / có ReLU / dense. Cả 60 ca PASS, tổng chu kỳ đúng bằng mốc cũ.
+  - **FSM sparse:** khởi động 5 chu kỳ và đuôi 0 ở mọi lượt. **0 chu kỳ trống** trừ `cr8_x4_y3` / `y4` (291 mỗi ca, bản có ReLU 118): chỉ ở layer 4, 1 chu kỳ mỗi lượt, 0,04 % thời gian tính, ước lượng cả cluster tiết kiệm 1 chu kỳ.
+  - **FSM dense:** khởi động 2, 2 beat cuối chạy trong WAIT, 0 chu kỳ trống.
+  - **Nguyên nhân** (trace từng chu kỳ, khớp 8 / 8 lượt): mỗi cột weight 1 word không phải cột cuối gây đúng 1 chu kỳ trống. Lấy trước đầu/cuối cột kế tiếp cần 2 lần đọc SPad địa chỉ weight, mà cột 1 word chỉ cho 1 chu kỳ. Chỉ `cr8_x4` có cột đầy đủ 2 word (M0 = 4).
+  - **Tiêu chí cho `pe_b`:** sparse vào WAIT = bắt đầu + 5 + số beat; dense = bắt đầu + số beat. Tổng chu kỳ giống hệt ở 56 / 60 ca; 4 ca `cr8_x4` có thể ít hơn khoảng 1 chu kỳ.
+  - **Trong repo:** dữ liệu thô nén ở `results.tar.xz` (0,5 MB); thư mục `results/` (21 MB) chỉ giữ ở máy.
+  - **Lỗi nhỏ đã sửa:** `run_bubbles.py` hiểu đường dẫn ra tương đối theo `test/cocotb_fpga` (vì `chdir`); đã đổi sang tính theo gốc repo.
