@@ -1,0 +1,12 @@
+original (sparse 1): passes
+original (sparse 0): passes
+csc_start_early: caught (CSC first beat one cycle early) pass 0: first beat -1 cycle(s) against PE.v
+dense_start_late: caught (dense first beat one cycle late) pass 0: first beat +1 cycle(s) against PE.v
+dense_wait_early: caught (dense WAIT (ready) one cycle early) pass 0: pe_b 1 cycle(s) earlier, but beats + idle differ by 0 (start or end of the pass moved)
+dense_select_early: caught (dense psum_select one cycle early) cycle 263 pass 0: psum_ready old 0 new 1 (states old 7 new 7)
+no_early_iact_ready: caught (PE.v's early iact ready (last stored weight word) not repeated) cycle 1119 pass 7: iact_ready old 1 new 0 (states old 6 new 6)
+empty_hold_15: caught (an empty pass raises its ready signals a cycle early) cycle 825 pass 4: iact_ready old 0 new 1 (states old 9 new 9)
+no_compute_pending: caught (a compute_i during the read-out is lost) cycle 500 pass 1: pe_b psum_data 00000111001001000111 (enable 1), model 26191
+no_clear: caught (psums of a pass add to the previous pass's) cycle 500 pass 1: pe_b psum_data 00000100111101100010 (enable 1), model 26191
+select_high_in_run: caught (psum_ready stays high while computing) cycle 312 pass 0: psum_ready old 0 new 1 (states old 1 new 1)
+9 / 9 mutants caught

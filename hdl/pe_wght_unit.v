@@ -34,7 +34,8 @@
 /// being every position in order), so a token is turned into beats the cycle it arrives.
 /// run_i (from the PE control) gates the data SPad reads: the first beat comes when PE.v's comes (+5 sparse, +2 dense
 /// after pass_start). last_beat_o marks the final beat of the pass when E knows it (the last token's last word);
-/// done_o is high once the pass has no beat left (also after a trailing empty column).
+/// done_o is high once the pass has no beat left (also after a trailing empty column). read_last_word_o: the word
+/// read in this cycle is the last one stored (for PE.v's early iact ready, see pe_ctrl).
 module pe_wght_unit #(
     parameter integer PARALLEL_MACS          = 2,
     parameter integer WGHT_SPARSITY_EN       = 1,
@@ -76,7 +77,8 @@ module pe_wght_unit #(
     output     [      PARALLEL_MACS*DATA_WGHT_BITWIDTH-1:0] beat_wght_o,
     output     [   PARALLEL_MACS*$clog2(PSUM_ADDR)-1:0]     beat_addr_o,
     output     [                         PARALLEL_MACS-1:0] beat_lane_en_o,
-    output                                                  last_beat_o
+    output                                                  last_beat_o,
+    output                                                  read_last_word_o  // reading the SPad's last stored word
 );
 
   localparam [0:0]   SPARSE = (WGHT_SPARSITY_EN != 0);
@@ -384,6 +386,9 @@ module pe_wght_unit #(
   /* verilator lint_on UNUSEDSIGNAL */
 
   assign last_beat_o = beat_valid_o & m_last;
+  // PE.v's sparse FSM raises the iact ready one cycle after it reads the last stored weight word (wght_data_vec >=
+  // second_spad_words_wght - 1 in CALCULATING); pe_ctrl repeats that from this signal
+  assign read_last_word_o = issue & ({1'b0, cur_ptr} + 1'b1 >= {1'b0, data_words_o});
   assign busy_o      = pass_active;
 
 `ifndef SYNTHESIS

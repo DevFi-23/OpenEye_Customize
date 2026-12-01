@@ -737,6 +737,7 @@ OpenEye_orig/
 │   ├── pe_mac_unit.v          ★  Khối MAC / psum của PE theo khối `pe_b` (bước S2.1, 2026-12-01; chưa được dùng)
 │   ├── pe_iact_unit.v         ★  Khối activation của `pe_b`: bộ ghi cũ + bộ đọc ra luồng token (bước S2.2, chưa được dùng)
 │   ├── pe_wght_unit.v         ★  Khối weight của `pe_b`: bộ ghi cũ + đọc cột CSC / dense ra luồng beat (bước S2.3, chưa được dùng)
+│   ├── pe_ctrl.v, pe_b.v      ★  Điều khiển lượt và PE theo khối (cùng cổng với PE.v; bước S2.4, chưa được chọn trong PE_cluster)
 │   ├── quantization_unit.v    ★  Lượng tử hoá kết quả khi ghi ngược cho layer sau (★ kẹp int8 về [act_min, 127], ReLU = act_min 0, lỗi #30;
 │   │                             độ dốc âm của Leaky ReLU, làm tròn gần nhất)
 │   ├── activation_table.v     ★  Bảng 256 ô int8 → int8 của hàm kích hoạt dạng bảng (SiLU, hard-swish), các bank LUTRAM
@@ -801,7 +802,7 @@ OpenEye_orig/
 │   │   ├── test_pooling.py, test_nets.py   Conv → MaxPool → Conv và model MNIST nhỏ (của upstream, nằm trong bộ hồi quy)
 │   │   └── regmap.yaml        ★  Định nghĩa các thanh ghi cấu hình gửi qua DMA (nguồn của dma_storage.v; ★ `quant_clamp_low` #30, 5 trường hàm kích hoạt)
 │   ├── cocotb_parallel/          Test của OpenEye_Parallel (SERIAL=0), đã cũ (mục 5.7)
-│   ├── cocotb_pe_b/           ★  Test từng khối của `pe_b` (S2): `test_pe_mac_unit.py` 22 ca, `test_pe_iact_unit.py` 16 ca, `test_pe_wght_unit.py` 8 ca
+│   ├── cocotb_pe_b/           ★  Test từng khối của `pe_b` (S2): `test_pe_mac_unit.py` 22 ca, `test_pe_iact_unit.py` 16 ca, `test_pe_wght_unit.py` 8 ca, `test_pe_equiv.py` 12 ca (PE.v cạnh pe_b)
 │   ├── test_model_guards.py   ★  Phép kiểm tra nhóm A (mục 8e), gồm #50: 76 unit test
 │   ├── test_sim_backend.py    ★  sim_backend.py: mặc định Icarus, khoá bộ nhớ đệm, dựng một lần chạy nhiều lần: 5 unit test
 │   ├── test_sparsity_params.py ★ IACT_SPARSITY_EN / WGHT_SPARSITY_EN (bước S1): mặc định, chặn cặp lệch, file .vh: 9 unit test
@@ -4992,3 +4993,23 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
     - **8 / 8 PASS**, 11.627 beat, 467 cột 1 word, 288 lượt kiểm thời gian.
     - 11 / 11 bản RTL cố tình làm sai bị bắt. `lint_check` 436, 0 mới.
   - **Chưa test:** cột rỗng (bộ mã hoá không bao giờ tạo ra) và PM ≠ 2.
+- **2026-12-01: bước S2.4, `pe_ctrl` + `pe_b` + so sánh cạnh nhau với `PE.v`** (bạn đồng ý; RTL mới `hdl/pe_ctrl.v`, `hdl/pe_b.v`, cổng mới `read_last_word_o` ở `pe_wght_unit`; `PE.v`, `PE_cluster.v`, Python không đổi; `doc/experiments/2026-12-01_s2_4_pe_b.md`):
+  - **`pe_b`:** cùng cổng / tham số với `PE`, ghép 4 khối, 1.436 dòng so với 2.497 của `PE.v`. `pe_ctrl` giữ thời gian ra ngoài như `PE.v` (theo S2.0):
+    - ready xuống ở s;
+    - beat đầu s + 5 (CSC) / s + 2 (dense);
+    - WAIT sau beat cuối (CSC) / ở s + số beat (dense);
+    - `psum_select` ở beat cuối + 2;
+    - iact ready sớm 1 chu kỳ khi đọc word weight cuối đã lưu (quirk của FSM sparse, thấy được nhờ so sánh);
+    - lượt rỗng giữ 16 chu kỳ.
+  - **Lỗi đã sửa trước khi đo:** `run_o` chặn lần đọc weight cuối của lượt dense (2 filter cuối sai), bị mô hình psum bắt.
+  - **So sánh cạnh nhau** (`test/cocotb_pe_b/test_pe_equiv.py`, bench `tb_pe_equiv.v`, giao thức cluster, weight từ `conv_wght_encoding`, mô hình psum Python, SPad được mồi): **12 / 12 PASS** (6 sparse + 6 dense, 350 lượt).
+    - So từng chu kỳ 42.982 chu kỳ, 3.323 word psum; 3.341 word so với mô hình, `pe_b` đúng hết.
+    - `pe_b` vào WAIT sớm hơn ở 28 lượt (147 chu kỳ), đúng bằng chu kỳ trống / beat thừa của `PE.v`; không lượt nào chậm hơn.
+    - 9 / 9 bản `pe_ctrl` cố tình làm sai bị bắt. `lint_check` 436, 0 mới.
+  - **Hành vi thừa, vô hại, của `PE.v`:** FSM sparse đôi khi nhân lại word cuối (vị trí filter chạy quá M0, ô không đọc ra); dense với M0 ≤ PM thừa 1 beat.
+  - **Lỗi mới của `PE.v` (bench cô lập; chưa biết luồng thật có chạm không):**
+    - **#54:** sparse N = 15. Bộ đếm 4 bit tràn, bỏ lỡ điểm kết thúc, đọc ô thứ 16 và lặp mãi.
+    - **#55:** dense M0 = 1. `M0 − PM` tràn, treo.
+    - **#56:** dense, lượt 1 activation, M0 ≥ 9: 1–3 filter cuối sai.
+    - `pe_b` đúng ở cả ba.
+  - **Bước tiếp theo, S2.5:** chọn `pe_b` trong `PE_cluster.v` (`USE_PE_B`), `OPENEYE_PE=b`, rồi chạy hồi quy / mốc / Bảng 3 / MNIST với `pe_b`.
