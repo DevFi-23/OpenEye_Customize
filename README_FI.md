@@ -5030,3 +5030,16 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
     - Hồi quy **254 / 254 PASS**.
   - Khác biệt chỉ ở đúng chỗ S2.0 đo được `PE.v` có chu kỳ trống sau cột 1 word; không chỗ nào chậm hơn.
   - **Tiếp theo:** S2.6 Vivado với `USE_PE_B` (chạy một mình).
+- **2026-12-01: bước S2.6, Vivado với `pe_b`** (bạn đồng ý; `doc/experiments/2026-12-01_s2_6_vivado.md`, `doc/synth/2026-12-01_route4ns_peb_zu7ev/`, `..._default_zu7ev/`):
+  - **Cách chạy:**
+    - `tools/export_vivado.py --define NAME` (mới, mặc định không đổi).
+    - Hai bản từ `6e61211`, ZU7EV, 4 ns, place & route, chạy một mình nối tiếp (34 + 17 phút).
+  - **Bản mặc định (`PE.v`) giống hệt `fix51` ở mọi con số**, nên `fix51` vẫn là mốc.
+  - **`pe_b`:**
+    - 0 ERROR / 0 CRITICAL, 306 cảnh báo.
+    - **WNS sau route +0,046 ns (250 MHz đạt)**; đường găng nằm ngoài PE (`fsm_cycle` → `router_configurator`, như 11-02). Đường găng nhất qua PE +0,087 ns (RAMB18 weight → địa chỉ psum → so trùng → `fwd2`), so với +0,263 của `PE.v`.
+    - LUT 61.255 / **59.698** (−701 / −235), FF **41.547** (+1.979), CARRY8 −240.
+    - BRAM / URAM / DSP / LUTRAM **188 / 12 / 4 / 2.562** (không đổi).
+    - Mỗi PE: 1.001 LUT (−15), 702 FF (+42: thanh ghi pipeline / bắt tay giữa các khối), 1 RAMB18.
+  - **Kết luận S2:** `pe_b` giống `PE.v` từng bit, không chậm hơn, LUT −0,4 %, FF +5 %, BRAM như cũ, 1.436 dòng thay 2.497.
+  - **Tiếp theo (cần bạn quyết):** đổi mặc định sang `pe_b` / bỏ `PE.v`, rồi S3.

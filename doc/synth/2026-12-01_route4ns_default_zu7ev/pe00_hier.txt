@@ -1,0 +1,50 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (win64) Build 5239630 Fri Nov 08 22:35:27 MST 2024
+| Date         : Tue Dec  1 21:58:44 2026
+| Host         : TruongPhi running 64-bit major release  (build 9200)
+| Command      : report_utilization -cells [get_cells {OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[0].pe}] -hierarchical -hierarchical_depth 3 -file reports/pe00_hier.txt
+| Design       : OpenEye_FPGA
+| Device       : xczu7ev-ffvc1156-2-e
+| Speed File   : -2
+| Design State : Synthesized
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------------------------------------------------+------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+|                       Instance                      |            Module            | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++-----------------------------------------------------+------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+| gen_X[0].gen_Y[0].pe                                |                       PE_996 |       1016 |        968 |      48 |    0 | 659 |      0 |      1 |    0 |          0 |
+|   gen_X[0].gen_Y[0].pe                              |                       PE_996 |       1016 |        968 |      48 |    0 | 659 |      0 |      1 |    0 |          0 |
+|     (gen_X[0].gen_Y[0].pe)                          |                       PE_996 |        436 |        436 |       0 |    0 | 293 |      0 |      0 |    0 |          0 |
+|     gen_iact_addr_spad.iact_addr_SPad               |                 SPad_SP_1294 |         23 |         19 |       4 |    0 |   4 |      0 |      0 |    0 |          0 |
+|       ram                                           |  RAM_SP__parameterized3_1318 |         23 |         19 |       4 |    0 |   4 |      0 |      0 |    0 |          0 |
+|     gen_serial_adder_tree.adder_tre                 |              adder_tree_1295 |         20 |         20 |       0 |    0 |  20 |      0 |      0 |    0 |          0 |
+|       g_stages[0].g_adders[0].u_adder               |                   adder_1317 |         20 |         20 |       0 |    0 |  20 |      0 |      0 |    0 |          0 |
+|     gen_serial_psum_spad.gen_psum_spad[0].psum_SPad |                 SPad_DP_1296 |         12 |          0 |      12 |    0 |  20 |      0 |      0 |    0 |          0 |
+|       ram                                           |  RAM_DP__parameterized0_1315 |         12 |          0 |      12 |    0 |  20 |      0 |      0 |    0 |          0 |
+|     gen_serial_psum_spad.gen_psum_spad[1].psum_SPad |                 SPad_DP_1297 |         13 |          1 |      12 |    0 |  20 |      0 |      0 |    0 |          0 |
+|       ram                                           |  RAM_DP__parameterized0_1313 |         13 |          1 |      12 |    0 |  20 |      0 |      0 |    0 |          0 |
+|     gen_standard_mac.genblk1[0].adder_1             |                   adder_1298 |          1 |          1 |       0 |    0 |  20 |      0 |      0 |    0 |          0 |
+|     gen_standard_mac.genblk1[0].multiplier_1        |              multiplier_1299 |         20 |         20 |       0 |    0 |  16 |      0 |      0 |    0 |          0 |
+|     gen_standard_mac.genblk1[1].adder_1             |                   adder_1300 |         21 |         21 |       0 |    0 |  20 |      0 |      0 |    0 |          0 |
+|     gen_standard_mac.genblk1[1].multiplier_1        |              multiplier_1301 |         20 |         20 |       0 |    0 |  16 |      0 |      0 |    0 |          0 |
+|     gen_wght_addr_spad.weight_addr_SPad             | SPad_SP__parameterized0_1302 |         62 |         54 |       8 |    0 |   8 |      0 |      0 |    0 |          0 |
+|       ram                                           |  RAM_SP__parameterized4_1311 |         62 |         54 |       8 |    0 |   8 |      0 |      0 |    0 |          0 |
+|     iact_data_SPad                                  | SPad_SP__parameterized1_1303 |         38 |         26 |      12 |    0 |  12 |      0 |      0 |    0 |          0 |
+|       ram                                           |  RAM_SP__parameterized5_1309 |         38 |         26 |      12 |    0 |  12 |      0 |      0 |    0 |          0 |
+|     iact_data_handler                               |      data_pipeline_iact_1304 |         39 |         39 |       0 |    0 |  61 |      0 |      0 |    0 |          0 |
+|     weight_data_SPad                                | SPad_SP__parameterized2_1305 |        174 |        174 |       0 |    0 |   0 |      0 |      1 |    0 |          0 |
+|       ram                                           |  RAM_SP__parameterized6_1307 |        174 |        174 |       0 |    0 |   0 |      0 |      1 |    0 |          0 |
+|     wght_data_handler                               |      data_pipeline_wght_1306 |        208 |        208 |       0 |    0 | 149 |      0 |      0 |    0 |          0 |
++-----------------------------------------------------+------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+
+

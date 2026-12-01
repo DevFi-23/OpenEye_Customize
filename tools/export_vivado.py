@@ -72,6 +72,9 @@ def parse_args(argv):
     p.add_argument("--clock-ns", type=float, default=10.0, help="clock period target in ns (default: 10 = 100 MHz)")
     p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                    help="override one configuration value, e.g. --set CLUSTER_ROWS=4 (repeatable)")
+    p.add_argument("--define", action="append", default=[], metavar="NAME",
+                   help="extra Verilog define for synthesis, e.g. --define USE_PE_B (the block PE pe_b.v, step S2; "
+                        "repeatable; stored in config.json)")
     return p.parse_args(argv)
 
 
@@ -217,6 +220,7 @@ def main(argv):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir)
     config = configure(args.set)
+    DEFINES.extend(d for d in args.define if d not in DEFINES)
     sources = generate(out_dir)
     write_flow(out_dir, sources, config, args.part, args.clock_ns)
     print(f"[OK] Vivado sources for {TOP} written to {out_dir}")
