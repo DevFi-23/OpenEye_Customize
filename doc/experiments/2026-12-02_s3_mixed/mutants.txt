@@ -1,0 +1,10 @@
+original (1, 0): passes
+original (1, 1): passes
+original (0, 0): passes
+jump_off       KILLED (2/2 runs fail) - dense weights read in sequence (no column jump): cycle 377 pass 0: psum_data 00100111110000011111 (enable 1), model 173469
+start_no_mult  KILLED (2/2 runs fail) - column start = position, not position x words per column: cycle 378 pass 0: psum_data 00101001010110111001 (enable 1), model 173469
+direct_read    KILLED (2/2 runs fail) - token read in its arrival cycle from the stale e_ptr: cycle 377 pass 0: psum_data 00100111110000011111 (enable 1), model 173469
+no_eptr_load   KILLED (2/2 runs fail) - column start not loaded into E: cycle 378 pass 0: psum_data 00100111110000011111 (enable 1), model 173469
+count_end      KILLED (2/2 runs fail) - pass end by the dense beat count (N x words per column) with sparse activations: pass 0 ([(8, 6)]): WAIT at L +45, expected L +1
+select_late    KILLED (4/4 runs fail) - psum_select one cycle late after a data-driven pass end: pass 0 ([(8, 6)]): psum_ready rises at 305, expected L + 2 = 304
+6/6 mutants killed

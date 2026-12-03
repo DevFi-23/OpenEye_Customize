@@ -137,7 +137,7 @@ module PE_dense_tb;
   // DUT Instantiation
   // ============================================================================
 
-  PE #(
+  pe_b #(
     .IS_TOPLEVEL(IS_TOPLEVEL),
     .SERIAL(SERIAL),
     .CREATE_VCD(CREATE_VCD),

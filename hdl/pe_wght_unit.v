@@ -32,6 +32,12 @@
 /// doc/experiments/2026-12-01_s2_0_bubbles.md). An empty column (all weights zero) produces no beat.
 /// Dense: no F stage; the word address is a counter over the pass (token i, word k: i * cfg_wpc + k, the tokens
 /// being every position in order), so a token is turned into beats the cycle it arrives.
+/// Dense weights with sparse activations (IACT_SPARSITY_EN = 1, WGHT_SPARSITY_EN = 0, step S3 of the sparsity split,
+/// doc/experiments/2026-12-02_s3_mixed.md): the tokens are the nonzero activations only, so a token's column starts at
+/// its position times cfg_wpc. That product is registered into E (e_ptr) and E reads from the register, never in the
+/// token's arrival cycle: the multiplier stays off the path to the RAMB18 address. While E emits a column the next
+/// token is taken into E in the column's last cycle, so the columns follow each other without an idle cycle; a pass
+/// starts one cycle later than with direct reads (first beat s + 4).
 /// run_i (from the PE control) gates the data SPad reads: the first beat comes when PE.v's comes (+5 sparse, +2 dense
 /// after pass_start). last_beat_o marks the final beat of the pass when E knows it (the last token's last word);
 /// done_o is high once the pass has no beat left (also after a trailing empty column). read_last_word_o: the word
@@ -39,6 +45,7 @@
 module pe_wght_unit #(
     parameter integer PARALLEL_MACS          = 2,
     parameter integer WGHT_SPARSITY_EN       = 1,
+    parameter integer IACT_SPARSITY_EN       = WGHT_SPARSITY_EN,   // tokens of nonzero activations only
     parameter integer DATA_IACT_BITWIDTH     = 8,
     parameter integer DATA_IACT_OVERHEAD     = 4,
     parameter integer DATA_WGHT_BITWIDTH     = 8,
@@ -82,6 +89,8 @@ module pe_wght_unit #(
 );
 
   localparam [0:0]   SPARSE = (WGHT_SPARSITY_EN != 0);
+  // dense weights, sparse activations: a token's column starts at tok_col * cfg_wpc (step S3)
+  localparam [0:0]   JUMP   = (WGHT_SPARSITY_EN == 0) && (IACT_SPARSITY_EN != 0);
   localparam integer DB     = $clog2(WGHT_DATA_ADDR);      // data SPad address bits (PE.v WGHT_ADDR_DATA)
   localparam integer AB     = $clog2(WGHT_ADDR_ADDR);
   localparam integer PB     = $clog2(PSUM_ADDR);
@@ -156,7 +165,7 @@ module pe_wght_unit #(
   reg            e_last_tok;     // the column belongs to the last token of the pass
 
   wire           can_read  = run_i & ~data_spad_we;
-  wire           direct    = ~e_valid & next_ready & can_read;
+  wire           direct    = ~JUMP & ~e_valid & next_ready & can_read;
   wire           issue     = (e_valid & can_read) | direct;
   wire [DB-1:0]  cur_ptr   = e_valid ? e_ptr : (SPARSE ? next_start : e_ptr);
   wire [DB-1:0]  cur_end   = e_valid ? e_end : next_end;
@@ -277,10 +286,11 @@ module pe_wght_unit #(
       assign next_last   = f_last;
       assign f_empty     = ~f_valid;
     end else begin : gen_dense
-      // tokens go straight to E; their column is the next cfg_wpc words of the pass (e_ptr counts over the pass)
+      // tokens go straight to E; their column is the next cfg_wpc words of the pass (e_ptr counts over the pass), or
+      // (JUMP) the cfg_wpc words from tok_col * cfg_wpc, registered into E first
       assign tok_ready_o = e_free & pass_active & ~last_seen;
       assign next_ready  = tok_valid_i & pass_active & ~last_seen;
-      assign next_start  = {DB{1'b0}};
+      assign next_start  = JUMP ? DB'(DB'(tok_col_i) * DB'(wpc)) : {DB{1'b0}};
       assign next_end    = {DB{1'b0}};
       assign next_iact   = tok_value_i;
       assign next_last   = tok_last_i;
@@ -325,10 +335,8 @@ module pe_wght_unit #(
         e_last_tok <= next_last;
         e_first    <= 1'b1;
         e_k        <= {KB{1'b0}};
-        if (SPARSE) begin
-          e_ptr <= next_start;
-          e_end <= next_end;
-        end
+        if (SPARSE || JUMP) e_ptr <= next_start;
+        if (SPARSE)         e_end <= next_end;
       end
       if (tok_valid_i & tok_ready_o & tok_last_i) last_seen <= 1'b1;
       // the pass is done when its last token is taken and nothing is left in the source or in E

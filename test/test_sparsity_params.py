@@ -38,17 +38,28 @@ def test_explicit_equal_flags(clean_env):
     assert (p.IACT_WOH_Bitwidth, p.WGHT_WOH_Bitwidth) == (8, 8)
 
 
-@pytest.mark.parametrize("iact, wght", [("1", "0"), ("0", "1")])
-def test_mixed_flags_refused_until_step_s3(clean_env, iact, wght):
-    clean_env.setenv("IACT_SPARSITY_EN", iact)
-    clean_env.setenv("WGHT_SPARSITY_EN", wght)
-    with pytest.raises(ValueError, match="step S3"):
+def test_mixed_flags_step_s3(clean_env):
+    """Step S3: (1, 0) builds (sparse activations, dense 8-bit weights); SPARSITY_EN follows the activations."""
+    clean_env.setenv("IACT_SPARSITY_EN", "1")
+    clean_env.setenv("WGHT_SPARSITY_EN", "0")
+    p = OpenEyeParameters()
+    assert (p.SPARSITY_EN, p.IACT_SPARSITY_EN, p.WGHT_SPARSITY_EN) == (1, 1, 0)
+    assert (p.IACT_WOH_Bitwidth, p.WGHT_WOH_Bitwidth) == (12, 8)
+
+
+def test_dense_iact_with_csc_weights_refused(clean_env):
+    clean_env.setenv("IACT_SPARSITY_EN", "0")
+    clean_env.setenv("WGHT_SPARSITY_EN", "1")
+    with pytest.raises(ValueError, match="not supported"):
         OpenEyeParameters()
 
 
 def test_check_sparsity_pair_values():
     check_sparsity_pair(1, 1)
     check_sparsity_pair(0, 0)
+    check_sparsity_pair(1, 0)
+    with pytest.raises(ValueError):
+        check_sparsity_pair(0, 1)
     with pytest.raises(ValueError):
         check_sparsity_pair(2, 2)
 

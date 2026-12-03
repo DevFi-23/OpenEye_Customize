@@ -17,9 +17,12 @@
 ///   s = first cycle of a pass (PE.v: LOADING_1); iact / weight ready and psum_select fall in s;
 ///   CSC weights: the first beat comes in s + 5 (run_o from s + 4); the pass ends (WAIT, ready high) in the cycle
 ///     after the last beat;
-///   dense weights: first beat in s + 2 (run_o from s + 1); WAIT (ready high) in s + beats, i.e. while the last two
-///     beats are still going, as PE.v (its dense FSM drains in WAIT_TO_SEND_PSUM);
-///   psum_select rises 2 cycles after the last beat in both (PE.v: WAIT + 1 sparse, WAIT + 3 dense);
+///   dense weights and dense activations: first beat in s + 2 (run_o from s + 1); WAIT (ready high) in s + beats, i.e.
+///     while the last two beats are still going, as PE.v (its dense FSM drains in WAIT_TO_SEND_PSUM);
+///   dense weights and sparse activations (step S3, no PE.v counterpart): the beats depend on the nonzero activations,
+///     so the pass ends as with CSC weights, in the cycle after the last beat (run_o from s + 1; the first beat comes
+///     in s + 4, see pe_wght_unit);
+///   psum_select rises 2 cycles after the last beat in all modes (PE.v: WAIT + 1 sparse, WAIT + 3 dense);
 ///   CSC: the iact ready also rises in the cycle after the last stored weight word is read (PE.v: wght_data_vec >=
 ///     second_spad_words_wght - 1 in CALCULATING), which can be a cycle before WAIT;
 ///   an empty pass keeps the ready signals low for EMPTY_PASS_HOLD (16) cycles or until the read-out starts.
@@ -27,6 +30,7 @@
 /// testbench monitors keep working.
 module pe_ctrl #(
     parameter integer CSC_TIMING      = 1,    // 1: PE.v's sparse FSM timing (CSC weights), 0: its dense FSM timing
+    parameter integer IACT_SPARSE     = CSC_TIMING,  // sparse activations: the pass ends after its last beat
     parameter integer PARALLEL_MACS   = 2,
     parameter integer FILTERS_M0_BITS = 8,
     parameter integer IACT_ADDR_DATA  = 4,
@@ -69,6 +73,8 @@ module pe_ctrl #(
   localparam [2:0] S_IDLE = 3'd0, S_RUN = 3'd1, S_WAIT = 3'd2, S_SEND = 3'd3, S_EMPTY = 3'd4;
   localparam [4:0] EMPTY_PASS_HOLD = 5'd16;
   localparam [0:0] CSC = (CSC_TIMING != 0);
+  // the number of beats is known at the start (N * cfg_wpc) only with dense activations and dense weights
+  localparam [0:0] COUNT_END = (CSC_TIMING == 0) && (IACT_SPARSE == 0);
 
   // ---------------------------------------------------------------------------------------------------------
   // Configuration stream (PE.v: stream_data, three 9-bit words)
@@ -131,7 +137,7 @@ module pe_ctrl #(
   // ---------------------------------------------------------------------------------------------------------
   // Pass FSM
   // ---------------------------------------------------------------------------------------------------------
-  // cycles since the pass started; dense: the pass ends after N * cfg_wpc beats (N = C0 * iact addr max)
+  // cycles since the pass started; COUNT_END: the pass ends after N * cfg_wpc beats (N = C0 * iact addr max)
   localparam integer CW = 12;
   reg  [CW-1:0] cnt;
   reg  [CW-1:0] dense_beats;
@@ -139,8 +145,8 @@ module pe_ctrl #(
   reg  [   4:0] hold;
   wire [CW-1:0] n_pass = CW'(cfg_c0_o) * CW'(cfg_iact_addr_max_o);
   wire [CW-1:0] wpc    = (CW'(cfg_m0_o) + CW'(PARALLEL_MACS - 1)) / CW'(PARALLEL_MACS);
-  wire          run_end = CSC ? (last_beat_i | (wght_done_i & ~pass_start_o))
-                              : ((cnt == dense_beats - 1'b1) | (dense_beats == {CW{1'b0}}));
+  wire          run_end = COUNT_END ? ((cnt == dense_beats - 1'b1) | (dense_beats == {CW{1'b0}}))
+                                    : (last_beat_i | (wght_done_i & ~pass_start_o));
 
   always @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
@@ -179,7 +185,7 @@ module pe_ctrl #(
             state        <= S_WAIT;
             iact_ready_o <= 1'b1;
             wght_ready_o <= 1'b1;
-            sel_wait     <= CSC ? 2'd0 : 2'd2;
+            sel_wait     <= COUNT_END ? 2'd2 : 2'd0;
           end
         end
         S_WAIT: begin

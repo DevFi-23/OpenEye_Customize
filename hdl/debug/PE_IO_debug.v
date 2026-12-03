@@ -206,7 +206,7 @@ module PE_IO_debug #(
   // PE Module Instantiation
   // ============================================================================
 
-  PE #(
+  pe_b #(
     .IS_TOPLEVEL(IS_TOPLEVEL),
     .SERIAL(SERIAL),
     .PARALLEL_MACS(PARALLEL_MACS),

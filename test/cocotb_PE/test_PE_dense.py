@@ -36,7 +36,7 @@ U_VALUES = [4]  # Filter width (S in Eyeriss v2) - spatial window dimension
 C0_VALUES = [3]  # Input channels per PE (C0 in Eyeriss v2)
 M0_VALUES = [12] # Output channels per PE (M0 in Eyeriss v2)
 SEED_VALUES = [0]            # Random seeds
-USE_DSP_VALUES = [0, 1]      # 0=standard multiplier+adder, 1=DSP48 optimization
+USE_DSP_VALUES = [0]         # pe_b (the PE since 2026-12-02) has the fabric multiplier / adder only (USE_DSP = 0)
 PARALLEL_MACS_VALUES = [2]   # MAC lanes per PE (C0S*M0 weights must fit WGHT_DATA_ADDR)
 
 # Clock configuration
@@ -78,7 +78,7 @@ def test_pe_dense_mode(U, C0, M0, SEED, USE_DSP, PARALLEL_MACS):
 
     # Test module configuration
     module = "PE_tb"
-    toplevel = "PE"
+    toplevel = "pe_b"
 
     # Create temporary directory for this test
     dsp_mode_str = "dsp" if USE_DSP == 1 else "std"
@@ -86,7 +86,7 @@ def test_pe_dense_mode(U, C0, M0, SEED, USE_DSP, PARALLEL_MACS):
     target_dir = Path(__file__).parent / ".temp" / test_name
     target_dir.mkdir(parents=True, exist_ok=True)
 
-    # PE.v `includes "parameters_PE.vh" (PARALLEL_MACS/SPARSITY_EN) unless
+    # pe_b.v `includes "parameters_PE.vh" (PARALLEL_MACS/SPARSITY_EN) unless
     # USE_INTERNAL_PARAMS_PE is defined. Generate it into the sim_build dir so
     # Icarus's cwd-relative include search finds it. create_vh_file reads the
     # values from the environment, so set them before the call.

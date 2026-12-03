@@ -23,9 +23,9 @@ build, about the same run time here); OPENEYE_SIM_JOBS (make -j, default min(8, 
 OPENEYE_VERILATOR_CACHE (cache directory); OPENEYE_VERILATOR_KEEP_OBJ=1 keeps the build intermediates (by default only
 the executable stays, about 5 MB per configuration). The cache can be deleted at any time.
 
-OPENEYE_PE=b (step S2.5 of the sparsity split): every run gets the define USE_PE_B, so PE_cluster.v instantiates the
-block-structured pe_b.v instead of PE.v (both simulators; the define is part of the Verilator cache key). Unset or
-"pe": PE.v, nothing changes. test/cocotb_fpga/conftest.py installs this module for every runner of the directory.
+OPENEYE_PE: since step D (2026-12-02) pe_b.v is the only PE (PE.v removed), so there is nothing to choose. Unset, b or
+pe_b run as before (scripts of step S2.5 set OPENEYE_PE=b); any other value (e.g. pe, the old PE.v) stops the run.
+test/cocotb_fpga/conftest.py installs this module for every runner of the directory.
 """
 import fcntl
 import hashlib
@@ -66,33 +66,17 @@ def selected():
     return sim
 
 
-def pe_variant():
-    """The PE of this process (OPENEYE_PE): "PE" (PE.v, default) or "b" (pe_b.v, define USE_PE_B)."""
+def check_pe_variant():
+    """OPENEYE_PE is accepted only where it means pe_b (the only PE since step D); PE.v cannot be selected any more."""
     pe = os.environ.get("OPENEYE_PE", "").strip().lower()
-    if pe in ("", "pe", "old"):
-        return "PE"
-    if pe in ("b", "pe_b"):
-        return "b"
-    raise ValueError(f"OPENEYE_PE={pe!r}: use pe (PE.v, default) or b (pe_b.v)")
-
-
-def with_pe_define(kw):
-    """Add USE_PE_B to the run's defines when OPENEYE_PE=b (dict or list form, as cocotb_test takes them)."""
-    if pe_variant() != "b":
-        return kw
-    defines = kw.get("defines")
-    if defines is None:
-        defines = {}
-    if isinstance(defines, dict):
-        defines = dict(defines, USE_PE_B="1")
-    else:
-        defines = list(defines) + ["USE_PE_B=1"]
-    return dict(kw, defines=defines)
+    if pe not in ("", "b", "pe_b"):
+        raise ValueError(f"OPENEYE_PE={pe!r}: PE.v was removed on 2026-12-02 (step D), pe_b is the only PE; "
+                         "unset OPENEYE_PE")
 
 
 def run(simulator=None, **kw):
-    """cocotb_test.simulator.run with the simulator chosen by OPENEYE_SIM (and pe_b when OPENEYE_PE=b)."""
-    kw = with_pe_define(kw)
+    """cocotb_test.simulator.run with the simulator chosen by OPENEYE_SIM."""
+    check_pe_variant()
     if selected() == "icarus":
         return (_original_run or cocotb_test.simulator.run)(simulator=simulator, **kw)
     return run_verilator(**kw)

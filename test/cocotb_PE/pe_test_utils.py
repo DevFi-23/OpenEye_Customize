@@ -12,7 +12,11 @@ sys.path.extend([directory, os.path.dirname(os.path.realpath(__file__))])
 def get_verilog_sources(hdl_dir):
 
     verilog_sources =[
-    os.path.join(hdl_dir, "PE.v"),
+    os.path.join(hdl_dir, "pe_b.v"),
+    os.path.join(hdl_dir, "pe_ctrl.v"),
+    os.path.join(hdl_dir, "pe_iact_unit.v"),
+    os.path.join(hdl_dir, "pe_wght_unit.v"),
+    os.path.join(hdl_dir, "pe_mac_unit.v"),
     os.path.join(hdl_dir, "adder.v"),
     os.path.join(hdl_dir, "adder_tree.v"),
     os.path.join(hdl_dir, "dsp_unit.v"),

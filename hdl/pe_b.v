@@ -9,11 +9,14 @@
 ///
 /// The processing element built from blocks (step S2.4 of the sparsity split, doc/experiments/2026-11-30_pe_b_interface.md,
 /// doc/experiments/2026-12-01_s2_4_pe_b.md): pe_ctrl (pass control), pe_iact_unit (activations -> tokens),
-/// pe_wght_unit (tokens -> MAC beats), pe_mac_unit (MACs, psums, read-out). Same parameters and ports as PE.v, so
-/// PE_cluster.v instantiates it in place of PE through the PE_MODULE macro (define USE_PE_B).
+/// pe_wght_unit (tokens -> MAC beats), pe_mac_unit (MACs, psums, read-out). Same parameters and ports as the former
+/// PE.v; PE_cluster.v instantiates it by default (PE_MODULE macro). PE.v was removed on 2026-12-02 (step D,
+/// doc/experiments/2026-12-02_pe_b_default.md; last version in commit cba1714); "PE.v" in the comments of the pe_*
+/// files refers to that version.
 ///
-/// Supported: SERIAL = 1 and USE_DSP = 0 (the FPGA build); IACT_SPARSITY_EN = WGHT_SPARSITY_EN (default SPARSITY_EN)
-/// until step S3. Other values stop elaboration. SYSTOLIC_GEMM_EN keeps PE.v's pass-through ports but the MAC path
+/// Supported: SERIAL = 1 and USE_DSP = 0 (the FPGA build); (IACT_SPARSITY_EN, WGHT_SPARSITY_EN) = (1, 1), (0, 0) and,
+/// since step S3 (doc/experiments/2026-12-02_s3_mixed.md), (1, 0): sparse activations with dense 8-bit weights.
+/// Other values stop elaboration ((0, 1), dense activations with CSC weights, is of no use: refused as in Python). SYSTOLIC_GEMM_EN keeps PE.v's pass-through ports but the MAC path
 /// does not take the streamed activation (the FPGA flow never sets it).
 module pe_b #(
 
@@ -88,8 +91,8 @@ module pe_b #(
     if (USE_DSP != 0) begin : gen_check_dsp
       ERROR_pe_b_supports_USE_DSP_0_only check_dsp ();
     end
-    if (IACT_SPARSITY_EN != WGHT_SPARSITY_EN) begin : gen_check_pair
-      ERROR_IACT_SPARSITY_EN_must_equal_WGHT_SPARSITY_EN_until_step_S3 check_pair ();
+    if (IACT_SPARSITY_EN == 0 && WGHT_SPARSITY_EN != 0) begin : gen_check_pair
+      ERROR_pe_b_dense_activations_with_CSC_weights_not_supported check_pair ();
     end
   endgenerate
 
@@ -173,6 +176,7 @@ module pe_b #(
 
   pe_ctrl #(
       .CSC_TIMING     (WGHT_SPARSITY_EN),
+      .IACT_SPARSE    (IACT_SPARSITY_EN),
       .PARALLEL_MACS  (PARALLEL_MACS),
       .FILTERS_M0_BITS(FILTERS_M0_BITS),
       .IACT_ADDR_DATA (IACT_ADDR_DATA),
@@ -238,6 +242,7 @@ module pe_b #(
   pe_wght_unit #(
       .PARALLEL_MACS         (PARALLEL_MACS),
       .WGHT_SPARSITY_EN      (WGHT_SPARSITY_EN),
+      .IACT_SPARSITY_EN      (IACT_SPARSITY_EN),
       .DATA_IACT_BITWIDTH    (DATA_IACT_BITWIDTH),
       .DATA_IACT_OVERHEAD    (DATA_IACT_OVERHEAD),
       .DATA_WGHT_BITWIDTH    (DATA_WGHT_BITWIDTH),
@@ -300,8 +305,12 @@ module pe_b #(
   assign psum_ready_o = psum_ready_i & psum_select;
 
   // ---------------------------------------------------------------------------------------------------------------
-  // Signals that the testbench monitors read under PE.v's names
+  // Signals that the testbench monitors read under PE.v's names (and IACT_DATA_DATA, the iact data SPad word width
+  // that test/cocotb_PE/PE_tb.py reads; no hardware)
   // ---------------------------------------------------------------------------------------------------------------
+  /* verilator lint_off UNUSEDPARAM */
+  localparam integer IACT_DATA_DATA = DATA_IACT_BITWIDTH + ((IACT_SPARSITY_EN != 0) ? DATA_IACT_OVERHEAD : 0);
+  /* verilator lint_on UNUSEDPARAM */
   wire [3:0] current_state_computing = state_code;
   wire       values_valid            = beat_valid;
   wire       data_set                = ctrl.data_set;

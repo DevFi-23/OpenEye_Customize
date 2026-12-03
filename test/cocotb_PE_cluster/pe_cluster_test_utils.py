@@ -25,7 +25,11 @@ def get_verilog_sources(hdl_dir):
     verilog_sources = [
         os.path.join(hdl_dir, "PE_cluster.v"),
         os.path.join(hdl_dir, "RST_SYNC.v"),
-        os.path.join(hdl_dir, "PE.v"),
+        os.path.join(hdl_dir, "pe_b.v"),
+        os.path.join(hdl_dir, "pe_ctrl.v"),
+        os.path.join(hdl_dir, "pe_iact_unit.v"),
+        os.path.join(hdl_dir, "pe_wght_unit.v"),
+        os.path.join(hdl_dir, "pe_mac_unit.v"),
         os.path.join(hdl_dir, "PE_simple.v"),
         os.path.join(hdl_dir, "adder.v"),
         os.path.join(hdl_dir, "adder_tree.v"),
@@ -85,7 +89,7 @@ def use_pe_simple():
 
     Selected by the PE_MODULE env var that the GEMM pytest runner exports.
     PE_simple.v has a different config-word bit layout and dense weight packing
-    than the sparsity-capable PE.v, so the testbench feed branches on this.
+    than the default pe_b.v (PE.v's layout), so the testbench feed branches on this.
     """
     return os.environ.get("PE_MODULE", "PE") == "PE_simple"
 

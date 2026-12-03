@@ -1,0 +1,14 @@
+2026-12-02 13:50:37 start at cba1714 Step S2.6: Vivado place and route with pe_b (S2 complete) + working tree
+2026-12-02 14:03:33 B1 baseline12 (1,0): exit 0 (12 PASS)
+2026-12-02 14:24:17 B2 MNIST (1,0): 4 PASS of 4
+2026-12-02 15:08:15 B3 Table 3 (1,0): 16 PASS
+2026-12-02 15:50:13 B3 Table 3 ReLU (1,0): 16 PASS
+2026-12-02 17:49:53 STOPPED by request (machine shutdown): B4 regression (1,0) at 175/254, all passed; 6 running test_real_model tests killed (not recorded); rest: resume.sh
+2026-12-02 18:18:42 resume at cba1714 Step S2.6: Vivado place and route with pe_b (S2 complete) + working tree
+2026-12-02 18:18:42 B4 regression (1,0): 79 tests left
+2026-12-02 19:27:24 B4 regression (1,0): 254 of 254 run, 254 passed, 0 other
+2026-12-02 19:39:24 A5 baseline12 default: exit 0 (12 PASS)
+2026-12-02 20:14:33 A6 Table 3 dense: identical 16, different 0, missing 0 (of 16)
+2026-12-02 23:01:06 A7 regression default: 254 254 0 
+2026-12-02 23:36:07 A8 Table 3 ReLU dense: 16 PASS
+2026-12-02 23:36:07 done

@@ -9,7 +9,11 @@ TOPLEVEL_LANG ?= verilog
 HDL_PATH = $(abspath $(PWD)/../../hdl)
 VH_PATH = $(abspath $(PWD))
 # use VHDL_SOURCES for VHDL files
-VERILOG_SOURCES += $(abspath $(PWD)/../../hdl/PE.v)
+VERILOG_SOURCES += $(abspath $(PWD)/../../hdl/pe_b.v)
+VERILOG_SOURCES += $(abspath $(PWD)/../../hdl/pe_ctrl.v)
+VERILOG_SOURCES += $(abspath $(PWD)/../../hdl/pe_iact_unit.v)
+VERILOG_SOURCES += $(abspath $(PWD)/../../hdl/pe_wght_unit.v)
+VERILOG_SOURCES += $(abspath $(PWD)/../../hdl/pe_mac_unit.v)
 VERILOG_SOURCES += $(abspath $(PWD)/../../hdl/adder.v)
 VERILOG_SOURCES += $(abspath $(PWD)/../../hdl/adder_tree.v)
 VERILOG_SOURCES += $(abspath $(PWD)/../../hdl/data_pipeline_wght.v)

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: SHL-2.1
 """Export a self-contained source folder for synthesising OpenEye_FPGA in Vivado.
 
-The repository alone is not enough for Vivado: OpenEye_FPGA.v, PE.v,
+The repository alone is not enough for Vivado: OpenEye_FPGA.v, pe_b.v,
 PE_cluster.v and dma_storage.v include headers that the test runners generate
 per configuration (parameters_FPGA.vh, parameters_PE.vh,
 parameters_PE_cluster.vh, regmap_params.vh), and the checked-in
@@ -73,8 +73,8 @@ def parse_args(argv):
     p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                    help="override one configuration value, e.g. --set CLUSTER_ROWS=4 (repeatable)")
     p.add_argument("--define", action="append", default=[], metavar="NAME",
-                   help="extra Verilog define for synthesis, e.g. --define USE_PE_B (the block PE pe_b.v, step S2; "
-                        "repeatable; stored in config.json)")
+                   help="extra Verilog define for synthesis, e.g. --define USE_PE_SIMPLE (repeatable; stored in "
+                        "config.json; USE_PE_B of step S2.6 is no longer needed: pe_b is the default)")
     return p.parse_args(argv)
 
 

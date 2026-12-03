@@ -538,7 +538,7 @@ Một test cocotb là một tiến trình; máy 12 nhân / 7 GB RAM chạy song 
 venv/bin/python -m pytest -q test/test_*.py
 ```
 
-Hiện tại (2026-12-01): **663 pass, 0 fail** (2026-12-01: 2 test `OPENEYE_PE` trong `test_sim_backend.py`; 2026-11-30: 9 test `test_sparsity_params.py` của bước S1, 5 test `test_sim_backend.py`; 2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
+Hiện tại (2026-12-02): **662 pass, 0 fail** (2026-12-02, bước D: 2 test `OPENEYE_PE` thay bằng 1 test phép chặn; S3: `test_sparsity_params.py` vẫn 9 test, nay nhận (1,0); 2026-12-01: 2 test `OPENEYE_PE` trong `test_sim_backend.py`; 2026-11-30: 9 test `test_sparsity_params.py` của bước S1, 5 test `test_sim_backend.py`; 2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
 fixture `SimpleNamespace` của test (viết ở upstream `08c90ae`) thiếu `output_cycles` (8 test) và `needed_psum_transmissions` (3 test), hai trường
 upstream `23be043` (01/10, trước nền `c4bd562` của `dev`) thêm vào `compare_stream_Dense` / `make_ref`. **Sửa 2026-11-21** (được bạn đồng ý,
 `doc/experiments/2026-11-21_test_dense_output.md`): thêm hai trường; bộ giải mã Dense của testbench sai khi nhiều lượt psum = **#21** (mục 8b), cũng đã sửa. Các file của fork: `test_profile_report.py`, `test_profile_phases.py`, `test_channel_pad.py`, `test_conv_wght_encoding.py`, `test_paper_table3.py`,
@@ -680,8 +680,8 @@ Khoá bộ nhớ đệm gồm nội dung mọi file RTL và mọi file `.vh` sin
 | Biến | Tác dụng | Mặc định |
 |---|---|---|
 | `OPENEYE_SIM=verilator` | Mọi runner đi qua `test_conv_const._run_conv_const` (profiler, các thí nghiệm, phần lớn hồi quy) chạy bằng Verilator 5.044 (`test/cocotb_fpga/sim_backend.py`). Mỗi bộ tham số dựng được biên dịch một lần vào `test/.temp/verilator_cache/<mã băm>/` (1,5–5 phút), các lần chạy sau dùng lại (chạy song song an toàn). Kết quả khớp từng chu kỳ với Icarus (12 ca mốc, 2026-11-30). Verilator 2 trạng thái: không có X, nên **hồi quy và gỡ lỗi vẫn dùng Icarus**. Biến phụ: `OPENEYE_VERILATOR_OPT` (1: C++ `-O1`, 3: `-O3`), `OPENEYE_SIM_JOBS` (`make -j`), `OPENEYE_VERILATOR`, `OPENEYE_VERILATOR_CACHE` | `icarus` (luồng cũ, không đổi) |
-| `OPENEYE_PE=b` | Mọi runner của `test/cocotb_fpga` (qua `sim_backend` / `conftest.py`) dựng với define `USE_PE_B`: `PE_cluster.v` dùng PE theo khối `pe_b.v` thay cho `PE.v` (bước S2, `doc/experiments/2026-12-01_s2_5_system.md`); Icarus và Verilator | `PE.v` |
-| `IACT_SPARSITY_EN`, `WGHT_SPARSITY_EN` | Tham số dựng: nén số 0 của activation (tag vị trí 4 bit) / của weight (cột CSC), tách từ `SPARSITY_EN` ở bước S1 (`doc/experiments/2026-11-30_s1_split.md`). Đến bước S3 hai cờ phải bằng nhau (Python báo `ValueError`, `PE_cluster.v` dừng lúc elaboration) | bằng `SPARSITY_EN` |
+| `OPENEYE_PE` | Từ bước D (2026-12-02) `pe_b.v` là PE duy nhất (`PE.v` đã xoá), nên không còn gì để chọn: không đặt, `b` hoặc `pe_b` chạy như nhau (các script của S2.5 vẫn chạy); giá trị khác, ví dụ `pe`, dừng lần chạy (`sim_backend.check_pe_variant`, `doc/experiments/2026-12-02_pe_b_default.md`) | không đặt |
+| `IACT_SPARSITY_EN`, `WGHT_SPARSITY_EN` | Tham số dựng: nén số 0 của activation (tag vị trí 4 bit) / của weight (cột CSC), tách từ `SPARSITY_EN` ở bước S1 (`doc/experiments/2026-11-30_s1_split.md`). Cặp dựng được: (1,1), (0,0) và, từ bước S3, **(1,0)**: activation sparse + weight dense 8 bit (`doc/experiments/2026-12-02_s3_mixed.md`; ví dụ `WGHT_SPARSITY_EN=0` với `SPARSITY_EN` mặc định). (0,1) bị từ chối (Python `ValueError`, `PE_cluster.v` / `pe_b.v` dừng lúc elaboration) | bằng `SPARSITY_EN` |
 | `OPENEYE_PROFILE=1` | Bật profiler, ghi `profile.json` | tắt (`test_profile.py` tự bật) |
 | `OPENEYE_SEED=<n>` | Cố định model Keras và dữ liệu ngẫu nhiên (`tf.keras.utils.set_random_seed`) | không cố định |
 | `OPENEYE_IACT_ZERO_FRACTION=<0..1>` | Đặt đúng tỉ lệ này của input layer đầu về 0 (vị trí ngẫu nhiên theo `OPENEYE_SEED` + 4049; `DRAM.py`, `apply_iact_zero_fraction`), để đo theo tỉ lệ số 0 (bước 1b của kế hoạch theo layer, 2026-11-18) | không đặt: dữ liệu như cũ |
@@ -732,13 +732,16 @@ OpenEye_orig/
 │   ├── iact_stream_constructor.v ★ Đọc iact từ buffer và gửi tới các cluster (★ bộ đếm lỗi #13; ghi 1 channel và NUM_GLB_IACT=3, lỗi #6/#7;
 │   │                             bộ đếm cặp FC 12 bit, lỗi #19)
 │   ├── OpenEye_Parallel.v        Mảng tính toán: các cluster + router ("ASIC compute core", SERIAL=0/1)
-│   ├── OpenEye_Cluster.v, PE_cluster.v, PE.v   Cluster → nhóm PE → PE (MAC INT8, sparse) (★ PE.v: độ rộng bit, upstream `2bf497d`;
-│   │                             trạng thái `EMPTY_PASS`, lỗi #31)
+│   ├── OpenEye_Cluster.v, PE_cluster.v   Cluster → nhóm PE (★ PE_cluster.v: dựng `pe_b` mặc định, cặp cờ sparse, bước D / S3)
+│   │                             (PE.v, PE cũ với 2 FSM, đã xoá 2026-12-02 ở bước D; bản cuối ở commit `cba1714`)
 │   ├── data_pipeline_wght.v      Giải mã weight nén vào 2 SPad của PE (định dạng mà lỗi #22 phải khớp)
-│   ├── pe_mac_unit.v          ★  Khối MAC / psum của PE theo khối `pe_b` (bước S2.1, 2026-12-01; chưa được dùng)
-│   ├── pe_iact_unit.v         ★  Khối activation của `pe_b`: bộ ghi cũ + bộ đọc ra luồng token (bước S2.2, chưa được dùng)
-│   ├── pe_wght_unit.v         ★  Khối weight của `pe_b`: bộ ghi cũ + đọc cột CSC / dense ra luồng beat (bước S2.3, chưa được dùng)
-│   ├── pe_ctrl.v, pe_b.v      ★  Điều khiển lượt và PE theo khối (cùng cổng với PE.v; bước S2.4, chưa được chọn trong PE_cluster)
+│   ├── pe_b.v                 ★  PE (MAC INT8): 4 khối dưới đây, cùng cổng với PE.v cũ; PE duy nhất từ bước D (2026-12-02);
+│   │                             cặp (activation, weight) sparse / dense = (1,1), (0,0), (1,0) (bước S3)
+│   ├── pe_ctrl.v              ★  Điều khiển lượt của `pe_b` (bước S2.4; S3: kết thúc lượt theo dữ liệu khi activation sparse)
+│   ├── pe_mac_unit.v          ★  Khối MAC / psum của `pe_b` (bước S2.1)
+│   ├── pe_iact_unit.v         ★  Khối activation của `pe_b`: bộ ghi cũ + bộ đọc ra luồng token (bước S2.2)
+│   ├── pe_wght_unit.v         ★  Khối weight của `pe_b`: bộ ghi cũ + đọc cột CSC / dense ra luồng beat (bước S2.3; S3: nhảy cột
+│   │                             `vị trí × ⌈M0/2⌉` khi weight dense và activation sparse)
 │   ├── quantization_unit.v    ★  Lượng tử hoá kết quả khi ghi ngược cho layer sau (★ kẹp int8 về [act_min, 127], ReLU = act_min 0, lỗi #30;
 │   │                             độ dốc âm của Leaky ReLU, làm tròn gần nhất)
 │   ├── activation_table.v     ★  Bảng 256 ô int8 → int8 của hàm kích hoạt dạng bảng (SiLU, hard-swish), các bank LUTRAM
@@ -803,10 +806,10 @@ OpenEye_orig/
 │   │   ├── test_pooling.py, test_nets.py   Conv → MaxPool → Conv và model MNIST nhỏ (của upstream, nằm trong bộ hồi quy)
 │   │   └── regmap.yaml        ★  Định nghĩa các thanh ghi cấu hình gửi qua DMA (nguồn của dma_storage.v; ★ `quant_clamp_low` #30, 5 trường hàm kích hoạt)
 │   ├── cocotb_parallel/          Test của OpenEye_Parallel (SERIAL=0), đã cũ (mục 5.7)
-│   ├── cocotb_pe_b/           ★  Test từng khối của `pe_b` (S2): `test_pe_mac_unit.py` 22 ca, `test_pe_iact_unit.py` 16 ca, `test_pe_wght_unit.py` 8 ca, `test_pe_equiv.py` 12 ca (PE.v cạnh pe_b)
+│   ├── cocotb_pe_b/           ★  Test của `pe_b`: từng khối (`test_pe_mac_unit.py` 22 ca, `test_pe_iact_unit.py` 16 ca, `test_pe_wght_unit.py` 8 ca) và cả PE so với mô hình psum Python, kèm mốc thời gian từng lượt (`test_pe_b.py` 18 ca: (1,1), (0,0), (1,0) × 6 seed; thay `test_pe_equiv.py` của S2.4)
 │   ├── test_model_guards.py   ★  Phép kiểm tra nhóm A (mục 8e), gồm #50: 76 unit test
-│   ├── test_sim_backend.py    ★  sim_backend.py: mặc định Icarus, khoá bộ nhớ đệm, dựng một lần chạy nhiều lần, OPENEYE_PE: 7 unit test
-│   ├── test_sparsity_params.py ★ IACT_SPARSITY_EN / WGHT_SPARSITY_EN (bước S1): mặc định, chặn cặp lệch, file .vh: 9 unit test
+│   ├── test_sim_backend.py    ★  sim_backend.py: mặc định Icarus, khoá bộ nhớ đệm, dựng một lần chạy nhiều lần, phép chặn OPENEYE_PE: 6 unit test
+│   ├── test_sparsity_params.py ★ IACT_SPARSITY_EN / WGHT_SPARSITY_EN (bước S1, S3): mặc định, (1,0) dựng được, (0,1) bị chặn, file .vh: 9 unit test
 │   ├── test_dense_output.py      Bộ giải mã output Dense và stream tham chiếu (của upstream; ★ 2026-11-21: sửa fixture, thêm nhiều lượt psum và round trip, #21): 31 test
 │   ├── test_stride_params.py  ★  Tham số phía host của Conv có stride (#41b, #41d): 15 unit test
 │   ├── test_memory_model.py   ★  16 unit test của mô hình bộ nhớ
@@ -989,7 +992,9 @@ thì vừa tiết kiệm tài nguyên, vừa giảm DMA, vừa giúp simulation 
 
 ### 5.7 SERIAL=1 và SERIAL=0
 
-`SERIAL` là tham số phần cứng chọn **cách dữ liệu đi vào và đi ra mảng tính toán** (`OpenEye_Parallel.v`, `GLB_cluster.v`, `PE.v`).
+`SERIAL` là tham số phần cứng chọn **cách dữ liệu đi vào và đi ra mảng tính toán** (`OpenEye_Parallel.v`, `GLB_cluster.v`, PE).
+
+**Từ bước D (2026-12-02), `SERIAL=0` không dựng được nữa:** PE duy nhất `pe_b.v` chỉ có cổng psum nối tiếp. Dựng `SERIAL=0` dừng ở bước elaboration (`ERROR_pe_b_supports_SERIAL_1_only`); lint mục tiêu `parallel` (lệnh CI gốc, `SERIAL=0`) ghi lỗi này trong baseline. Bảng dưới đây mô tả `PE.v` cũ (`doc/experiments/2026-12-02_pe_b_default.md` mục 2).
 
 | | `SERIAL=1` (đang dùng) | `SERIAL=0` (chế độ song song) |
 |---|---|---|
@@ -5043,3 +5048,50 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
     - Mỗi PE: 1.001 LUT (−15), 702 FF (+42: thanh ghi pipeline / bắt tay giữa các khối), 1 RAMB18.
   - **Kết luận S2:** `pe_b` giống `PE.v` từng bit, không chậm hơn, LUT −0,4 %, FF +5 %, BRAM như cũ, 1.436 dòng thay 2.497.
   - **Tiếp theo (cần bạn quyết):** đổi mặc định sang `pe_b` / bỏ `PE.v`, rồi S3.
+- **2026-12-02: bước D, `pe_b` là PE duy nhất, xoá `PE.v`** (bạn đồng ý; `doc/experiments/2026-12-02_pe_b_default.md`):
+  - **RTL:**
+    - `PE_cluster.v` dựng `pe_b` mặc định (`USE_PE_SIMPLE` vẫn chọn `PE_simple`), bỏ nhánh `USE_PE_B`.
+    - `hdl/PE.v` xoá (bản cuối ở `cba1714`).
+    - `pe_b.v` thêm `localparam IACT_DATA_DATA` (không sinh phần cứng, cho `PE_tb.py`).
+    - Wrapper debug dựng `pe_b`.
+  - **Test và công cụ:**
+    - Bench mới `test/cocotb_pe_b/test_pe_b.py` (`pe_b` so với mô hình psum, mốc thời gian từng lượt) thay `test_pe_equiv.py`.
+    - Các test cũ (`cocotb_PE`, `cocotb_PE_cluster`, Makefile) trỏ tới `pe_b`.
+    - `OPENEYE_PE` chỉ còn là phép chặn.
+    - `vh_file_creator` chạm `pe_b.v`; baseline lint `fpga` 431, `parallel` 29.
+  - **Mất cùng `PE.v`:** `SERIAL=0` (đường `OpenEye_Parallel` đứng một mình, chưa từng hoàn thiện) nay dừng lúc elaboration; `USE_DSP=1`.
+  - **Kiểm:**
+    - Unit 662 PASS; lint 0 mới.
+    - `test_pe_b` 12/12.
+    - Test cũ của upstream: `PE.v` 49 PASS / 18 FAIL, `pe_b` 55 / 11. 11 ca còn FAIL đều đã FAIL với `PE.v`; 7 ca nay PASS.
+    - Hệ thống (chạy cùng S3, RTL cuối): 12 ca mốc 0 thay đổi, Bảng 3 dense 16/16 giống hệt, hồi quy 254/254. Vivado mặc định giống hệt S2.6 (`pe_b`) ở mọi con số.
+- **2026-12-02: bước S3, activation sparse + weight dense 8 bit, cặp (1,0)** (bạn đồng ý; `doc/experiments/2026-12-02_s3_mixed.md`):
+  - **RTL `pe_b`:**
+    - `pe_wght_unit`: ở weight dense với activation sparse, đầu cột = `vị trí × ⌈M0/2⌉`, ghi vào thanh ghi trước khi đọc (bộ nhân ngoài đường địa chỉ RAMB18).
+    - `pe_ctrl`: kết thúc lượt theo dữ liệu khi activation sparse.
+    - `pe_b` / `PE_cluster`: nhận (1,0), chặn (0,1), truyền hai cờ xuống PE.
+    - (1,1) và (0,0) cho logic như cũ (các điều kiện mới là hằng số).
+  - **Python:** `check_sparsity_pair` nhận (1,0). #48 vẫn bị chặn ở weight dense (sửa thật là bước riêng).
+  - **Kiểm mức PE:**
+    - `test_pe_b` 18/18 ((1,0): 178 lượt, 1.519 word khớp mô hình, beat đầu s + 4, không chu kỳ trống).
+    - 6/6 bản RTL cố tình làm sai bị bắt.
+    - Lint 0 mới, 0 cảnh báo ở `pe_*` khi dựng (1,0).
+  - **Thử hệ thống:** Conv 8×1 ở (1,0) PASS, 490 chu kỳ so với 538 ở (1,1).
+  - **Kiểm hệ thống** (`2026-12-02_s3_mixed/verify.sh`; dừng lúc 17:50 khi bạn tắt máy, chạy tiếp bằng `resume.sh`):
+    - **(1,0):**
+      - 12 ca mốc 12/12, nhanh hơn 1,2–8,9 %, `load_wght` −33 … −40 % (`doc/perf/baseline_2026-12-02_mixed`; `model_mnist_real_c1` 217.313 → **201.445**, −7,3 %);
+      - MNIST đã huấn luyện 4 hàm 4/4 (ReLU 179.886: **−8,3 % so với sparse, −11,3 % so với dense**; các hàm khác −7,5 % / −1 … −2 %);
+      - Bảng 3 16/16 (−7,5 % / −0,4 %); Bảng 3 ReLU 16/16 (**−7,8 % / −4,9 %**, nhanh nhất ở cả 16 cấu hình);
+      - hồi quy **254/254**.
+    - **Mặc định / dense không đổi:**
+      - 12 ca mốc 144 dòng, 0 thay đổi;
+      - Bảng 3 dense 16/16 giống hệt;
+      - hồi quy 254/254;
+      - mốc mới Bảng 3 ReLU dense `doc/perf/paper_table3_2026-12-02_relu_dense` (= dense không ReLU: phần tính của bản dense không phụ thuộc dữ liệu).
+    - Unit 662; test cũ của upstream 55/66.
+  - **Vivado** (`doc/synth/2026-12-02_route4ns_mixed_zu7ev/`, `..._dense_peb_zu7ev/`):
+    - (1,0): 0 CRITICAL, WNS +0,086 ns, LUT **46.636** (−21,9 % so với (1,1) 59.698), FF 32.481 (−21,8 %), BRAM / URAM / DSP 188 / 10 / 4, mỗi PE 730 LUT / 515 FF.
+    - (0,0) với `pe_b`: 43.944 LUT, WNS +0,126.
+    - Mặc định (1,1) giống hệt S2.6.
+    - Chu kỳ × LUT (MNIST ReLU): (1,0) −28 % so với (1,1), −6 % so với (0,0).
+  - **Tiếp theo (cần bạn quyết):** đổi mặc định sang (1,0); #48 (đệm cột weight dense); S4 (lấy trước token đầu lượt, giữ weight trong RAMB18, đệm đôi SPad iact).

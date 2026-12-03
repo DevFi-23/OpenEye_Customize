@@ -134,7 +134,7 @@ module PE_sparse_tb;
   // DUT Instantiation
   // ============================================================================
 
-  PE #(
+  pe_b #(
     .IS_TOPLEVEL(IS_TOPLEVEL),
     .SERIAL(SERIAL),
     .CREATE_VCD(CREATE_VCD),

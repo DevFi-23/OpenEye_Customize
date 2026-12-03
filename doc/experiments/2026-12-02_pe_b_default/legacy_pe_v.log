@@ -1,0 +1,20 @@
+67
+49
+test/cocotb_PE_cluster/test_PE_CLUSTER.py::test_pe_cluster_conv[1-2-0-60-0-8-2-3] ============================== 1 failed in 1.57s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER.py::test_pe_cluster_conv[1-2-0-60-30-6-3-3] ============================== 1 failed in 1.55s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER.py::test_pe_cluster_conv[1-2-0-50-20-6-3-4] ============================== 1 failed in 1.59s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER.py::test_pe_cluster_conv[1-2-5-60-30-10-3-2] ============================== 1 failed in 1.68s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER.py::test_pe_cluster_conv[1-2-9-60-20-10-2-3] ============================== 1 failed in 1.57s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER.py::test_pe_cluster_conv[1-2-10-50-0-8-3-2] ============================== 1 failed in 1.61s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER.py::test_pe_cluster_conv[1-1-13-40-10-6-3-2] ============================== 1 failed in 3.69s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER.py::test_pe_cluster_conv[1-2-4-40-20-6-2-2] ============================== 1 failed in 1.36s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER.py::test_pe_cluster_conv[1-2-1-40-0-6-2-3] ============================== 1 failed in 4.40s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER_sparse.py::test_pe_cluster_weight_sparsity[2-40] ============================== 1 failed in 1.47s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER_sparse.py::test_pe_cluster_weight_sparsity[2-50] ============================== 1 failed in 1.53s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER_sparse.py::test_pe_cluster_weight_sparsity[2-60] ============================== 1 failed in 1.66s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER_GEMM.py::test_pe_cluster_gemm_approach1[0-6-1-4-PE] ============================== 1 failed in 1.43s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER_GEMM.py::test_pe_cluster_gemm_approach1[1-6-1-4-PE] ============================== 1 failed in 1.48s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER_GEMM.py::test_pe_cluster_gemm_approach1[2-6-1-4-PE] ============================== 1 failed in 1.57s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER_GEMM.py::test_pe_cluster_gemm_approach2[0-6-1-4-PE] ============================== 1 failed in 1.47s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER_GEMM.py::test_pe_cluster_gemm_approach2[1-6-1-4-PE] ============================== 1 failed in 1.44s ===============================
+test/cocotb_PE_cluster/test_PE_CLUSTER_GEMM.py::test_pe_cluster_gemm_approach2[2-6-1-4-PE] ============================== 1 failed in 1.38s ===============================

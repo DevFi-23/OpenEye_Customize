@@ -15,7 +15,11 @@ TB_DIR = .
 
 # Source files - PE and all its dependencies
 SOURCES = \
-	$(HDL_DIR)/PE.v \
+	$(HDL_DIR)/pe_b.v \
+	$(HDL_DIR)/pe_ctrl.v \
+	$(HDL_DIR)/pe_iact_unit.v \
+	$(HDL_DIR)/pe_wght_unit.v \
+	$(HDL_DIR)/pe_mac_unit.v \
 	$(HDL_DIR)/adder.v \
 	$(HDL_DIR)/data_pipeline.v \
 	$(HDL_DIR)/data_pipeline_iact.v \

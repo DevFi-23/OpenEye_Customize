@@ -36,7 +36,7 @@
 module PE_AXI_wrapper #(
     // PE Configuration Parameters
     parameter IS_TOPLEVEL = 1,
-    parameter SERIAL      = 0,
+    parameter SERIAL      = 1,  // pe_b (the only PE since 2026-12-02) supports SERIAL = 1 only
     parameter CREATE_VCD  = 0,
 
     parameter PE_X = 0,
@@ -219,7 +219,7 @@ module PE_AXI_wrapper #(
     // PE Instantiation
     // ============================================================================
 
-    PE #(
+    pe_b #(
         .IS_TOPLEVEL(IS_TOPLEVEL),
         .SERIAL(SERIAL),
         .PE_X(PE_X),

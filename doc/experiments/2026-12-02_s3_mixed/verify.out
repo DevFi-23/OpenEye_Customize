@@ -1,0 +1,5 @@
+2026-12-02 13:50:37 start at cba1714 Step S2.6: Vivado place and route with pe_b (S2 complete) + working tree
+2026-12-02 14:03:33 B1 baseline12 (1,0): exit 0 (12 PASS)
+2026-12-02 14:24:17 B2 MNIST (1,0): 4 PASS of 4
+2026-12-02 15:08:15 B3 Table 3 (1,0): 16 PASS
+2026-12-02 15:50:13 B3 Table 3 ReLU (1,0): 16 PASS

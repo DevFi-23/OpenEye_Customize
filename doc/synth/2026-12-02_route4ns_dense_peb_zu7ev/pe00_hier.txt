@@ -1,0 +1,47 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (win64) Build 5239630 Fri Nov 08 22:35:27 MST 2024
+| Date         : Thu Dec  3 01:04:05 2026
+| Host         : TruongPhi running 64-bit major release  (build 9200)
+| Command      : report_utilization -cells [get_cells {OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[0].pe}] -hierarchical -hierarchical_depth 3 -file reports/pe00_hier.txt
+| Design       : OpenEye_FPGA
+| Device       : xczu7ev-ffvc1156-2-e
+| Speed File   : -2
+| Design State : Synthesized
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------------------------+------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+|           Instance          |            Module            | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++-----------------------------+------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+| gen_X[0].gen_Y[0].pe        |                     pe_b_926 |        652 |        620 |      32 |    0 | 478 |      0 |      1 |    0 |          0 |
+|   gen_X[0].gen_Y[0].pe      |                     pe_b_926 |        652 |        620 |      32 |    0 | 478 |      0 |      1 |    0 |          0 |
+|     ctrl                    |                 pe_ctrl_1202 |         67 |         67 |       0 |    0 |  40 |      0 |      0 |    0 |          0 |
+|     iact_unit               |            pe_iact_unit_1203 |         97 |         89 |       8 |    0 |  88 |      0 |      0 |    0 |          0 |
+|       (iact_unit)           |            pe_iact_unit_1203 |         31 |         31 |       0 |    0 |  47 |      0 |      0 |    0 |          0 |
+|       iact_data_spad        |                 SPad_SP_1222 |         32 |         24 |       8 |    0 |   8 |      0 |      0 |    0 |          0 |
+|       writer                |      data_pipeline_iact_1223 |         34 |         34 |       0 |    0 |  33 |      0 |      0 |    0 |          0 |
+|     mac_unit                |             pe_mac_unit_1204 |        251 |        227 |      24 |    0 | 254 |      0 |      0 |    0 |          0 |
+|       (mac_unit)            |             pe_mac_unit_1204 |         29 |         29 |       0 |    0 | 122 |      0 |      0 |    0 |          0 |
+|       gen_lane[0].add       |                   adder_1210 |          1 |          1 |       0 |    0 |  20 |      0 |      0 |    0 |          0 |
+|       gen_lane[0].mult      |              multiplier_1211 |         36 |         36 |       0 |    0 |  16 |      0 |      0 |    0 |          0 |
+|       gen_lane[0].psum_spad |                 SPad_DP_1212 |         54 |         42 |      12 |    0 |  20 |      0 |      0 |    0 |          0 |
+|       gen_lane[1].add       |                   adder_1213 |         23 |         23 |       0 |    0 |  20 |      0 |      0 |    0 |          0 |
+|       gen_lane[1].mult      |              multiplier_1214 |         33 |         33 |       0 |    0 |  16 |      0 |      0 |    0 |          0 |
+|       gen_lane[1].psum_spad |                 SPad_DP_1215 |         55 |         43 |      12 |    0 |  20 |      0 |      0 |    0 |          0 |
+|       lane_tree             |              adder_tree_1216 |         20 |         20 |       0 |    0 |  20 |      0 |      0 |    0 |          0 |
+|     wght_unit               |            pe_wght_unit_1205 |        241 |        241 |       0 |    0 |  96 |      0 |      1 |    0 |          0 |
+|       (wght_unit)           |            pe_wght_unit_1205 |         81 |         81 |       0 |    0 |  45 |      0 |      0 |    0 |          0 |
+|       wght_data_spad        | SPad_SP__parameterized0_1206 |        111 |        111 |       0 |    0 |   0 |      0 |      1 |    0 |          0 |
+|       writer                |      data_pipeline_wght_1207 |         49 |         49 |       0 |    0 |  51 |      0 |      0 |    0 |          0 |
++-----------------------------+------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+
+

@@ -6,18 +6,15 @@
 `timescale 1ns / 1ps
 
 // Selects which Processing Element implementation the cluster instantiates.
-// Defaults to the sparsity-capable PE.v. Define USE_PE_SIMPLE (e.g.
-// `+define+USE_PE_SIMPLE` or cocotb `defines={"USE_PE_SIMPLE": 1}`) to build the
-// cluster from the dense-only PE_simple.v. Define USE_PE_B for the block-structured
-// pe_b.v (step S2 of the sparsity split, doc/experiments/2026-12-01_s2_4_pe_b.md;
-// the tests select it with OPENEYE_PE=b). All expose an identical port list, so
-// only the instantiated module name changes.
+// Default: the block-structured pe_b.v (pe_ctrl, pe_iact_unit, pe_wght_unit, pe_mac_unit; steps S2 and D of the
+// sparsity split, doc/experiments/2026-12-02_pe_b_default.md). PE.v was removed on 2026-12-02 (last version in commit
+// cba1714). Define USE_PE_SIMPLE (e.g. `+define+USE_PE_SIMPLE` or cocotb `defines={"USE_PE_SIMPLE": 1}`) to build the
+// cluster from the dense-only PE_simple.v. Both expose an identical port list, so only the instantiated module name
+// changes.
 `ifdef USE_PE_SIMPLE
   `define PE_MODULE PE_simple
-`elsif USE_PE_B
-  `define PE_MODULE pe_b
 `else
-  `define PE_MODULE PE
+  `define PE_MODULE pe_b
 `endif
 
 /// Module: PE_cluster
@@ -279,10 +276,11 @@ module PE_cluster #(
 
   genvar i, j, g;
   generate
-    // Step S1 of the sparsity split: the PE still has one flag, so activation and weight compression must be equal.
-    // Any other pair stops the build here: the module below does not exist (portable elaboration error).
-    if (IACT_SPARSITY_EN != WGHT_SPARSITY_EN) begin : gen_s1_sparsity_check
-      ERROR_IACT_SPARSITY_EN_must_equal_WGHT_SPARSITY_EN_until_step_S3 sparsity_check ();
+    // Sparsity split: (IACT_SPARSITY_EN, WGHT_SPARSITY_EN) = (1, 1), (0, 0) or, since step S3, (1, 0) (sparse
+    // activations, dense 8-bit weights; doc/experiments/2026-12-02_s3_mixed.md). (0, 1) stops the build here: the
+    // module below does not exist (portable elaboration error).
+    if (IACT_SPARSITY_EN == 0 && WGHT_SPARSITY_EN != 0) begin : gen_sparsity_check
+      ERROR_dense_activations_with_CSC_weights_not_supported sparsity_check ();
     end
     if (IS_TOPLEVEL) begin : gen_reset_control
       RST_SYNC rst_sync_pe_cluster (
@@ -323,7 +321,11 @@ module PE_cluster #(
             .IS_TOPLEVEL           (0),
             .SERIAL                (SERIAL),
             .PARALLEL_MACS         (PARALLEL_MACS),
-            .SPARSITY_EN           (IACT_SPARSITY_EN),   // = WGHT_SPARSITY_EN (checked above) until step S2
+            .SPARSITY_EN           (IACT_SPARSITY_EN),
+`ifndef USE_PE_SIMPLE
+            .IACT_SPARSITY_EN      (IACT_SPARSITY_EN),
+            .WGHT_SPARSITY_EN      (WGHT_SPARSITY_EN),
+`endif
             .SYSTOLIC_GEMM_EN      (SYSTOLIC_GEMM_EN),
             .DATA_IACT_BITWIDTH    (DATA_IACT_BITWIDTH),
             .DATA_WGHT_BITWIDTH    (DATA_WGHT_BITWIDTH),

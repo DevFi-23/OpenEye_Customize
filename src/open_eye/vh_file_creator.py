@@ -65,6 +65,9 @@ VH_SUFFIX_BY_TOPLEVEL = {
     "PE_cluster": "_PE_cluster",
     "PE": "_PE",
 }
+# The source file that includes a module's header, when it is not <module>.v: parameters_PE.vh is included by pe_b.v,
+# the PE since PE.v was removed on 2026-12-02 (step D, doc/experiments/2026-12-02_pe_b_default.md).
+HDL_FILE_BY_MODULE = {"PE": "pe_b.v"}
 
 
 def create_vh_file(openeye_parameter: object, filename: str = 'parameters.vh',
@@ -151,7 +154,7 @@ def _update_vh_file(openeye_parameter: object, file_path_vh: str, file_path_hdl:
         os.remove(param_path)
     os.rename(pre_param_path, param_path)
 
-    verilog_path = os.path.join(file_path_hdl, f"{toplevel}.v")
+    verilog_path = os.path.join(file_path_hdl, HDL_FILE_BY_MODULE.get(toplevel, f"{toplevel}.v"))
     print(f"Touching {verilog_path}")
     os.utime(verilog_path, None)
     print(f"Different vh-file for {toplevel}, updated vh-file")
@@ -188,8 +191,8 @@ def create_vh_file_from_envvars(
     openeye_parameter = oep.get_oep(serial=False)
 
     # Every module in the compile that includes a parameter header unconditionally
-    # needs that header on disk, not just the top-level one. PE.v and PE_cluster.v
-    # always do; OpenEye_FPGA.v is part of the full-design source lists even when
+    # needs that header on disk, not just the top-level one. pe_b.v (module "PE"
+    # here) and PE_cluster.v always do; OpenEye_FPGA.v is part of the full-design source lists even when
     # OpenEye_Parallel is on top.
     also = ["PE_cluster", "PE"]
     if toplevel in ("OpenEye_Parallel", "OpenEye_FPGA"):

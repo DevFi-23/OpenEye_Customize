@@ -38,15 +38,16 @@ import open_eye.generic_test_utils as generic_test_utils
 
 
 def check_sparsity_pair(iact_sparsity_en, wght_sparsity_en):
-    """Allowed pairs of (IACT_SPARSITY_EN, WGHT_SPARSITY_EN). Step S1 (doc/experiments/2026-11-30_split_sparsity_en.md):
-    the flags are separate everywhere outside the PE, but the PE still has one flag, so only (1, 1) and (0, 0) build;
-    PE_cluster.v stops any other pair at elaboration. Step S3 adds (1, 0); (0, 1) is not planned."""
+    """Allowed pairs of (IACT_SPARSITY_EN, WGHT_SPARSITY_EN) (doc/experiments/2026-11-30_split_sparsity_en.md): (1, 1),
+    (0, 0) and, since step S3 (doc/experiments/2026-12-02_s3_mixed.md), (1, 0): sparse activations with dense 8-bit
+    weights. (0, 1), dense activations with CSC weights, is of no use (weight zeros are rare, activation zeros are the
+    gain); PE_cluster.v and pe_b.v stop it at elaboration as well."""
     for name, value in (("IACT_SPARSITY_EN", iact_sparsity_en), ("WGHT_SPARSITY_EN", wght_sparsity_en)):
         if value not in (0, 1):
             raise ValueError(f"{name}={value!r}: use 0 or 1")
-    if iact_sparsity_en != wght_sparsity_en:
-        raise ValueError(f"IACT_SPARSITY_EN={iact_sparsity_en} with WGHT_SPARSITY_EN={wght_sparsity_en}: the PE supports "
-                         "only equal flags until step S3 of the sparsity split (doc/experiments/2026-11-30_split_sparsity_en.md)")
+    if iact_sparsity_en == 0 and wght_sparsity_en == 1:
+        raise ValueError("IACT_SPARSITY_EN=0 with WGHT_SPARSITY_EN=1 (dense activations, CSC weights) is not supported; "
+                         "use (1, 1), (0, 0) or (1, 0) (doc/experiments/2026-12-02_s3_mixed.md)")
 
 
 class OpenEyeParameters(object):
@@ -252,11 +253,11 @@ class OpenEyeParameters(object):
         # Zero compression per operand (parameters IACT_SPARSITY_EN / WGHT_SPARSITY_EN of OpenEye_FPGA.v, step S1 of
         # doc/experiments/2026-11-30_split_sparsity_en.md). Both default to SPARSITY_EN, so every existing setting keeps
         # its meaning. IACT: iact words carry the 4-bit position tag and only non-zero activations are stored. WGHT: weight
-        # columns are zero-compressed (CSC, 12-bit entries). Until step S3 the PE has one flag, so the two must be equal.
+        # columns are zero-compressed (CSC, 12-bit entries). Allowed: (1, 1), (0, 0), (1, 0) (step S3).
         self.IACT_SPARSITY_EN = int(os.getenv("IACT_SPARSITY_EN", self.SPARSITY_EN))
         self.WGHT_SPARSITY_EN = int(os.getenv("WGHT_SPARSITY_EN", self.SPARSITY_EN))
         check_sparsity_pair(self.IACT_SPARSITY_EN, self.WGHT_SPARSITY_EN)
-        # SPARSITY_EN stays the flag of the PE (sparse or dense FSM): equal to both flags while they are equal
+        # SPARSITY_EN (the former single flag) follows the activations: code that still reads it means the iact format
         self.SPARSITY_EN = self.IACT_SPARSITY_EN
 
         try:

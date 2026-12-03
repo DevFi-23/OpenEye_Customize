@@ -118,19 +118,15 @@ def test_build_once_then_reuse(tmp_path, monkeypatch):
     assert runs[0][1] == str(run_dir)
 
 
-def test_pe_variant_default_and_b(monkeypatch):
-    """OPENEYE_PE (step S2.5): unset keeps the defines; b adds USE_PE_B in dict or list form."""
-    monkeypatch.delenv("OPENEYE_PE", raising=False)
-    assert sim_backend.pe_variant() == "PE"
-    assert sim_backend.with_pe_define({"defines": {"NO_TRACE": "TRUE"}}) == {"defines": {"NO_TRACE": "TRUE"}}
-    monkeypatch.setenv("OPENEYE_PE", "b")
-    assert sim_backend.with_pe_define({"defines": {"NO_TRACE": "TRUE"}})["defines"] == {"NO_TRACE": "TRUE",
-                                                                                        "USE_PE_B": "1"}
-    assert sim_backend.with_pe_define({"defines": ["A=1"]})["defines"] == ["A=1", "USE_PE_B=1"]
-    assert sim_backend.with_pe_define({})["defines"] == {"USE_PE_B": "1"}
-
-
-def test_pe_variant_rejects_unknown(monkeypatch):
-    monkeypatch.setenv("OPENEYE_PE", "simple")
-    with pytest.raises(ValueError):
-        sim_backend.pe_variant()
+def test_pe_variant_only_pe_b(monkeypatch):
+    """OPENEYE_PE (step D): PE.v is gone; unset / b / pe_b are accepted, anything else stops the run."""
+    for value in (None, "", "b", "pe_b", "B"):
+        if value is None:
+            monkeypatch.delenv("OPENEYE_PE", raising=False)
+        else:
+            monkeypatch.setenv("OPENEYE_PE", value)
+        sim_backend.check_pe_variant()
+    for value in ("pe", "old", "simple"):
+        monkeypatch.setenv("OPENEYE_PE", value)
+        with pytest.raises(ValueError):
+            sim_backend.check_pe_variant()

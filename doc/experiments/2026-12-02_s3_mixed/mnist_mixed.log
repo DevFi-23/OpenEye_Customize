@@ -1,0 +1,4 @@
+RESULT 1202_relu_mixed relu round=0 SPARSITY_EN=1: PASS; class ['7']; forced ["0: activation_round forced on 3 layers ['relu', 'relu', 'rel"]
+RESULT 1202_leaky_relu_mixed leaky_relu round=1 SPARSITY_EN=1: PASS; class ['7']; forced ["1: activation_round forced on 3 layers ['leaky_relu', 'leaky"]
+RESULT 1202_hardswish_mixed hardswish round=1 SPARSITY_EN=1: PASS; class ['7']; forced ["1: activation_round forced on 3 layers ['hardswish', 'hardsw"]
+RESULT 1202_silu_mixed silu round=1 SPARSITY_EN=1: PASS; class ['7']; forced ["1: activation_round forced on 3 layers ['silu', 'silu', 'sil"]

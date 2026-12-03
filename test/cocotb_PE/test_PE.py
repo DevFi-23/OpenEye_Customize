@@ -51,7 +51,7 @@ def test_single_pe(B, C0, M0, SPARSE_IACT, SPARSE_WGHT, SEED, PARALLEL_MACS, SPA
     target_dir = os.path.join(test_dir, '.temp/' + nodeid)
     os.makedirs(target_dir, exist_ok=True)
 
-    # PE.v `includes "parameters_PE.vh" (PARALLEL_MACS/SPARSITY_EN) unless
+    # pe_b.v (in PE_IO_debug) `includes "parameters_PE.vh" (PARALLEL_MACS/SPARSITY_EN) unless
     # USE_INTERNAL_PARAMS_PE is defined. Generate it into the sim_build dir so
     # Icarus's cwd-relative include search finds it. create_vh_file reads the
     # values from the environment, so set them before the call.
@@ -66,7 +66,7 @@ def test_single_pe(B, C0, M0, SPARSE_IACT, SPARSE_WGHT, SEED, PARALLEL_MACS, SPA
         module=module,
         sim_build=target_dir,
         testcase='start_test_pe',
-        defines={"NO_TRACE": "TRUE"},  # Disable PE.v internal dumping, use cocotb's instead
+        defines={"NO_TRACE": "TRUE"},  # no internal waveform dump, use cocotb's instead
         force_compile=True,
         waves=True,
         simulator="icarus",

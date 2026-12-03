@@ -50,7 +50,7 @@ _common_env = {
 # PE variant selection
 # ---------------------------------------------------------------------------
 # Two Processing Element implementations can back the cluster:
-#   "PE"        – sparsity-capable PE.v (default cluster build)
+#   "PE"        – the default cluster PE, pe_b.v (PE.v until 2026-12-02)
 #   "PE_simple" – dense-only PE_simple.v
 # The cluster selects the implementation through the USE_PE_SIMPLE Verilog
 # define (see hdl/PE_cluster.v: `ifdef USE_PE_SIMPLE` -> `PE_MODULE`).  The
@@ -59,12 +59,12 @@ _common_env = {
 #
 # The two PEs realise GEMM with different dataflows, so each approach is run
 # against the variant whose dataflow it implements:
-#   * Approach 1 (conv/row-stationary mapping) -> PE.v
+#   * Approach 1 (conv/row-stationary mapping) -> pe_b.v (default)
 #   * Approach 3 (systolic iact pass-through)   -> PE_simple.v
 # PE_simple.v's dense MAC is driven directly through the systolic iact
-# pass-through path that Approach 3 exercises; PE.v's sparse iact pipeline does
+# pass-through path that Approach 3 exercises; the default PE's sparse iact pipeline does
 # not, so each variant is validated through the approach it supports.
-# Approach 2 (gemm_mode_i) is kept on PE.v only.
+# Approach 2 (gemm_mode_i) is kept on the default PE only.
 PE_VARIANTS_DEFAULT   = ["PE"]
 PE_VARIANTS_SYSTOLIC  = ["PE_simple"]
 
@@ -73,7 +73,7 @@ def _pe_defines(pe_module):
     """Common compile defines, selecting the PE implementation.
 
     PE_cluster.v instantiates PE_simple.v when USE_PE_SIMPLE is defined,
-    otherwise the default sparsity-capable PE.v.
+    otherwise the default pe_b.v.
     """
     defines = {"NO_TRACE": "TRUE"}
     if pe_module == "PE_simple":
