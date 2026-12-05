@@ -1,0 +1,7 @@
+2026-12-05 10:37:17 start at a4aa913 Steps D and S3: pe_b the only PE (PE.v removed); sparse activations with dense 8-bit weights (1,0) + working tree
+2026-12-05 10:45:28 R1_rt11: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 10:45:28 R1 cases with a cycle change: 0
+2026-12-05 10:48:44 R2_rt10: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 10:48:44 R2 cases with a cycle change: 0
+2026-12-05 10:51:58 R3_rt01: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 10:55:01 R4_rt00: exit 0 (12 PASS, 0 FAIL)

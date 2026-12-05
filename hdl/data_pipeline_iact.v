@@ -188,6 +188,9 @@ module data_pipeline_iact #(
 
     input      [                DATA_WIDTH-1 : 0] data_i,
     input                                         enable_i,
+    // store zeros too, as with SPARSITY_EN = 0 (a layer with dense activations on sparse hardware, pe_ctrl
+    // SPARSITY_RUNTIME_EN); 0 on hardware without runtime formats
+    input                                         keep_zeros_i,
     /* verilator lint_off UNUSEDSIGNAL */
     input     [                            3 : 0] iact_x_line_repetitions_i,   // unused since the bug #17 fix
     /* verilator lint_on UNUSEDSIGNAL */
@@ -280,6 +283,9 @@ module data_pipeline_iact #(
   // On cycle_counter == 0 this is not used (data taken from data_i directly).
   // On cycle_counter >= 1 this gives sub-word [cycle_counter] of the word.
   assign current_data = data_storage_2 >> SECOND_SPAD_DATA;
+
+  // every activation is stored (dense format): the build's SPARSITY_EN = 0, or the layer's choice
+  wire dense_w = !SPARSITY_EN | keep_zeros_i;
 
   // second_spad_data_o: packed second SPAD write word.
   //   Upper SECOND_OVERHEAD_WIDTH bits: transmission_counter_delay
@@ -408,7 +414,7 @@ module data_pipeline_iact #(
         //     reset cycle_counter to restart sub-word parsing.
         // -----------------------------------------------------------------
         if ((((cycle_counter == 0) & (data_i[SECOND_PAYLOAD_WIDTH-1:0] != 0)) |
-            ((cycle_counter != 0) & (current_data != 0))) | (!SPARSITY_EN)) begin
+            ((cycle_counter != 0) & (current_data != 0))) | dense_w) begin
           second_spad_words_o <= second_spad_words_o + 1;
           first_spad_data_o   <= overhead_reg + 1'd1;
           overhead_reg        <= overhead_reg + 1;
@@ -440,11 +446,11 @@ module data_pipeline_iact #(
         // when it is zero. Gating the load on non-zero would store the previous
         // activation in its place and leave data_storage_2 holding a stale
         // shift window for the remaining sub-words of an all-zero transfer.
-        if ((cycle_counter == 0) & ((data_i != 0) | (!SPARSITY_EN))) begin
+        if ((cycle_counter == 0) & ((data_i != 0) | dense_w)) begin
           payload_reg       <= data_i[SECOND_PAYLOAD_WIDTH-1 : 0];
           data_storage_2    <= data_i;
         end
-        if ((cycle_counter != 0) & ((current_data != 0) | (!SPARSITY_EN))) begin
+        if ((cycle_counter != 0) & ((current_data != 0) | dense_w)) begin
           payload_reg         <= current_data[SECOND_PAYLOAD_WIDTH-1 : 0];
         end
 
@@ -489,7 +495,7 @@ module data_pipeline_iact #(
         second_spad_words_o        <= 0;
         compute_sent               <= 1;  // flag: clear second_spad_words_o next enable cycle
         cycle_counter              <= 0;
-        if (!SPARSITY_EN) begin
+        if (dense_w) begin
           first_spad_en_o    <= 0;
           first_spad_data_o  <= 0;
           first_spad_addr_o  <= 0;

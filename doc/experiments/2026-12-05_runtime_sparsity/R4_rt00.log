@@ -1,0 +1,245 @@
+running 12 case(s), 4 in parallel; logs in test/.temp/run_profile_logs/
+  PASS 8x1_f4_q1024_dma64 (12 s)
+  PASS 8x1_f4_q32_dma64 (12 s)
+  PASS 16x3_f4_q32_dma64 (12 s)
+  PASS 32x3_f4_q32_dma64 (13 s)
+  PASS 32x3_f16_q32_dma64 (17 s)
+  PASS 32x3_f4_q32_dma32 (12 s)
+  PASS mnist1_28x28_c4_f32_q32_dma64 (47 s)
+  PASS mnist2_14x14_c32_f32_q32_dma64 (46 s)
+  PASS mnist3_8x8_c32_f32_q32_dma64 (26 s)
+  PASS model_mnist16_c2 (39 s)
+  PASS model_mnist_real_c2 (126 s)
+  PASS model_mnist_real_c1 (124 s)
+saved 12 profile(s) to doc/perf/baseline_2026-12-05_rt00/
+
+## 16x3_f4_q32_dma64
+Convolution_Single 16x3x4 k3x3 f4 | 2x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 32 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 18 | 18 | 0 | 18 | 18 | 0 | 0 -> 0 |  |
+| load_iact | 24 | 24 | 0 | 24 | 24 | 0 | 0 -> 0 | 100% -> 100% |
+| load_wght | 72 | 72 | 0 | 72 | 72 | 0 | 0 -> 0 | 25% -> 25% |
+| load_bias | 2 | 2 | 0 | 2 | 2 | 0 | 0 -> 0 | 75% -> 75% |
+| load_quant | 20 | 20 | 0 | 20 | 20 | 0 | 0 -> 0 | 12% -> 12% |
+| convert_iact | 251 | 251 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 356 | 362 | +6 (+1.7%) | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 98 | 98 | 0 | 96 | 96 | 0 | 0 -> 0 | 75% -> 75% |
+| **TOTAL** | 841 | 847 | +6 (+0.7%) | 232 | 232 | 0 | 0 -> 0 |  |
+
+## 32x3_f16_q32_dma64
+Convolution_Single 32x3x4 k3x3 f16 | 2x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 32 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 18 | 18 | 0 | 18 | 18 | 0 | 0 -> 0 |  |
+| load_iact | 48 | 48 | 0 | 48 | 48 | 0 | 0 -> 0 | 100% -> 100% |
+| load_wght | 288 | 288 | 0 | 288 | 288 | 0 | 0 -> 0 | 25% -> 25% |
+| load_bias | 8 | 8 | 0 | 8 | 8 | 0 | 0 -> 0 | 75% -> 75% |
+| load_quant | 20 | 20 | 0 | 20 | 20 | 0 | 0 -> 0 | 50% -> 50% |
+| convert_iact | 411 | 411 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 1038 | 1144 | +106 (+10.2%) | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 770 | 770 | 0 | 768 | 768 | 0 | 0 -> 0 | 75% -> 75% |
+| **TOTAL** | 2601 | 2707 | +106 (+4.1%) | 1150 | 1150 | 0 | 0 -> 0 |  |
+
+## 32x3_f4_q32_dma32
+Convolution_Single 32x3x4 k3x3 f4 | 2x2 clusters, DMA 32 b, psum 20 b, QUANT_AMOUNT 32 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 34 | 34 | 0 | 34 | 34 | 0 | 0 -> 0 |  |
+| load_iact | 96 | 96 | 0 | 96 | 96 | 0 | 0 -> 0 | 100% -> 100% |
+| load_wght | 144 | 144 | 0 | 144 | 144 | 0 | 0 -> 0 | 25% -> 25% |
+| load_bias | 4 | 4 | 0 | 4 | 4 | 0 | 0 -> 0 | 75% -> 75% |
+| load_quant | 40 | 40 | 0 | 40 | 40 | 0 | 0 -> 0 | 12% -> 12% |
+| convert_iact | 411 | 411 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 667 | 677 | +10 (+1.5%) | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 386 | 386 | 0 | 384 | 384 | 0 | 0 -> 0 | 75% -> 75% |
+| **TOTAL** | 1782 | 1792 | +10 (+0.6%) | 702 | 702 | 0 | 0 -> 0 |  |
+
+## 32x3_f4_q32_dma64
+Convolution_Single 32x3x4 k3x3 f4 | 2x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 32 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 18 | 18 | 0 | 18 | 18 | 0 | 0 -> 0 |  |
+| load_iact | 48 | 48 | 0 | 48 | 48 | 0 | 0 -> 0 | 100% -> 100% |
+| load_wght | 72 | 72 | 0 | 72 | 72 | 0 | 0 -> 0 | 25% -> 25% |
+| load_bias | 2 | 2 | 0 | 2 | 2 | 0 | 0 -> 0 | 75% -> 75% |
+| load_quant | 20 | 20 | 0 | 20 | 20 | 0 | 0 -> 0 | 12% -> 12% |
+| convert_iact | 411 | 411 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 667 | 677 | +10 (+1.5%) | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 194 | 194 | 0 | 192 | 192 | 0 | 0 -> 0 | 75% -> 75% |
+| **TOTAL** | 1432 | 1442 | +10 (+0.7%) | 352 | 352 | 0 | 0 -> 0 |  |
+
+## 8x1_f4_q1024_dma64
+Convolution_Single 8x1x4 k3x3 f4 | 2x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 1024 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 18 | 18 | 0 | 18 | 18 | 0 | 0 -> 0 |  |
+| load_iact | 4 | 4 | 0 | 4 | 4 | 0 | 0 -> 0 | 100% -> 100% |
+| load_wght | 72 | 72 | 0 | 72 | 72 | 0 | 0 -> 0 | 25% -> 25% |
+| load_bias | 2 | 2 | 0 | 2 | 2 | 0 | 0 -> 0 | 75% -> 75% |
+| load_quant | 640 | 640 | 0 | 640 | 640 | 0 | 0 -> 0 | 0% -> 0% |
+| convert_iact | 179 | 179 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 161 | 161 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 34 | 34 | 0 | 32 | 32 | 0 | 0 -> 0 | 38% -> 38% |
+| **TOTAL** | 1110 | 1110 | 0 | 768 | 768 | 0 | 0 -> 0 |  |
+
+## 8x1_f4_q32_dma64
+Convolution_Single 8x1x4 k3x3 f4 | 2x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 32 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 18 | 18 | 0 | 18 | 18 | 0 | 0 -> 0 |  |
+| load_iact | 4 | 4 | 0 | 4 | 4 | 0 | 0 -> 0 | 100% -> 100% |
+| load_wght | 72 | 72 | 0 | 72 | 72 | 0 | 0 -> 0 | 25% -> 25% |
+| load_bias | 2 | 2 | 0 | 2 | 2 | 0 | 0 -> 0 | 75% -> 75% |
+| load_quant | 20 | 20 | 0 | 20 | 20 | 0 | 0 -> 0 | 12% -> 12% |
+| convert_iact | 179 | 179 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 161 | 161 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 34 | 34 | 0 | 32 | 32 | 0 | 0 -> 0 | 38% -> 38% |
+| **TOTAL** | 490 | 490 | 0 | 148 | 148 | 0 | 0 -> 0 |  |
+
+## mnist1_28x28_c4_f32_q32_dma64
+Convolution_Single 28x28x4 k3x3 f32 | 2x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 32 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 18 | 18 | 0 | 18 | 18 | 0 | 0 -> 0 |  |
+| load_iact | 392 | 392 | 0 | 392 | 392 | 0 | 0 -> 0 | 100% -> 100% |
+| load_wght | 576 | 576 | 0 | 576 | 576 | 0 | 0 -> 0 | 25% -> 25% |
+| load_bias | 16 | 16 | 0 | 16 | 16 | 0 | 0 -> 0 | 75% -> 75% |
+| load_quant | 20 | 20 | 0 | 20 | 20 | 0 | 0 -> 0 | 100% -> 100% |
+| convert_iact | 2111 | 2111 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 22649 | 22459 | -190 (-0.8%) | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 14338 | 14338 | 0 | 14336 | 14336 | 0 | 0 -> 0 | 66% -> 66% |
+| **TOTAL** | 40120 | 39930 | -190 (-0.5%) | 15358 | 15358 | 0 | 0 -> 0 |  |
+
+## mnist2_14x14_c32_f32_q32_dma64
+Convolution_Single 14x14x32 k3x3 f32 | 2x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 32 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 18 | 18 | 0 | 18 | 18 | 0 | 0 -> 0 |  |
+| load_iact | 784 | 784 | 0 | 784 | 784 | 0 | 0 -> 0 | 100% -> 100% |
+| load_wght | 4608 | 4608 | 0 | 4608 | 4608 | 0 | 0 -> 0 | 25% -> 25% |
+| load_bias | 16 | 16 | 0 | 16 | 16 | 0 | 0 -> 0 | 75% -> 75% |
+| load_quant | 20 | 20 | 0 | 20 | 20 | 0 | 0 -> 0 | 100% -> 100% |
+| convert_iact | 4679 | 4679 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 44729 | 44859 | +130 (+0.3%) | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 3586 | 3586 | 0 | 3584 | 3584 | 0 | 0 -> 0 | 66% -> 66% |
+| **TOTAL** | 58440 | 58570 | +130 (+0.2%) | 9030 | 9030 | 0 | 0 -> 0 |  |
+
+## mnist3_8x8_c32_f32_q32_dma64
+Convolution_Single 8x8x32 k3x3 f32 | 2x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 32 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 18 | 18 | 0 | 18 | 18 | 0 | 0 -> 0 |  |
+| load_iact | 256 | 256 | 0 | 256 | 256 | 0 | 0 -> 0 | 100% -> 100% |
+| load_wght | 2304 | 2304 | 0 | 2304 | 2304 | 0 | 0 -> 0 | 50% -> 50% |
+| load_bias | 16 | 16 | 0 | 16 | 16 | 0 | 0 -> 0 | 75% -> 75% |
+| load_quant | 20 | 20 | 0 | 20 | 20 | 0 | 0 -> 0 | 100% -> 100% |
+| convert_iact | 1671 | 1671 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 12601 | 12859 | +258 (+2.0%) | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 1026 | 1026 | 0 | 1024 | 1024 | 0 | 0 -> 0 | 75% -> 75% |
+| **TOTAL** | 17912 | 18170 | +258 (+1.4%) | 3638 | 3638 | 0 | 0 -> 0 |  |
+
+## model_mnist16_c2
+MNIST (6 layers) | 2x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 32 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 123 | 123 | 0 | 108 | 108 | 0 | 10 -> 10 |  |
+| load_iact | 196 | 196 | 0 | 196 | 196 | 0 | 0 -> 0 |  |
+| load_wght | 3060 | 3060 | 0 | 3060 | 3060 | 0 | 0 -> 0 |  |
+| load_bias | 36 | 36 | 0 | 36 | 36 | 0 | 0 -> 0 |  |
+| load_quant | 120 | 120 | 0 | 80 | 80 | 0 | 0 -> 0 |  |
+| convert_iact | 4724 | 4724 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 21874 | 21861 | -13 (-0.1%) | 0 | 0 | 0 | 0 -> 0 |  |
+| writeback | 4960 | 4960 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| pooling | 3280 | 3280 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 14 | 14 | 0 | 12 | 12 | 0 | 0 -> 0 |  |
+| **TOTAL** | 38387 | 38374 | -13 (-0.0%) | 3492 | 3492 | 0 | 10 -> 10 |  |
+
+| # | layer | cycles base | cycles new | change | DMA words base | DMA words new | change |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 0 | Conv 28x28x2->16 k3x3 | 11170 | 11122 | -48 (-0.4%) | 386 | 386 | 0 |
+| 1 | Pool 28x28x16 | 2617 | 2617 | 0 | 18 | 18 | 0 |
+| 2 | Conv 14x14x16->16 k3x3 | 15710 | 15744 | +34 (+0.2%) | 1198 | 1198 | 0 |
+| 3 | Pool 14x14x16 | 745 | 745 | 0 | 18 | 18 | 0 |
+| 4 | Conv 7x7x16->16 k3x3 | 5298 | 5320 | +22 (+0.4%) | 622 | 622 | 0 |
+| 5 | Dense 784->10 | 2847 | 2826 | -21 (-0.7%) | 1250 | 1250 | 0 |
+
+## model_mnist_real_c1
+MNIST_REAL (6 layers) | 2x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 64 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 123 | 123 | 0 | 108 | 108 | 0 | 10 -> 10 |  |
+| load_iact | 100 | 100 | 0 | 100 | 100 | 0 | 0 -> 0 |  |
+| load_wght | 23328 | 23328 | 0 | 23328 | 23328 | 0 | 0 -> 0 |  |
+| load_bias | 92 | 92 | 0 | 92 | 92 | 0 | 0 -> 0 |  |
+| load_quant | 240 | 240 | 0 | 160 | 160 | 0 | 0 -> 0 |  |
+| convert_iact | 10376 | 10376 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 146406 | 147856 | +1450 (+1.0%) | 0 | 0 | 0 | 0 -> 0 |  |
+| writeback | 12814 | 12814 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| pooling | 7952 | 7952 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 14 | 14 | 0 | 12 | 12 | 0 | 0 -> 0 |  |
+| **TOTAL** | 201445 | 202895 | +1450 (+0.7%) | 23800 | 23800 | 0 | 10 -> 10 |  |
+
+| # | layer | cycles base | cycles new | change | DMA words base | DMA words new | change |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 0 | Conv 28x28x1->32 k3x3 | 18982 | 18816 | -166 (-0.9%) | 318 | 318 | 0 |
+| 1 | Pool 28x28x32 | 5213 | 5213 | 0 | 18 | 18 | 0 |
+| 2 | Conv 14x14x32->64 k3x3 | 106986 | 107244 | +258 (+0.2%) | 9306 | 9306 | 0 |
+| 3 | Pool 14x14x64 | 2861 | 2861 | 0 | 18 | 18 | 0 |
+| 4 | Conv 7x7x64->64 k3x3 | 56618 | 58028 | +1410 (+2.5%) | 9306 | 9306 | 0 |
+| 5 | Dense 3136->10 | 10785 | 10733 | -52 (-0.5%) | 4834 | 4834 | 0 |
+
+## model_mnist_real_c2
+MNIST_REAL (6 layers) | 2x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 64 | memory: ideal (legacy driver)
+
+| phase | cycles base | cycles new | change | DMA words base | DMA words new | change | mem stall | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 123 | 123 | 0 | 108 | 108 | 0 | 10 -> 10 |  |
+| load_iact | 196 | 196 | 0 | 196 | 196 | 0 | 0 -> 0 |  |
+| load_wght | 23472 | 23472 | 0 | 23472 | 23472 | 0 | 0 -> 0 |  |
+| load_bias | 92 | 92 | 0 | 92 | 92 | 0 | 0 -> 0 |  |
+| load_quant | 240 | 240 | 0 | 160 | 160 | 0 | 0 -> 0 |  |
+| convert_iact | 10376 | 10376 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| compute | 149259 | 150536 | +1277 (+0.9%) | 0 | 0 | 0 | 0 -> 0 |  |
+| writeback | 12814 | 12814 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| pooling | 7952 | 7952 | 0 | 0 | 0 | 0 | 0 -> 0 |  |
+| readout | 14 | 14 | 0 | 12 | 12 | 0 | 0 -> 0 |  |
+| **TOTAL** | 204538 | 205815 | +1277 (+0.6%) | 24040 | 24040 | 0 | 10 -> 10 |  |
+
+| # | layer | cycles base | cycles new | change | DMA words base | DMA words new | change |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 0 | Conv 28x28x2->32 k3x3 | 21832 | 21736 | -96 (-0.4%) | 558 | 558 | 0 |
+| 1 | Pool 28x28x32 | 5213 | 5213 | 0 | 18 | 18 | 0 |
+| 2 | Conv 14x14x32->64 k3x3 | 106986 | 107244 | +258 (+0.2%) | 9306 | 9306 | 0 |
+| 3 | Pool 14x14x64 | 2861 | 2861 | 0 | 18 | 18 | 0 |
+| 4 | Conv 7x7x64->64 k3x3 | 56842 | 58028 | +1186 (+2.1%) | 9306 | 9306 | 0 |
+| 5 | Dense 3136->10 | 10804 | 10733 | -71 (-0.7%) | 4834 | 4834 | 0 |
+
+## Summary
+
+| case | cycles base | cycles new | change | DMA words base | DMA words new | change |
+|---|---:|---:|---:|---:|---:|---:|
+| 16x3_f4_q32_dma64 | 841 | 847 | +6 (+0.7%) | 232 | 232 | 0 |
+| 32x3_f16_q32_dma64 | 2601 | 2707 | +106 (+4.1%) | 1150 | 1150 | 0 |
+| 32x3_f4_q32_dma32 | 1782 | 1792 | +10 (+0.6%) | 702 | 702 | 0 |
+| 32x3_f4_q32_dma64 | 1432 | 1442 | +10 (+0.7%) | 352 | 352 | 0 |
+| 8x1_f4_q1024_dma64 | 1110 | 1110 | 0 | 768 | 768 | 0 |
+| 8x1_f4_q32_dma64 | 490 | 490 | 0 | 148 | 148 | 0 |
+| mnist1_28x28_c4_f32_q32_dma64 | 40120 | 39930 | -190 (-0.5%) | 15358 | 15358 | 0 |
+| mnist2_14x14_c32_f32_q32_dma64 | 58440 | 58570 | +130 (+0.2%) | 9030 | 9030 | 0 |
+| mnist3_8x8_c32_f32_q32_dma64 | 17912 | 18170 | +258 (+1.4%) | 3638 | 3638 | 0 |
+| model_mnist16_c2 | 38387 | 38374 | -13 (-0.0%) | 3492 | 3492 | 0 |
+| model_mnist_real_c1 | 201445 | 202895 | +1450 (+0.7%) | 23800 | 23800 | 0 |
+| model_mnist_real_c2 | 204538 | 205815 | +1277 (+0.6%) | 24040 | 24040 | 0 |
+

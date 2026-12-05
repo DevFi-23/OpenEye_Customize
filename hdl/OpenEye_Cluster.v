@@ -113,6 +113,7 @@ module OpenEye_Cluster #(
     parameter SPARSITY_EN         = 1,  // 1=sparse mode (default), 0=dense mode; default of the two flags below
     parameter IACT_SPARSITY_EN    = SPARSITY_EN,  // iact zero compression (OpenEye_FPGA.v, step S1)
     parameter WGHT_SPARSITY_EN    = SPARSITY_EN,  // weight zero compression (CSC columns)
+    parameter SPARSITY_RUNTIME_EN = 0,  // per-layer formats from the config words (pe_b, OpenEye_Parallel.v)
     parameter DATA_IACT_BITWIDTH  = 8,
     parameter DATA_PSUM_BITWIDTH  = 20,
     parameter DATA_WGHT_BITWIDTH  = 8,
@@ -285,6 +286,7 @@ module OpenEye_Cluster #(
       .SPARSITY_EN(SPARSITY_EN),
       .IACT_SPARSITY_EN(IACT_SPARSITY_EN),
       .WGHT_SPARSITY_EN(WGHT_SPARSITY_EN),
+      .SPARSITY_RUNTIME_EN(SPARSITY_RUNTIME_EN),
 
       .DATA_IACT_BITWIDTH(DATA_IACT_BITWIDTH),
       .DATA_WGHT_BITWIDTH(DATA_WGHT_BITWIDTH),

@@ -91,6 +91,11 @@ registers:
   - {name: iact_read_inc_2, width: 13}
   - {name: iact_read_inc_3, width: 13}
   - {name: act_keep_table, width: 1}    # activation table mode: keep the previous layer's table (in a gap)
+  # Formats per layer on hardware built with SPARSITY_RUNTIME_EN = 1 (doc/experiments/2026-12-05_runtime_sparsity.md):
+  # 1 runs the layer with dense activations / dense 8-bit weights although the build can read the sparse format;
+  # ignored otherwise. In a gap of every configuration (status word count unchanged).
+  - {name: layer_iact_dense, width: 1}
+  - {name: layer_wght_dense, width: 1}
   - {name: iact_read_inc_4, width: 13}
   - {name: iact_write_limit_0, width: 13}
   - {name: iact_write_limit_1, width: 8}

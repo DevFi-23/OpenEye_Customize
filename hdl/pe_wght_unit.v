@@ -42,6 +42,11 @@
 /// after pass_start). last_beat_o marks the final beat of the pass when E knows it (the last token's last word);
 /// done_o is high once the pass has no beat left (also after a trailing empty column). read_last_word_o: the word
 /// read in this cycle is the last one stored (for PE.v's early iact ready, see pe_ctrl).
+/// Formats per layer (doc/experiments/2026-12-05_runtime_sparsity.md): csc_i / iact_sparse_i come from pe_ctrl. On
+/// hardware built with WGHT_SPARSITY_EN = 1, csc_i = 0 runs a layer as the WGHT_SPARSITY_EN = 0 build does: the writer
+/// stores every word (its raw mode, same write timing), the F stage stays idle and E reads the dense columns (with
+/// JUMP when the layer's activations are sparse); the lanes stay 12 bits wide (the weight value in the low 8, the
+/// overhead 0). iact_sparse_i only matters for dense weights (JUMP). With WGHT_SPARSITY_EN = 0, csc_i is ignored.
 module pe_wght_unit #(
     parameter integer PARALLEL_MACS          = 2,
     parameter integer WGHT_SPARSITY_EN       = 1,
@@ -65,6 +70,8 @@ module pe_wght_unit #(
     input                                                   load_clear_i,
     input      [                       FILTERS_M0_BITS-1:0] cfg_m0_i,
     input                                                   cfg_raw_wght_i,
+    input                                                   csc_i,            // this layer's weights are CSC
+    input                                                   iact_sparse_i,    // this layer's activations are sparse
     output     [             $clog2(WGHT_ADDR_ADDR+1)-1:0] addr_words_o,      // PE.v first_spad_words_wght
     output     [               $clog2(WGHT_DATA_ADDR)-1:0] data_words_o,      // PE.v second_spad_words_wght
     // pass control
@@ -88,9 +95,11 @@ module pe_wght_unit #(
     output                                                  read_last_word_o  // reading the SPad's last stored word
 );
 
-  localparam [0:0]   SPARSE = (WGHT_SPARSITY_EN != 0);
-  // dense weights, sparse activations: a token's column starts at tok_col * cfg_wpc (step S3)
-  localparam [0:0]   JUMP   = (WGHT_SPARSITY_EN == 0) && (IACT_SPARSITY_EN != 0);
+  localparam [0:0]   SPARSE = (WGHT_SPARSITY_EN != 0);       // the build can read CSC weights
+  // format of this layer: CSC weights, and (dense weights, sparse activations) a token's column starts at
+  // tok_col * cfg_wpc (step S3)
+  wire               csc    = SPARSE & csc_i;
+  wire               JUMP   = ~csc & (IACT_SPARSITY_EN != 0) & iact_sparse_i;
   localparam integer DB     = $clog2(WGHT_DATA_ADDR);      // data SPad address bits (PE.v WGHT_ADDR_DATA)
   localparam integer AB     = $clog2(WGHT_ADDR_ADDR);
   localparam integer PB     = $clog2(PSUM_ADDR);
@@ -129,7 +138,8 @@ module pe_wght_unit #(
       .second_spad_addr_o (data_spad_waddr),
       .second_spad_data_o (data_spad_wdata),
       .second_spad_en_o   (data_spad_we),
-      .raw_mode_i         (cfg_raw_wght_i)
+      // a layer with dense weights on CSC hardware stores every word, as the raw (FC) mode does
+      .raw_mode_i         (cfg_raw_wght_i | (SPARSE & ~csc))
   );
 
   // words per column (dense): ceil(M0 / PARALLEL_MACS), registered (constant within a layer)
@@ -167,13 +177,13 @@ module pe_wght_unit #(
   wire           can_read  = run_i & ~data_spad_we;
   wire           direct    = ~JUMP & ~e_valid & next_ready & can_read;
   wire           issue     = (e_valid & can_read) | direct;
-  wire [DB-1:0]  cur_ptr   = e_valid ? e_ptr : (SPARSE ? next_start : e_ptr);
+  wire [DB-1:0]  cur_ptr   = e_valid ? e_ptr : (csc ? next_start : e_ptr);
   wire [DB-1:0]  cur_end   = e_valid ? e_end : next_end;
   wire [KB-1:0]  cur_k     = e_valid ? e_k : {KB{1'b0}};
   wire           cur_first = e_valid ? e_first : 1'b1;
   wire [DATA_IACT_BITWIDTH-1:0] cur_iact = e_valid ? e_iact : next_iact;
   wire           cur_last  = e_valid ? e_last_tok : next_last;
-  wire           cur_final = SPARSE ? (cur_ptr + 1'b1 == cur_end) : (cur_k == wpc - 1'b1);
+  wire           cur_final = csc ? (cur_ptr + 1'b1 == cur_end) : (cur_k == wpc - 1'b1);
   wire           e_free    = ~e_valid | (can_read & cur_final);   // the column in E ends this cycle (or E is empty)
   wire           take      = next_ready & e_free;                 // the waiting column moves on (to E, or is read now)
 
@@ -196,6 +206,10 @@ module pe_wght_unit #(
   // --------------------------------------------------------------------------------------------------------
   // Column source: F stage (CSC) or the token itself (dense)
   // --------------------------------------------------------------------------------------------------------
+  wire                          csc_tok_ready, csc_next_ready, csc_next_last, csc_f_empty;
+  wire [DB-1:0]                 csc_next_start, csc_next_end;
+  wire [DATA_IACT_BITWIDTH-1:0] csc_next_iact;
+
   generate
     if (SPARSE) begin : gen_csc
       reg            f_valid;
@@ -218,7 +232,8 @@ module pe_wght_unit #(
       wire          resolved  = f_valid & has_start & has_end;
       wire          is_empty  = resolved & (start_now == end_now);
       wire          f_leaves  = resolved & (is_empty | e_free);
-      wire          f_take    = tok_valid_i & (~f_valid | f_leaves) & pass_active & ~last_seen;
+      // a layer with dense weights leaves F idle (csc = 0)
+      wire          f_take    = csc & tok_valid_i & (~f_valid | f_leaves) & pass_active & ~last_seen;
 
       // the incoming token's start without a read: column 0, or the column after the one before it
       wire [DATA_IACT_OVERHEAD-1:0] before_col = f_leaves ? f_col : prev_col;
@@ -278,30 +293,39 @@ module pe_wght_unit #(
         end
       end
 
-      assign tok_ready_o = (~f_valid | f_leaves) & pass_active & ~last_seen;
-      assign next_ready  = resolved & ~is_empty;
-      assign next_start  = start_now;
-      assign next_end    = end_now;
-      assign next_iact   = f_iact;
-      assign next_last   = f_last;
-      assign f_empty     = ~f_valid;
+      assign csc_tok_ready  = (~f_valid | f_leaves) & pass_active & ~last_seen;
+      assign csc_next_ready = resolved & ~is_empty;
+      assign csc_next_start = start_now;
+      assign csc_next_end   = end_now;
+      assign csc_next_iact  = f_iact;
+      assign csc_next_last  = f_last;
+      assign csc_f_empty    = ~f_valid;
     end else begin : gen_dense
-      // tokens go straight to E; their column is the next cfg_wpc words of the pass (e_ptr counts over the pass), or
-      // (JUMP) the cfg_wpc words from tok_col * cfg_wpc, registered into E first
-      assign tok_ready_o = e_free & pass_active & ~last_seen;
-      assign next_ready  = tok_valid_i & pass_active & ~last_seen;
-      assign next_start  = JUMP ? DB'(DB'(tok_col_i) * DB'(wpc)) : {DB{1'b0}};
-      assign next_end    = {DB{1'b0}};
-      assign next_iact   = tok_value_i;
-      assign next_last   = tok_last_i;
-      assign f_empty     = 1'b1;
-      assign addr_spad_q = {DB{1'b0}};
+      assign csc_tok_ready  = 1'b0;
+      assign csc_next_ready = 1'b0;
+      assign csc_next_start = {DB{1'b0}};
+      assign csc_next_end   = {DB{1'b0}};
+      assign csc_next_iact  = {DATA_IACT_BITWIDTH{1'b0}};
+      assign csc_next_last  = 1'b0;
+      assign csc_f_empty    = 1'b1;
+      assign addr_spad_q    = {DB{1'b0}};
       /* verilator lint_off UNUSEDSIGNAL */
-      wire unused_dense = addr_spad_we | (|addr_spad_waddr) | (|addr_spad_wdata) | (|tok_col_i) | (|cur_end) |
-                          (|addr_spad_q);
+      wire unused_dense = addr_spad_we | (|addr_spad_waddr) | (|addr_spad_wdata) | (|cur_end) | (|addr_spad_q) |
+                          csc_tok_ready | csc_next_ready | csc_next_last | csc_f_empty | (|csc_next_start) |
+                          (|csc_next_end) | (|csc_next_iact);
       /* verilator lint_on UNUSEDSIGNAL */
     end
   endgenerate
+
+  // Dense weights: tokens go straight to E; their column is the next cfg_wpc words of the pass (e_ptr counts over the
+  // pass), or (JUMP) the cfg_wpc words from tok_col * cfg_wpc, registered into E first
+  assign tok_ready_o = csc ? csc_tok_ready  : (e_free & pass_active & ~last_seen);
+  assign next_ready  = csc ? csc_next_ready : (tok_valid_i & pass_active & ~last_seen);
+  assign next_start  = csc ? csc_next_start : (JUMP ? DB'(DB'(tok_col_i) * DB'(wpc)) : {DB{1'b0}});
+  assign next_end    = csc ? csc_next_end   : {DB{1'b0}};
+  assign next_iact   = csc ? csc_next_iact  : tok_value_i;
+  assign next_last   = csc ? csc_next_last  : tok_last_i;
+  assign f_empty     = csc ? csc_f_empty    : 1'b1;
 
   // --------------------------------------------------------------------------------------------------------
   // E registers, beat metadata, pass state
@@ -335,8 +359,8 @@ module pe_wght_unit #(
         e_last_tok <= next_last;
         e_first    <= 1'b1;
         e_k        <= {KB{1'b0}};
-        if (SPARSE || JUMP) e_ptr <= next_start;
-        if (SPARSE)         e_end <= next_end;
+        if (csc || JUMP) e_ptr <= next_start;
+        if (csc)         e_end <= next_end;
       end
       if (tok_valid_i & tok_ready_o & tok_last_i) last_seen <= 1'b1;
       // the pass is done when its last token is taken and nothing is left in the source or in E
@@ -368,16 +392,19 @@ module pe_wght_unit #(
       wire [PB-1:0] addr;
       assign beat_wght_o[p*DATA_WGHT_BITWIDTH +: DATA_WGHT_BITWIDTH] = data_spad_q[p*WORD_LANE +: DATA_WGHT_BITWIDTH];
       assign beat_addr_o[p*PB +: PB] = addr;
+      wire [FW-1:0] filter = FW'(m_k) * FW'(PARALLEL_MACS) + FW'(p);   // dense: k * PARALLEL_MACS + p
       if (SPARSE) begin : gen_csc
         wire [PB-1:0] oh = PB'(data_spad_q[p*WORD_LANE + DATA_WGHT_BITWIDTH +: DATA_WGHT_IGNORE_ZEROS]);
+        wire [PB-1:0] csc_addr;
         if (p == 0) begin : gen_first
-          assign addr = base_now + oh;
+          assign csc_addr = base_now + oh;
         end else begin : gen_next
-          assign addr = gen_lane[p-1].addr + oh + 1'b1;
+          assign csc_addr = gen_lane[p-1].addr + oh + 1'b1;
         end
-        assign beat_lane_en_o[p] = 1'b1;             // all lanes, as PE.v (a padding entry has weight 0)
+        assign addr              = csc ? csc_addr : PB'(filter);
+        // CSC: all lanes, as PE.v (a padding entry has weight 0)
+        assign beat_lane_en_o[p] = csc | (filter < FW'(cfg_m0_i));
       end else begin : gen_dense
-        wire [FW-1:0] filter = FW'(m_k) * FW'(PARALLEL_MACS) + FW'(p);
         assign addr              = PB'(filter);
         assign beat_lane_en_o[p] = (filter < FW'(cfg_m0_i));
       end
@@ -390,7 +417,7 @@ module pe_wght_unit #(
   end
 
   /* verilator lint_off UNUSEDSIGNAL */
-  wire unused_mode = SPARSE ? (|m_k) : (m_first | (|base_now));
+  wire unused_mode = (|m_k) | m_first | (|base_now) | (|tok_col_i);
   /* verilator lint_on UNUSEDSIGNAL */
 
   assign last_beat_o = beat_valid_o & m_last;

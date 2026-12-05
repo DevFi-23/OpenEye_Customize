@@ -1,0 +1,12 @@
+original (1, 1, 1): passes
+original (1, 0, 1): passes
+csc_ignores_bit    KILLED (2/2 runs fail) - the dense-weight bit of the configuration is ignored: cycle 694 pass 2: psum_data 11000101101001001010 (enable 1), model 821171
+iact_ignores_bit   KILLED (4/4 runs fail) - the dense-activation bit of the configuration is ignored: pass 2 ([(0, 3), (1, 3), (2, 3), (3, 3)]): first beat at s + 4, expected s + 2
+run_by_build       KILLED (2/2 runs fail) - first-beat hold of the build, not of the layer
+writer_not_raw     KILLED (2/2 runs fail) - dense-weight layer: the writer skips zero words as for CSC: cycle 691 pass 2: psum_data 11000101101001001010 (enable 1), model 821171
+jump_ignores_iact  KILLED (4/4 runs fail) - dense activations and dense weights read with the column jump: pass 2 ([(0, 3), (1, 3), (2, 3), (3, 3)]): first beat at s + 3, expected s + 2
+f_take_ungated     SURVIVED (0/2 runs fail) - the F stage also takes dense-weight tokens
+keep_zeros_off     KILLED (4/4 runs fail) - dense-activation layer: the writer drops zeros: pass 4 ([(0, 3), (1, 2), (2, 4), (3, 3)]): no LOADING_1 / WAIT seen: {'empty': 804, 'iact_ready_fall': 804, 'wght_ready_
+n_known_build      KILLED (4/4 runs fail) - pass length of a dense-activation layer not latched
+col_tag_only       SURVIVED (0/2 runs fail) - dense activations take the stored tag as column (equal to the index: may survive)
+7/9 mutants killed

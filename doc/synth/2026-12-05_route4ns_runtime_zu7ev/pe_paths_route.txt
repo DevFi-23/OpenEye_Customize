@@ -1,0 +1,695 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2024.2 (win64) Build 5239630 Fri Nov 08 22:35:27 MST 2024
+| Date              : Sat Dec  5 21:24:22 2026
+| Host              : TruongPhi running 64-bit major release  (build 9200)
+| Command           : report_timing -max_paths 10 -nworst 1 -unique_pins -through [get_cells -hierarchical -filter {NAME =~ "*pe_cluster/gen_X*" && IS_PRIMITIVE}] -file reports/pe_paths_route.txt
+| Design            : OpenEye_FPGA
+| Device            : xczu7ev-ffvc1156
+| Speed File        : -2  PRODUCTION 1.30 05-15-2022
+| Design State      : Routed
+| Temperature Grade : E
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.086ns  (required time - arrival time)
+  Source:                 router_configurator_inst/router_mode_iact_o_reg[4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[0]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.896ns  (logic 0.979ns (25.129%)  route 2.917ns (74.871%))
+  Logic Levels:           9  (LUT2=2 LUT4=3 LUT5=1 LUT6=3)
+  Clock Path Skew:        -0.008ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.021ns = ( 4.021 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.029ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.029     0.029    router_configurator_inst/clk_i
+    SLICE_X100Y280       FDCE                                         r  router_configurator_inst/router_mode_iact_o_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X100Y280       FDCE (Prop_HFF_SLICEL_C_Q)
+                                                      0.079     0.108 f  router_configurator_inst/router_mode_iact_o_reg[4]/Q
+                         net (fo=23, routed)          0.502     0.610    router_configurator_inst/router_mode_iact[4]
+    SLICE_X98Y282        LUT4 (Prop_E6LUT_SLICEL_I2_O)
+                                                      0.051     0.661 r  router_configurator_inst/i___128_i_4/O
+                         net (fo=2, routed)           0.111     0.772    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/router_iact_gen.number_gen[0].router_iact/e23__0
+    SLICE_X99Y282        LUT6 (Prop_E6LUT_SLICEL_I4_O)
+                                                      0.147     0.919 r  router_configurator_inst/i___128_i_3__0/O
+                         net (fo=4, routed)           0.251     1.170    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[1].enable_dst_side_iact_cluster_w
+    SLICE_X96Y284        LUT4 (Prop_A6LUT_SLICEM_I0_O)
+                                                      0.100     1.270 r  router_configurator_inst/data_storage_2[23]_i_6/O
+                         net (fo=21, routed)          0.297     1.567    router_configurator_inst/OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/router_iact_gen.number_gen[0].router_iact/data_dst_port_02__0
+    SLICE_X97Y285        LUT6 (Prop_B6LUT_SLICEL_I4_O)
+                                                      0.148     1.715 r  router_configurator_inst/payload_reg[3]_i_2/O
+                         net (fo=24, routed)          0.301     2.016    router_configurator_inst/iact_data_o_reg[7]_2[3]
+    SLICE_X94Y288        LUT5 (Prop_H6LUT_SLICEM_I4_O)
+                                                      0.125     2.141 r  router_configurator_inst/i___46_i_2__38/O
+                         net (fo=2, routed)           0.309     2.450    router_configurator_inst/iact_choose_o_reg[1]_12
+    SLICE_X87Y292        LUT6 (Prop_H6LUT_SLICEL_I0_O)
+                                                      0.051     2.501 r  router_configurator_inst/address_temp_2[4]_i_4__38/O
+                         net (fo=1, routed)           0.086     2.587    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o44_in_159
+    SLICE_X86Y293        LUT4 (Prop_B6LUT_SLICEM_I1_O)
+                                                      0.089     2.676 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/address_temp_2[4]_i_3__38/O
+                         net (fo=5, routed)           0.459     3.135    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o1__6
+    SLICE_X67Y293        LUT2 (Prop_E6LUT_SLICEM_I0_O)
+                                                      0.037     3.172 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[4]_i_3__38/O
+                         net (fo=6, routed)           0.543     3.715    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[4]_i_3__38_n_0
+    SLICE_X63Y296        LUT2 (Prop_H6LUT_SLICEM_I0_O)
+                                                      0.152     3.867 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[0]_i_1__77/O
+                         net (fo=1, routed)           0.058     3.925    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[0]_i_1__77_n_0
+    SLICE_X63Y296        FDCE                                         r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  
+                                                      0.000     4.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.021     4.021    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/clk_i
+    SLICE_X63Y296        FDCE                                         r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[0]/C
+                         clock pessimism              0.000     4.021    
+                         clock uncertainty           -0.035     3.986    
+    SLICE_X63Y296        FDCE (Setup_HFF_SLICEM_C_D)
+                                                      0.025     4.011    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[0]
+  -------------------------------------------------------------------
+                         required time                          4.011    
+                         arrival time                          -3.925    
+  -------------------------------------------------------------------
+                         slack                                  0.086    
+
+Slack (MET) :             0.116ns  (required time - arrival time)
+  Source:                 router_configurator_inst/router_mode_psum_o_reg[4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[14]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.866ns  (logic 0.480ns (12.415%)  route 3.386ns (87.585%))
+  Logic Levels:           4  (LUT4=1 LUT6=2 RAMD32=1)
+  Clock Path Skew:        -0.007ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.021ns = ( 4.021 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.028ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.028     0.028    router_configurator_inst/clk_i
+    SLICE_X51Y255        FDCE                                         r  router_configurator_inst/router_mode_psum_o_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X51Y255        FDCE (Prop_AFF2_SLICEL_C_Q)
+                                                      0.081     0.109 r  router_configurator_inst/router_mode_psum_o_reg[4]/Q
+                         net (fo=26, routed)          1.796     1.905    router_configurator_inst/router_mode_psum[4]
+    SLICE_X84Y199        LUT6 (Prop_H6LUT_SLICEM_I1_O)
+                                                      0.039     1.944 r  router_configurator_inst/i___127_i_1__15/O
+                         net (fo=19, routed)          0.754     2.697    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/gen_X[1].gen_Y[2].psum_enable_i_w
+    SLICE_X103Y198       LUT4 (Prop_D6LUT_SLICEL_I3_O)
+                                                      0.099     2.796 r  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/rd_1_i_1__4/O
+                         net (fo=5, routed)           0.093     2.889    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/wght_unit/wght_data_spad/ram/impl/rd_en
+    SLICE_X103Y197       LUT6 (Prop_F6LUT_SLICEL_I1_O)
+                                                      0.097     2.986 r  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/wght_unit/wght_data_spad/ram/impl/mem_reg_0_31_0_13_i_5__9/O
+                         net (fo=21, routed)          0.339     3.325    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/mem_reg_0_31_14_19/ADDRA0
+    SLICE_X109Y198       RAMD32 (Prop_E5LUT_SLICEM_RADR0_O)
+                                                      0.164     3.489 r  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/mem_reg_0_31_14_19/RAMA/O
+                         net (fo=1, routed)           0.405     3.894    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout0[14]
+    SLICE_X109Y198       FDRE                                         r  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[14]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  
+                                                      0.000     4.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.021     4.021    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/clk_i
+    SLICE_X109Y198       FDRE                                         r  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[14]/C
+                         clock pessimism              0.000     4.021    
+                         clock uncertainty           -0.035     3.986    
+    SLICE_X109Y198       FDRE (Setup_BFF_SLICEM_C_D)
+                                                      0.025     4.011    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[14]
+  -------------------------------------------------------------------
+                         required time                          4.011    
+                         arrival time                          -3.894    
+  -------------------------------------------------------------------
+                         slack                                  0.116    
+
+Slack (MET) :             0.116ns  (required time - arrival time)
+  Source:                 router_configurator_inst/router_mode_iact_o_reg[4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[3]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.865ns  (logic 0.927ns (23.982%)  route 2.938ns (76.018%))
+  Logic Levels:           9  (LUT2=1 LUT4=3 LUT5=2 LUT6=3)
+  Clock Path Skew:        -0.008ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.021ns = ( 4.021 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.029ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.029     0.029    router_configurator_inst/clk_i
+    SLICE_X100Y280       FDCE                                         r  router_configurator_inst/router_mode_iact_o_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X100Y280       FDCE (Prop_HFF_SLICEL_C_Q)
+                                                      0.079     0.108 f  router_configurator_inst/router_mode_iact_o_reg[4]/Q
+                         net (fo=23, routed)          0.502     0.610    router_configurator_inst/router_mode_iact[4]
+    SLICE_X98Y282        LUT4 (Prop_E6LUT_SLICEL_I2_O)
+                                                      0.051     0.661 r  router_configurator_inst/i___128_i_4/O
+                         net (fo=2, routed)           0.111     0.772    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/router_iact_gen.number_gen[0].router_iact/e23__0
+    SLICE_X99Y282        LUT6 (Prop_E6LUT_SLICEL_I4_O)
+                                                      0.147     0.919 r  router_configurator_inst/i___128_i_3__0/O
+                         net (fo=4, routed)           0.251     1.170    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[1].enable_dst_side_iact_cluster_w
+    SLICE_X96Y284        LUT4 (Prop_A6LUT_SLICEM_I0_O)
+                                                      0.100     1.270 r  router_configurator_inst/data_storage_2[23]_i_6/O
+                         net (fo=21, routed)          0.297     1.567    router_configurator_inst/OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/router_iact_gen.number_gen[0].router_iact/data_dst_port_02__0
+    SLICE_X97Y285        LUT6 (Prop_B6LUT_SLICEL_I4_O)
+                                                      0.148     1.715 r  router_configurator_inst/payload_reg[3]_i_2/O
+                         net (fo=24, routed)          0.301     2.016    router_configurator_inst/iact_data_o_reg[7]_2[3]
+    SLICE_X94Y288        LUT5 (Prop_H6LUT_SLICEM_I4_O)
+                                                      0.125     2.141 r  router_configurator_inst/i___46_i_2__38/O
+                         net (fo=2, routed)           0.309     2.450    router_configurator_inst/iact_choose_o_reg[1]_12
+    SLICE_X87Y292        LUT6 (Prop_H6LUT_SLICEL_I0_O)
+                                                      0.051     2.501 r  router_configurator_inst/address_temp_2[4]_i_4__38/O
+                         net (fo=1, routed)           0.086     2.587    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o44_in_159
+    SLICE_X86Y293        LUT4 (Prop_B6LUT_SLICEM_I1_O)
+                                                      0.089     2.676 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/address_temp_2[4]_i_3__38/O
+                         net (fo=5, routed)           0.459     3.135    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o1__6
+    SLICE_X67Y293        LUT2 (Prop_E6LUT_SLICEM_I0_O)
+                                                      0.037     3.172 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[4]_i_3__38/O
+                         net (fo=6, routed)           0.563     3.735    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[4]_i_3__38_n_0
+    SLICE_X63Y296        LUT5 (Prop_B6LUT_SLICEM_I0_O)
+                                                      0.100     3.835 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[3]_i_1__77/O
+                         net (fo=1, routed)           0.059     3.894    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[3]_i_1__77_n_0
+    SLICE_X63Y296        FDCE                                         r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[3]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  
+                                                      0.000     4.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.021     4.021    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/clk_i
+    SLICE_X63Y296        FDCE                                         r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[3]/C
+                         clock pessimism              0.000     4.021    
+                         clock uncertainty           -0.035     3.986    
+    SLICE_X63Y296        FDCE (Setup_BFF_SLICEM_C_D)
+                                                      0.025     4.011    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[3]
+  -------------------------------------------------------------------
+                         required time                          4.011    
+                         arrival time                          -3.894    
+  -------------------------------------------------------------------
+                         slack                                  0.116    
+
+Slack (MET) :             0.120ns  (required time - arrival time)
+  Source:                 router_configurator_inst/router_mode_iact_o_reg[4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[4]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.861ns  (logic 0.927ns (24.007%)  route 2.934ns (75.993%))
+  Logic Levels:           9  (LUT2=1 LUT4=3 LUT5=1 LUT6=4)
+  Clock Path Skew:        -0.008ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.021ns = ( 4.021 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.029ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.029     0.029    router_configurator_inst/clk_i
+    SLICE_X100Y280       FDCE                                         r  router_configurator_inst/router_mode_iact_o_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X100Y280       FDCE (Prop_HFF_SLICEL_C_Q)
+                                                      0.079     0.108 f  router_configurator_inst/router_mode_iact_o_reg[4]/Q
+                         net (fo=23, routed)          0.502     0.610    router_configurator_inst/router_mode_iact[4]
+    SLICE_X98Y282        LUT4 (Prop_E6LUT_SLICEL_I2_O)
+                                                      0.051     0.661 r  router_configurator_inst/i___128_i_4/O
+                         net (fo=2, routed)           0.111     0.772    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/router_iact_gen.number_gen[0].router_iact/e23__0
+    SLICE_X99Y282        LUT6 (Prop_E6LUT_SLICEL_I4_O)
+                                                      0.147     0.919 r  router_configurator_inst/i___128_i_3__0/O
+                         net (fo=4, routed)           0.251     1.170    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[1].enable_dst_side_iact_cluster_w
+    SLICE_X96Y284        LUT4 (Prop_A6LUT_SLICEM_I0_O)
+                                                      0.100     1.270 r  router_configurator_inst/data_storage_2[23]_i_6/O
+                         net (fo=21, routed)          0.297     1.567    router_configurator_inst/OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/router_iact_gen.number_gen[0].router_iact/data_dst_port_02__0
+    SLICE_X97Y285        LUT6 (Prop_B6LUT_SLICEL_I4_O)
+                                                      0.148     1.715 r  router_configurator_inst/payload_reg[3]_i_2/O
+                         net (fo=24, routed)          0.301     2.016    router_configurator_inst/iact_data_o_reg[7]_2[3]
+    SLICE_X94Y288        LUT5 (Prop_H6LUT_SLICEM_I4_O)
+                                                      0.125     2.141 r  router_configurator_inst/i___46_i_2__38/O
+                         net (fo=2, routed)           0.309     2.450    router_configurator_inst/iact_choose_o_reg[1]_12
+    SLICE_X87Y292        LUT6 (Prop_H6LUT_SLICEL_I0_O)
+                                                      0.051     2.501 r  router_configurator_inst/address_temp_2[4]_i_4__38/O
+                         net (fo=1, routed)           0.086     2.587    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o44_in_159
+    SLICE_X86Y293        LUT4 (Prop_B6LUT_SLICEM_I1_O)
+                                                      0.089     2.676 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/address_temp_2[4]_i_3__38/O
+                         net (fo=5, routed)           0.459     3.135    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o1__6
+    SLICE_X67Y293        LUT2 (Prop_E6LUT_SLICEM_I0_O)
+                                                      0.037     3.172 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[4]_i_3__38/O
+                         net (fo=6, routed)           0.565     3.737    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[4]_i_3__38_n_0
+    SLICE_X63Y296        LUT6 (Prop_A6LUT_SLICEM_I0_O)
+                                                      0.100     3.837 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[4]_i_2__38/O
+                         net (fo=1, routed)           0.053     3.890    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o[4]_i_2__38_n_0
+    SLICE_X63Y296        FDCE                                         r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[4]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  
+                                                      0.000     4.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.021     4.021    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/clk_i
+    SLICE_X63Y296        FDCE                                         r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[4]/C
+                         clock pessimism              0.000     4.021    
+                         clock uncertainty           -0.035     3.986    
+    SLICE_X63Y296        FDCE (Setup_AFF_SLICEM_C_D)
+                                                      0.025     4.011    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[0].pe/iact_unit/writer/second_spad_words_o_reg[4]
+  -------------------------------------------------------------------
+                         required time                          4.011    
+                         arrival time                          -3.890    
+  -------------------------------------------------------------------
+                         slack                                  0.120    
+
+Slack (MET) :             0.126ns  (required time - arrival time)
+  Source:                 router_configurator_inst/router_mode_iact_o_reg[4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/first_spad_data_o_reg[3]/CE
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.770ns  (logic 0.704ns (18.675%)  route 3.066ns (81.325%))
+  Logic Levels:           8  (LUT4=4 LUT5=1 LUT6=3)
+  Clock Path Skew:        -0.009ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 4.020 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.029ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.029     0.029    router_configurator_inst/clk_i
+    SLICE_X100Y280       FDCE                                         r  router_configurator_inst/router_mode_iact_o_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X100Y280       FDCE (Prop_HFF_SLICEL_C_Q)
+                                                      0.079     0.108 f  router_configurator_inst/router_mode_iact_o_reg[4]/Q
+                         net (fo=23, routed)          0.502     0.610    router_configurator_inst/router_mode_iact[4]
+    SLICE_X98Y282        LUT4 (Prop_E6LUT_SLICEL_I2_O)
+                                                      0.051     0.661 r  router_configurator_inst/i___128_i_4/O
+                         net (fo=2, routed)           0.111     0.772    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/router_iact_gen.number_gen[0].router_iact/e23__0
+    SLICE_X99Y282        LUT6 (Prop_E6LUT_SLICEL_I4_O)
+                                                      0.147     0.919 r  router_configurator_inst/i___128_i_3__0/O
+                         net (fo=4, routed)           0.251     1.170    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[1].enable_dst_side_iact_cluster_w
+    SLICE_X96Y284        LUT4 (Prop_A6LUT_SLICEM_I0_O)
+                                                      0.100     1.270 r  router_configurator_inst/data_storage_2[23]_i_6/O
+                         net (fo=21, routed)          0.297     1.567    router_configurator_inst/OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/router_iact_gen.number_gen[0].router_iact/data_dst_port_02__0
+    SLICE_X97Y285        LUT6 (Prop_B6LUT_SLICEL_I4_O)
+                                                      0.148     1.715 r  router_configurator_inst/payload_reg[3]_i_2/O
+                         net (fo=24, routed)          0.518     2.233    router_configurator_inst/iact_data_o_reg[7]_2[3]
+    SLICE_X89Y301        LUT5 (Prop_H6LUT_SLICEM_I4_O)
+                                                      0.053     2.286 r  router_configurator_inst/i___46_i_2__36/O
+                         net (fo=2, routed)           0.227     2.513    router_configurator_inst/iact_choose_o_reg[4]_12
+    SLICE_X88Y307        LUT6 (Prop_G6LUT_SLICEM_I0_O)
+                                                      0.052     2.565 r  router_configurator_inst/address_temp_2[4]_i_4__36/O
+                         net (fo=1, routed)           0.203     2.768    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/second_spad_words_o44_in_157
+    SLICE_X86Y310        LUT4 (Prop_C6LUT_SLICEM_I1_O)
+                                                      0.037     2.805 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/address_temp_2[4]_i_3__36/O
+                         net (fo=5, routed)           0.416     3.221    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/second_spad_words_o1__6
+    SLICE_X79Y320        LUT4 (Prop_G6LUT_SLICEM_I2_O)
+                                                      0.037     3.258 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/address_temp_2[4]_i_1__36/O
+                         net (fo=9, routed)           0.541     3.799    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/overhead_reg_0
+    SLICE_X76Y333        FDCE                                         r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/first_spad_data_o_reg[3]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  
+                                                      0.000     4.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.020     4.020    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/clk_i
+    SLICE_X76Y333        FDCE                                         r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/first_spad_data_o_reg[3]/C
+                         clock pessimism              0.000     4.020    
+                         clock uncertainty           -0.035     3.985    
+    SLICE_X76Y333        FDCE (Setup_HFF2_SLICEL_C_CE)
+                                                     -0.060     3.925    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/first_spad_data_o_reg[3]
+  -------------------------------------------------------------------
+                         required time                          3.925    
+                         arrival time                          -3.799    
+  -------------------------------------------------------------------
+                         slack                                  0.126    
+
+Slack (MET) :             0.128ns  (required time - arrival time)
+  Source:                 router_configurator_inst/router_mode_iact_o_reg[4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/first_spad_data_o_reg[2]/CE
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.768ns  (logic 0.704ns (18.685%)  route 3.064ns (81.315%))
+  Logic Levels:           8  (LUT4=4 LUT5=1 LUT6=3)
+  Clock Path Skew:        -0.009ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 4.020 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.029ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.029     0.029    router_configurator_inst/clk_i
+    SLICE_X100Y280       FDCE                                         r  router_configurator_inst/router_mode_iact_o_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X100Y280       FDCE (Prop_HFF_SLICEL_C_Q)
+                                                      0.079     0.108 f  router_configurator_inst/router_mode_iact_o_reg[4]/Q
+                         net (fo=23, routed)          0.502     0.610    router_configurator_inst/router_mode_iact[4]
+    SLICE_X98Y282        LUT4 (Prop_E6LUT_SLICEL_I2_O)
+                                                      0.051     0.661 r  router_configurator_inst/i___128_i_4/O
+                         net (fo=2, routed)           0.111     0.772    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/router_iact_gen.number_gen[0].router_iact/e23__0
+    SLICE_X99Y282        LUT6 (Prop_E6LUT_SLICEL_I4_O)
+                                                      0.147     0.919 r  router_configurator_inst/i___128_i_3__0/O
+                         net (fo=4, routed)           0.251     1.170    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[1].enable_dst_side_iact_cluster_w
+    SLICE_X96Y284        LUT4 (Prop_A6LUT_SLICEM_I0_O)
+                                                      0.100     1.270 r  router_configurator_inst/data_storage_2[23]_i_6/O
+                         net (fo=21, routed)          0.297     1.567    router_configurator_inst/OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/router_iact_gen.number_gen[0].router_iact/data_dst_port_02__0
+    SLICE_X97Y285        LUT6 (Prop_B6LUT_SLICEL_I4_O)
+                                                      0.148     1.715 r  router_configurator_inst/payload_reg[3]_i_2/O
+                         net (fo=24, routed)          0.518     2.233    router_configurator_inst/iact_data_o_reg[7]_2[3]
+    SLICE_X89Y301        LUT5 (Prop_H6LUT_SLICEM_I4_O)
+                                                      0.053     2.286 r  router_configurator_inst/i___46_i_2__36/O
+                         net (fo=2, routed)           0.227     2.513    router_configurator_inst/iact_choose_o_reg[4]_12
+    SLICE_X88Y307        LUT6 (Prop_G6LUT_SLICEM_I0_O)
+                                                      0.052     2.565 r  router_configurator_inst/address_temp_2[4]_i_4__36/O
+                         net (fo=1, routed)           0.203     2.768    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/second_spad_words_o44_in_157
+    SLICE_X86Y310        LUT4 (Prop_C6LUT_SLICEM_I1_O)
+                                                      0.037     2.805 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/address_temp_2[4]_i_3__36/O
+                         net (fo=5, routed)           0.416     3.221    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/second_spad_words_o1__6
+    SLICE_X79Y320        LUT4 (Prop_G6LUT_SLICEM_I2_O)
+                                                      0.037     3.258 r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/address_temp_2[4]_i_1__36/O
+                         net (fo=9, routed)           0.539     3.797    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/overhead_reg_0
+    SLICE_X76Y333        FDCE                                         r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/first_spad_data_o_reg[2]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  
+                                                      0.000     4.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.020     4.020    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/clk_i
+    SLICE_X76Y333        FDCE                                         r  OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/first_spad_data_o_reg[2]/C
+                         clock pessimism              0.000     4.020    
+                         clock uncertainty           -0.035     3.985    
+    SLICE_X76Y333        FDCE (Setup_HFF_SLICEL_C_CE)
+                                                     -0.060     3.925    OpenEye_Parallel/gen_x[1].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[1].pe/iact_unit/writer/first_spad_data_o_reg[2]
+  -------------------------------------------------------------------
+                         required time                          3.925    
+                         arrival time                          -3.797    
+  -------------------------------------------------------------------
+                         slack                                  0.128    
+
+Slack (MET) :             0.129ns  (required time - arrival time)
+  Source:                 router_configurator_inst/router_mode_psum_o_reg[4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[6]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.853ns  (logic 0.474ns (12.304%)  route 3.379ns (87.696%))
+  Logic Levels:           4  (LUT4=1 LUT6=2 RAMD32=1)
+  Clock Path Skew:        -0.008ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 4.020 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.028ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.028     0.028    router_configurator_inst/clk_i
+    SLICE_X51Y255        FDCE                                         r  router_configurator_inst/router_mode_psum_o_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X51Y255        FDCE (Prop_AFF2_SLICEL_C_Q)
+                                                      0.081     0.109 r  router_configurator_inst/router_mode_psum_o_reg[4]/Q
+                         net (fo=26, routed)          1.796     1.905    router_configurator_inst/router_mode_psum[4]
+    SLICE_X84Y199        LUT6 (Prop_H6LUT_SLICEM_I1_O)
+                                                      0.039     1.944 r  router_configurator_inst/i___127_i_1__15/O
+                         net (fo=19, routed)          0.754     2.697    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/gen_X[1].gen_Y[2].psum_enable_i_w
+    SLICE_X103Y198       LUT4 (Prop_D6LUT_SLICEL_I3_O)
+                                                      0.099     2.796 r  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/rd_1_i_1__4/O
+                         net (fo=5, routed)           0.093     2.889    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/wght_unit/wght_data_spad/ram/impl/rd_en
+    SLICE_X103Y197       LUT6 (Prop_F6LUT_SLICEL_I1_O)
+                                                      0.097     2.986 r  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/wght_unit/wght_data_spad/ram/impl/mem_reg_0_31_0_13_i_5__9/O
+                         net (fo=21, routed)          0.387     3.373    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/mem_reg_0_31_0_13/ADDRD0
+    SLICE_X109Y197       RAMD32 (Prop_D5LUT_SLICEM_RADR0_O)
+                                                      0.158     3.531 r  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/mem_reg_0_31_0_13/RAMD/O
+                         net (fo=1, routed)           0.350     3.881    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout0[6]
+    SLICE_X107Y198       FDRE                                         r  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[6]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  
+                                                      0.000     4.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.020     4.020    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/clk_i
+    SLICE_X107Y198       FDRE                                         r  OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[6]/C
+                         clock pessimism              0.000     4.020    
+                         clock uncertainty           -0.035     3.985    
+    SLICE_X107Y198       FDRE (Setup_GFF_SLICEL_C_D)
+                                                      0.025     4.010    OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[6]
+  -------------------------------------------------------------------
+                         required time                          4.010    
+                         arrival time                          -3.881    
+  -------------------------------------------------------------------
+                         slack                                  0.129    
+
+Slack (MET) :             0.135ns  (required time - arrival time)
+  Source:                 router_configurator_inst/router_mode_psum_o_reg[4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[16]/CE
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.762ns  (logic 0.734ns (19.512%)  route 3.028ns (80.488%))
+  Logic Levels:           6  (LUT4=2 LUT5=2 LUT6=2)
+  Clock Path Skew:        -0.008ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 4.020 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.028ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.028     0.028    router_configurator_inst/clk_i
+    SLICE_X51Y255        FDCE                                         r  router_configurator_inst/router_mode_psum_o_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X51Y255        FDCE (Prop_AFF2_SLICEL_C_Q)
+                                                      0.081     0.109 r  router_configurator_inst/router_mode_psum_o_reg[4]/Q
+                         net (fo=26, routed)          1.736     1.845    router_configurator_inst/router_mode_psum[4]
+    SLICE_X84Y199        LUT5 (Prop_D6LUT_SLICEM_I2_O)
+                                                      0.099     1.944 r  router_configurator_inst/data_regs_reg[399]_srl20_OpenEye_Parallel_gen_x_c_18_i_2__4/O
+                         net (fo=22, routed)          0.050     1.994    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[0].enable_dst_bottom_psum_cluster_w[1]
+    SLICE_X84Y199        LUT6 (Prop_G6LUT_SLICEM_I1_O)
+                                                      0.100     2.094 r  router_configurator_inst/i___127_i_1__6/O
+                         net (fo=19, routed)          0.525     2.619    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/gen_X[1].gen_Y[2].psum_enable_i_w_109
+    SLICE_X92Y185        LUT6 (Prop_B6LUT_SLICEL_I4_O)
+                                                      0.148     2.767 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/mem_reg_0_31_0_13_i_3__33/O
+                         net (fo=21, routed)          0.106     2.873    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/FSM_sequential_state_reg[1]_1[1]
+    SLICE_X92Y184        LUT4 (Prop_F6LUT_SLICEL_I0_O)
+                                                      0.123     2.996 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_3__33/O
+                         net (fo=1, routed)           0.058     3.054    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_3__33_n_0
+    SLICE_X92Y184        LUT4 (Prop_B6LUT_SLICEL_I0_O)
+                                                      0.148     3.202 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_2__33/O
+                         net (fo=1, routed)           0.176     3.378    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_2__33_n_0
+    SLICE_X91Y183        LUT5 (Prop_F6LUT_SLICEL_I0_O)
+                                                      0.035     3.413 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_1__34/O
+                         net (fo=20, routed)          0.377     3.790    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[0]_0[0]
+    SLICE_X90Y184        FDRE                                         r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[16]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  
+                                                      0.000     4.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.020     4.020    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/clk_i
+    SLICE_X90Y184        FDRE                                         r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[16]/C
+                         clock pessimism              0.000     4.020    
+                         clock uncertainty           -0.035     3.985    
+    SLICE_X90Y184        FDRE (Setup_BFF_SLICEL_C_CE)
+                                                     -0.060     3.925    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[16]
+  -------------------------------------------------------------------
+                         required time                          3.925    
+                         arrival time                          -3.790    
+  -------------------------------------------------------------------
+                         slack                                  0.135    
+
+Slack (MET) :             0.135ns  (required time - arrival time)
+  Source:                 router_configurator_inst/router_mode_psum_o_reg[4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[13]/CE
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.763ns  (logic 0.734ns (19.507%)  route 3.029ns (80.493%))
+  Logic Levels:           6  (LUT4=2 LUT5=2 LUT6=2)
+  Clock Path Skew:        -0.008ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 4.020 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.028ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.028     0.028    router_configurator_inst/clk_i
+    SLICE_X51Y255        FDCE                                         r  router_configurator_inst/router_mode_psum_o_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X51Y255        FDCE (Prop_AFF2_SLICEL_C_Q)
+                                                      0.081     0.109 r  router_configurator_inst/router_mode_psum_o_reg[4]/Q
+                         net (fo=26, routed)          1.736     1.845    router_configurator_inst/router_mode_psum[4]
+    SLICE_X84Y199        LUT5 (Prop_D6LUT_SLICEM_I2_O)
+                                                      0.099     1.944 r  router_configurator_inst/data_regs_reg[399]_srl20_OpenEye_Parallel_gen_x_c_18_i_2__4/O
+                         net (fo=22, routed)          0.050     1.994    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[0].enable_dst_bottom_psum_cluster_w[1]
+    SLICE_X84Y199        LUT6 (Prop_G6LUT_SLICEM_I1_O)
+                                                      0.100     2.094 r  router_configurator_inst/i___127_i_1__6/O
+                         net (fo=19, routed)          0.525     2.619    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/gen_X[1].gen_Y[2].psum_enable_i_w_109
+    SLICE_X92Y185        LUT6 (Prop_B6LUT_SLICEL_I4_O)
+                                                      0.148     2.767 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/mem_reg_0_31_0_13_i_3__33/O
+                         net (fo=21, routed)          0.106     2.873    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/FSM_sequential_state_reg[1]_1[1]
+    SLICE_X92Y184        LUT4 (Prop_F6LUT_SLICEL_I0_O)
+                                                      0.123     2.996 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_3__33/O
+                         net (fo=1, routed)           0.058     3.054    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_3__33_n_0
+    SLICE_X92Y184        LUT4 (Prop_B6LUT_SLICEL_I0_O)
+                                                      0.148     3.202 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_2__33/O
+                         net (fo=1, routed)           0.176     3.378    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_2__33_n_0
+    SLICE_X91Y183        LUT5 (Prop_F6LUT_SLICEL_I0_O)
+                                                      0.035     3.413 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_1__34/O
+                         net (fo=20, routed)          0.378     3.791    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[0]_0[0]
+    SLICE_X90Y184        FDRE                                         r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[13]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  
+                                                      0.000     4.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.020     4.020    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/clk_i
+    SLICE_X90Y184        FDRE                                         r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[13]/C
+                         clock pessimism              0.000     4.020    
+                         clock uncertainty           -0.035     3.985    
+    SLICE_X90Y184        FDRE (Setup_AFF2_SLICEL_C_CE)
+                                                     -0.059     3.926    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[13]
+  -------------------------------------------------------------------
+                         required time                          3.926    
+                         arrival time                          -3.791    
+  -------------------------------------------------------------------
+                         slack                                  0.135    
+
+Slack (MET) :             0.135ns  (required time - arrival time)
+  Source:                 router_configurator_inst/router_mode_psum_o_reg[4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[18]/CE
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.763ns  (logic 0.734ns (19.507%)  route 3.029ns (80.493%))
+  Logic Levels:           6  (LUT4=2 LUT5=2 LUT6=2)
+  Clock Path Skew:        -0.008ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 4.020 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.028ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.028     0.028    router_configurator_inst/clk_i
+    SLICE_X51Y255        FDCE                                         r  router_configurator_inst/router_mode_psum_o_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X51Y255        FDCE (Prop_AFF2_SLICEL_C_Q)
+                                                      0.081     0.109 r  router_configurator_inst/router_mode_psum_o_reg[4]/Q
+                         net (fo=26, routed)          1.736     1.845    router_configurator_inst/router_mode_psum[4]
+    SLICE_X84Y199        LUT5 (Prop_D6LUT_SLICEM_I2_O)
+                                                      0.099     1.944 r  router_configurator_inst/data_regs_reg[399]_srl20_OpenEye_Parallel_gen_x_c_18_i_2__4/O
+                         net (fo=22, routed)          0.050     1.994    router_configurator_inst/OpenEye_Parallel/gen_x[0].gen_y[0].enable_dst_bottom_psum_cluster_w[1]
+    SLICE_X84Y199        LUT6 (Prop_G6LUT_SLICEM_I1_O)
+                                                      0.100     2.094 r  router_configurator_inst/i___127_i_1__6/O
+                         net (fo=19, routed)          0.525     2.619    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/gen_X[1].gen_Y[2].psum_enable_i_w_109
+    SLICE_X92Y185        LUT6 (Prop_B6LUT_SLICEL_I4_O)
+                                                      0.148     2.767 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/mem_reg_0_31_0_13_i_3__33/O
+                         net (fo=21, routed)          0.106     2.873    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/FSM_sequential_state_reg[1]_1[1]
+    SLICE_X92Y184        LUT4 (Prop_F6LUT_SLICEL_I0_O)
+                                                      0.123     2.996 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_3__33/O
+                         net (fo=1, routed)           0.058     3.054    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_3__33_n_0
+    SLICE_X92Y184        LUT4 (Prop_B6LUT_SLICEL_I0_O)
+                                                      0.148     3.202 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_2__33/O
+                         net (fo=1, routed)           0.176     3.378    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_2__33_n_0
+    SLICE_X91Y183        LUT5 (Prop_F6LUT_SLICEL_I0_O)
+                                                      0.035     3.413 r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/ctrl/memout[19]_i_1__34/O
+                         net (fo=20, routed)          0.378     3.791    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[0]_0[0]
+    SLICE_X90Y184        FDRE                                         r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[18]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  
+                                                      0.000     4.000 r  clk_i (IN)
+                         net (fo=47819, unset)        0.020     4.020    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/clk_i
+    SLICE_X90Y184        FDRE                                         r  OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[18]/C
+                         clock pessimism              0.000     4.020    
+                         clock uncertainty           -0.035     3.985    
+    SLICE_X90Y184        FDRE (Setup_BFF2_SLICEL_C_CE)
+                                                     -0.059     3.926    OpenEye_Parallel/gen_x[0].gen_y[1].OpenEye_Cluster/pe_cluster/gen_X[1].gen_Y[2].pe/mac_unit/gen_lane[0].psum_spad/ram/impl/memout_reg[18]
+  -------------------------------------------------------------------
+                         required time                          3.926    
+                         arrival time                          -3.791    
+  -------------------------------------------------------------------
+                         slack                                  0.135    
+
+
+
+

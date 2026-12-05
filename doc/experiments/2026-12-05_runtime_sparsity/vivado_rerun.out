@@ -1,0 +1,4 @@
+2026-12-05 20:58:06 vivado_rerun at a4aa913 + working tree
+2026-12-05 21:24:27 V rt_2026-12-05: exit 0, 26 min, 1 critical, 0 errors; OPENEYE_RESULT post-synthesis part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.172 ns  fmax~261.2 MHz OPENEYE_RESULT post-route part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.004 ns  fmax~250.3 MHz 
+2026-12-05 21:40:25 V fixed01_2026-12-05: exit 0, 15 min, 0 critical, 0 errors; OPENEYE_RESULT post-synthesis part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.208 ns  fmax~263.7 MHz OPENEYE_RESULT post-route part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.029 ns  fmax~251.8 MHz 
+2026-12-05 21:40:25 vivado done (compare: vivado_compare.md)

@@ -1,0 +1,33 @@
+vgg16_cifar          (1,1) layers 19 (conv 13)  blocked 14  MACs  313.8M  weights  14.72M  wght DMA    3.54M  max rows  98304  est  11.79M cycles  {'iact_buffer (#37)': 3, 'wght_buffer (#29)': 11, 'pooling_geometry': 2}
+vgg16_cifar          (1,0) layers 19 (conv 13)  blocked 14  MACs  313.8M  weights  14.72M  wght DMA    2.12M  max rows  98304  est  10.38M cycles  {'iact_buffer (#37)': 3, 'wght_buffer (#29)': 11, 'pooling_geometry': 2}
+vgg16_cifar          (0,0) layers 19 (conv 13)  blocked 14  MACs  313.8M  weights  14.72M  wght DMA    2.12M  max rows  98304  est  10.38M cycles  {'iact_buffer (#37)': 3, 'wght_buffer (#29)': 11, 'pooling_geometry': 2}
+vgg16_cifar_fc3      (1,1) layers 21 (conv 13)  blocked 16  MACs  314.3M  weights  15.24M  wght DMA    3.66M  max rows  98304  est  11.93M cycles  {'iact_buffer (#37)': 3, 'wght_buffer (#29)': 13, 'pooling_geometry': 2}
+vgg16_cifar_fc3      (1,0) layers 21 (conv 13)  blocked 16  MACs  314.3M  weights  15.24M  wght DMA    2.20M  max rows  98304  est  10.47M cycles  {'iact_buffer (#37)': 3, 'wght_buffer (#29)': 13, 'pooling_geometry': 2}
+vgg16_cifar_fc3      (0,0) layers 21 (conv 13)  blocked 16  MACs  314.3M  weights  15.24M  wght DMA    2.20M  max rows  98304  est  10.47M cycles  {'iact_buffer (#37)': 3, 'wght_buffer (#29)': 13, 'pooling_geometry': 2}
+vgg16_cifar_3pool    (1,1) layers 17 (conv 13)  blocked 13  MACs  398.8M  weights  14.79M  wght DMA    3.56M  max rows  98304  est  14.05M cycles  {'iact_buffer (#37)': 6, 'wght_buffer (#29)': 11, 'dense_input': 1}
+vgg16_cifar_3pool    (1,0) layers 17 (conv 13)  blocked 13  MACs  398.8M  weights  14.79M  wght DMA    2.13M  max rows  98304  est  12.63M cycles  {'iact_buffer (#37)': 6, 'wght_buffer (#29)': 11, 'dense_input': 1}
+vgg16_cifar_3pool    (0,0) layers 17 (conv 13)  blocked 13  MACs  398.8M  weights  14.79M  wght DMA    2.13M  max rows  98304  est  12.63M cycles  {'iact_buffer (#37)': 6, 'wght_buffer (#29)': 11, 'dense_input': 1}
+vgg11_cifar          (1,1) layers 14 (conv  8)  blocked  9  MACs  153.4M  weights   9.22M  wght DMA    2.15M  max rows  98304  est   6.19M cycles  {'wght_buffer (#29)': 7, 'iact_buffer (#37)': 1, 'pooling_geometry': 2}
+vgg11_cifar          (1,0) layers 14 (conv  8)  blocked  9  MACs  153.4M  weights   9.22M  wght DMA    1.29M  max rows  98304  est   5.33M cycles  {'wght_buffer (#29)': 7, 'iact_buffer (#37)': 1, 'pooling_geometry': 2}
+vgg11_cifar          (0,0) layers 14 (conv  8)  blocked  9  MACs  153.4M  weights   9.22M  wght DMA    1.29M  max rows  98304  est   5.33M cycles  {'wght_buffer (#29)': 7, 'iact_buffer (#37)': 1, 'pooling_geometry': 2}
+vgg16_cifar_half     (1,1) layers 19 (conv 13)  blocked 10  MACs   79.0M  weights   3.68M  wght DMA    0.88M  max rows  24576  est   2.96M cycles  {'wght_buffer (#29)': 8, 'pooling_geometry': 2}
+vgg16_cifar_half     (1,0) layers 19 (conv 13)  blocked 10  MACs   79.0M  weights   3.68M  wght DMA    0.53M  max rows  24576  est   2.61M cycles  {'wght_buffer (#29)': 8, 'pooling_geometry': 2}
+vgg16_cifar_half     (0,0) layers 19 (conv 13)  blocked 10  MACs   79.0M  weights   3.68M  wght DMA    0.53M  max rows  24576  est   2.61M cycles  {'wght_buffer (#29)': 8, 'pooling_geometry': 2}
+plain20_cifar        (1,1) layers 20 (conv 19)  blocked  0  MACs   47.8M  weights   0.31M  wght DMA    0.15M  max rows   3072  est   1.41M cycles  {}
+plain20_cifar        (1,0) layers 20 (conv 19)  blocked  0  MACs   47.8M  weights   0.31M  wght DMA    0.09M  max rows   3072  est   1.35M cycles  {}
+plain20_cifar        (0,0) layers 20 (conv 19)  blocked  0  MACs   47.8M  weights   0.31M  wght DMA    0.09M  max rows   3072  est   1.35M cycles  {}
+plain20_cifar_pool   (1,1) layers 22 (conv 19)  blocked  0  MACs   40.7M  weights   0.31M  wght DMA    0.15M  max rows   3072  est   1.22M cycles  {}
+plain20_cifar_pool   (1,0) layers 22 (conv 19)  blocked  0  MACs   40.7M  weights   0.31M  wght DMA    0.09M  max rows   3072  est   1.16M cycles  {}
+plain20_cifar_pool   (0,0) layers 22 (conv 19)  blocked  0  MACs   40.7M  weights   0.31M  wght DMA    0.09M  max rows   3072  est   1.16M cycles  {}
+plain32_cifar        (1,1) layers 32 (conv 31)  blocked  0  MACs   76.1M  weights   0.50M  wght DMA    0.25M  max rows   3072  est   2.25M cycles  {}
+plain32_cifar        (1,0) layers 32 (conv 31)  blocked  0  MACs   76.1M  weights   0.50M  wght DMA    0.15M  max rows   3072  est   2.15M cycles  {}
+plain32_cifar        (0,0) layers 32 (conv 31)  blocked  0  MACs   76.1M  weights   0.50M  wght DMA    0.15M  max rows   3072  est   2.15M cycles  {}
+plain56_cifar        (1,1) layers 56 (conv 55)  blocked  0  MACs  132.8M  weights   0.89M  wght DMA    0.45M  max rows   3072  est   3.94M cycles  {}
+plain56_cifar        (1,0) layers 56 (conv 55)  blocked  0  MACs  132.8M  weights   0.89M  wght DMA    0.27M  max rows   3072  est   3.76M cycles  {}
+plain56_cifar        (0,0) layers 56 (conv 55)  blocked  0  MACs  132.8M  weights   0.89M  wght DMA    0.27M  max rows   3072  est   3.76M cycles  {}
+vgg8_cifar_narrow    (1,1) layers 10 (conv  6)  blocked  0  MACs   29.5M  weights   0.15M  wght DMA    0.09M  max rows   6144  est   0.86M cycles  {}
+vgg8_cifar_narrow    (1,0) layers 10 (conv  6)  blocked  0  MACs   29.5M  weights   0.15M  wght DMA    0.05M  max rows   6144  est   0.83M cycles  {}
+vgg8_cifar_narrow    (0,0) layers 10 (conv  6)  blocked  0  MACs   29.5M  weights   0.15M  wght DMA    0.05M  max rows   6144  est   0.83M cycles  {}
+vgg16_cifar_narrow   (1,1) layers 17 (conv 13)  blocked  0  MACs   35.4M  weights   0.41M  wght DMA    0.15M  max rows   6144  est   1.08M cycles  {}
+vgg16_cifar_narrow   (1,0) layers 17 (conv 13)  blocked  0  MACs   35.4M  weights   0.41M  wght DMA    0.09M  max rows   6144  est   1.02M cycles  {}
+vgg16_cifar_narrow   (0,0) layers 17 (conv 13)  blocked  0  MACs   35.4M  weights   0.41M  wght DMA    0.09M  max rows   6144  est   1.02M cycles  {}

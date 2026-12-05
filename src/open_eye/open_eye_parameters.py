@@ -38,16 +38,13 @@ import open_eye.generic_test_utils as generic_test_utils
 
 
 def check_sparsity_pair(iact_sparsity_en, wght_sparsity_en):
-    """Allowed pairs of (IACT_SPARSITY_EN, WGHT_SPARSITY_EN) (doc/experiments/2026-11-30_split_sparsity_en.md): (1, 1),
-    (0, 0) and, since step S3 (doc/experiments/2026-12-02_s3_mixed.md), (1, 0): sparse activations with dense 8-bit
-    weights. (0, 1), dense activations with CSC weights, is of no use (weight zeros are rare, activation zeros are the
-    gain); PE_cluster.v and pe_b.v stop it at elaboration as well."""
+    """Allowed pairs of (IACT_SPARSITY_EN, WGHT_SPARSITY_EN) (doc/experiments/2026-11-30_split_sparsity_en.md): all
+    four. (1, 0), sparse activations with dense 8-bit weights, since step S3 (doc/experiments/2026-12-02_s3_mixed.md);
+    (0, 1), dense activations with CSC weights, since 2026-12-05 (doc/experiments/2026-12-05_runtime_sparsity.md): it
+    was refused because the old PE.v did not handle it, pe_b does (it pays off only for weights with many zeros)."""
     for name, value in (("IACT_SPARSITY_EN", iact_sparsity_en), ("WGHT_SPARSITY_EN", wght_sparsity_en)):
         if value not in (0, 1):
             raise ValueError(f"{name}={value!r}: use 0 or 1")
-    if iact_sparsity_en == 0 and wght_sparsity_en == 1:
-        raise ValueError("IACT_SPARSITY_EN=0 with WGHT_SPARSITY_EN=1 (dense activations, CSC weights) is not supported; "
-                         "use (1, 1), (0, 0) or (1, 0) (doc/experiments/2026-12-02_s3_mixed.md)")
 
 
 class OpenEyeParameters(object):
@@ -253,10 +250,15 @@ class OpenEyeParameters(object):
         # Zero compression per operand (parameters IACT_SPARSITY_EN / WGHT_SPARSITY_EN of OpenEye_FPGA.v, step S1 of
         # doc/experiments/2026-11-30_split_sparsity_en.md). Both default to SPARSITY_EN, so every existing setting keeps
         # its meaning. IACT: iact words carry the 4-bit position tag and only non-zero activations are stored. WGHT: weight
-        # columns are zero-compressed (CSC, 12-bit entries). Allowed: (1, 1), (0, 0), (1, 0) (step S3).
+        # columns are zero-compressed (CSC, 12-bit entries). All four pairs are allowed.
         self.IACT_SPARSITY_EN = int(os.getenv("IACT_SPARSITY_EN", self.SPARSITY_EN))
         self.WGHT_SPARSITY_EN = int(os.getenv("WGHT_SPARSITY_EN", self.SPARSITY_EN))
         check_sparsity_pair(self.IACT_SPARSITY_EN, self.WGHT_SPARSITY_EN)
+        # Runtime formats (parameter SPARSITY_RUNTIME_EN of OpenEye_FPGA.v, open_eye.layer_formats): 1 lets a layer use
+        # the dense format of an operand the hardware holds compressed (OPENEYE_LAYER_MODES picks the formats).
+        self.SPARSITY_RUNTIME_EN = int(os.getenv("SPARSITY_RUNTIME_EN", "0"))
+        if self.SPARSITY_RUNTIME_EN not in (0, 1):
+            raise ValueError(f"SPARSITY_RUNTIME_EN={self.SPARSITY_RUNTIME_EN!r}: use 0 or 1")
         # SPARSITY_EN (the former single flag) follows the activations: code that still reads it means the iact format
         self.SPARSITY_EN = self.IACT_SPARSITY_EN
 

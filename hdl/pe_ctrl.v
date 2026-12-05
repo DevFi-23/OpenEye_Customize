@@ -26,11 +26,17 @@
 ///   CSC: the iact ready also rises in the cycle after the last stored weight word is read (PE.v: wght_data_vec >=
 ///     second_spad_words_wght - 1 in CALCULATING), which can be a cycle before WAIT;
 ///   an empty pass keeps the ready signals low for EMPTY_PASS_HOLD (16) cycles or until the read-out starts.
+/// Formats chosen per layer (SPARSITY_RUNTIME_EN = 1, doc/experiments/2026-12-05_runtime_sparsity.md): the
+/// configuration stream carries two bits that switch a layer to dense activations (stream_data[17]) or dense weights
+/// (stream_data[8]) on hardware built for the sparse format; csc_o / iact_sparse_o give the format of the layer to the
+/// blocks, and the timing above follows it. With SPARSITY_RUNTIME_EN = 0 both bits are ignored and the formats are the
+/// build parameters, as before.
 /// State codes on state_o are PE.v's (0 IDLE, 1-5 LOADING, 6 CALCULATING, 7 WAIT, 8 SEND, 9 EMPTY) so that the
 /// testbench monitors keep working.
 module pe_ctrl #(
     parameter integer CSC_TIMING      = 1,    // 1: PE.v's sparse FSM timing (CSC weights), 0: its dense FSM timing
     parameter integer IACT_SPARSE     = CSC_TIMING,  // sparse activations: the pass ends after its last beat
+    parameter integer SPARSITY_RUNTIME_EN = 0,      // 1: the layer's configuration can turn either format dense
     parameter integer PARALLEL_MACS   = 2,
     parameter integer FILTERS_M0_BITS = 8,
     parameter integer IACT_ADDR_DATA  = 4,
@@ -51,6 +57,8 @@ module pe_ctrl #(
     output     [  IACT_ADDR_DATA-1:0] cfg_iact_addr_max_o,
     output     [                 3:0] cfg_x_line_rep_o,
     output                            cfg_raw_wght_o,
+    output                            csc_o,             // CSC weights in this layer (else dense weights)
+    output                            iact_sparse_o,     // sparse activations in this layer (else dense)
     // blocks
     input      [    IACT_WORDS_W-1:0] iact_words_i,
     input      [    WGHT_WORDS_W-1:0] wght_words_i,
@@ -72,9 +80,12 @@ module pe_ctrl #(
 
   localparam [2:0] S_IDLE = 3'd0, S_RUN = 3'd1, S_WAIT = 3'd2, S_SEND = 3'd3, S_EMPTY = 3'd4;
   localparam [4:0] EMPTY_PASS_HOLD = 5'd16;
-  localparam [0:0] CSC = (CSC_TIMING != 0);
+  localparam [0:0] RUNTIME = (SPARSITY_RUNTIME_EN != 0);
+  // format of the layer: the build's, or dense where the configuration asks for it (SPARSITY_RUNTIME_EN)
+  wire             csc;
+  wire             iact_sparse;
   // the number of beats is known at the start (N * cfg_wpc) only with dense activations and dense weights
-  localparam [0:0] COUNT_END = (CSC_TIMING == 0) && (IACT_SPARSE == 0);
+  wire             count_end = ~csc & ~iact_sparse;
 
   // ---------------------------------------------------------------------------------------------------------
   // Configuration stream (PE.v: stream_data, three 9-bit words)
@@ -100,6 +111,10 @@ module pe_ctrl #(
   assign cfg_iact_addr_max_o = stream_data[18 +: IACT_ADDR_DATA];
   assign cfg_x_line_rep_o    = stream_data[25:22];
   assign cfg_raw_wght_o      = stream_data[26];
+  assign csc                 = (CSC_TIMING != 0) & ~(RUNTIME & stream_data[8]);
+  assign iact_sparse         = (IACT_SPARSE != 0) & ~(RUNTIME & stream_data[17]);
+  assign csc_o               = csc;
+  assign iact_sparse_o       = iact_sparse;
   /* verilator lint_off UNUSEDSIGNAL */
   wire unused_stream = |{stream_data[8:6], stream_data[17:13], data_stream_i[11:9]};
   /* verilator lint_on UNUSEDSIGNAL */
@@ -137,7 +152,7 @@ module pe_ctrl #(
   // ---------------------------------------------------------------------------------------------------------
   // Pass FSM
   // ---------------------------------------------------------------------------------------------------------
-  // cycles since the pass started; COUNT_END: the pass ends after N * cfg_wpc beats (N = C0 * iact addr max)
+  // cycles since the pass started; count_end: the pass ends after N * cfg_wpc beats (N = C0 * iact addr max)
   localparam integer CW = 12;
   reg  [CW-1:0] cnt;
   reg  [CW-1:0] dense_beats;
@@ -145,7 +160,7 @@ module pe_ctrl #(
   reg  [   4:0] hold;
   wire [CW-1:0] n_pass = CW'(cfg_c0_o) * CW'(cfg_iact_addr_max_o);
   wire [CW-1:0] wpc    = (CW'(cfg_m0_o) + CW'(PARALLEL_MACS - 1)) / CW'(PARALLEL_MACS);
-  wire          run_end = COUNT_END ? ((cnt == dense_beats - 1'b1) | (dense_beats == {CW{1'b0}}))
+  wire          run_end = count_end ? ((cnt == dense_beats - 1'b1) | (dense_beats == {CW{1'b0}}))
                                     : (last_beat_i | (wght_done_i & ~pass_start_o));
 
   always @(posedge clk_i or negedge rst_ni) begin
@@ -180,12 +195,12 @@ module pe_ctrl #(
           cnt <= cnt + 1'b1;
           // PE.v's sparse FSM: mux_iact_ready <= 1 once wght_data_vec reaches the last stored weight word (only when
           // the block has no FILLER after the pass's last column): the iact ready rises a cycle before WAIT
-          if (CSC && read_last_word_i) iact_ready_o <= 1'b1;
+          if (csc && read_last_word_i) iact_ready_o <= 1'b1;
           if (run_end) begin
             state        <= S_WAIT;
             iact_ready_o <= 1'b1;
             wght_ready_o <= 1'b1;
-            sel_wait     <= COUNT_END ? 2'd2 : 2'd0;
+            sel_wait     <= count_end ? 2'd2 : 2'd0;
           end
         end
         S_WAIT: begin
@@ -217,7 +232,7 @@ module pe_ctrl #(
 
   // run: holds back only the start of a pass, CSC until s + 4 (first beat s + 5), dense until s + 1 (first beat
   // s + 2); high otherwise (the dense pass enters WAIT while its last two words are still being read)
-  assign run_o        = ~((state == S_RUN) & (CSC ? (cnt < CW'(4)) : (cnt < CW'(1))));
+  assign run_o        = ~((state == S_RUN) & (csc ? (cnt < CW'(4)) : (cnt < CW'(1))));
   assign clear_used_o = idle;
   assign rd_en_o      = psum_enable_i & (state != S_RUN);
 
@@ -227,7 +242,7 @@ module pe_ctrl #(
                    (state == S_SEND)  ? 4'd8 :
                    (state == S_EMPTY) ? 4'd9 :
                    (cnt == '0)        ? 4'd1 :
-                   (CSC && cnt < CW'(5)) ? 4'(cnt + 1'b1) : 4'd6;
+                   (csc && cnt < CW'(5)) ? 4'(cnt + 1'b1) : 4'd6;
 
 `ifndef SYNTHESIS
   always @(posedge clk_i) begin

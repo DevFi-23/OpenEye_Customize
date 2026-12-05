@@ -10,6 +10,7 @@ module tb_pe_b #(
     parameter integer IACT_SPARSITY_EN    = 1,
     parameter integer WGHT_SPARSITY_EN    = 1,
     parameter integer TRANS_BITWIDTH_IACT = 24,
+    parameter integer SPARSITY_RUNTIME_EN = 0,
     localparam integer WGHT_DATA_DATA     = 2 * ((WGHT_SPARSITY_EN != 0) ? 12 : 8)
 ) (
     input                            clk_i,
@@ -41,6 +42,7 @@ module tb_pe_b #(
       .SPARSITY_EN        (IACT_SPARSITY_EN),
       .IACT_SPARSITY_EN   (IACT_SPARSITY_EN),
       .WGHT_SPARSITY_EN   (WGHT_SPARSITY_EN),
+      .SPARSITY_RUNTIME_EN(SPARSITY_RUNTIME_EN),
       .NUM_GLB_IACT       (1),
       .IS_TOPLEVEL        (0),
       .SERIAL             (1),

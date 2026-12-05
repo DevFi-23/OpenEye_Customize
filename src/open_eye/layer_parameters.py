@@ -158,28 +158,26 @@ def check_full_passes(layer_params):
     return slots
 
 
-def check_dense_wght_slots(layer_params, params):
-    """Stop a convolution whose weight block the dense PE (WGHT_SPARSITY_EN = 0) would read with another layout. Returns the
-    weight words per PE and pass, None for sparse hardware.
+def wght_words_per_pe(layer_params, params):
+    """Weight words one PE takes per pass of a convolution (status field used_wght_per_PE, the block of every PE in the
+    weight stream).
 
-    The dense FSM of PE.v reads ceil(used_psum_per_PE / PARALLEL_MACS) weight words for every activation of a pass
-    (the filter pairs of that activation, the last pair padded when the filter count is odd), while the toolchain packs
-    the used_wght_per_PE weights of the PE back to back into ceil(used_wght_per_PE / PARALLEL_MACS) words. With an odd
-    number of filters per PE and more than one activation the PE reads more words than it gets (8 x 4 x 4 -> 6:
-    3 filters per PE, 12 activations, 24 words read, 18 sent): every later weight is shifted and the outputs are wrong
-    without any sign (bug #48, doc/experiments/2026-11-10_bug46_47.md section 5). Sparse hardware stops the same layer
-    in the column encoder of bug #22 (ValueError "encoded columns need ... words")."""
-    if int(getattr(params, "WGHT_SPARSITY_EN", getattr(params, "SPARSITY_EN", 1))):
-        return None
+    Dense weights (WGHT_SPARSITY_EN = 0, or a dense-weight layer of a runtime build): the PE reads, for every activation
+    of the pass, the ceil(used_psum_per_PE / PARALLEL_MACS) words of that activation's filters (a column), the last
+    one padded when the filter count is odd. The stream lays the columns out the same way (write_dense_wght_data_storage
+    starts each at a word boundary), so the block is used_iact_per_PE x ceil(column / PARALLEL_MACS) words. Until
+    2026-12-05 the stream and the status field held ceil(used_wght_per_PE / PARALLEL_MACS) words: with an odd number of
+    filters per PE and more than one activation the PE read past the block and every later weight was shifted (bug #48,
+    doc/experiments/2026-11-10_bug46_47.md section 5; refused by check_dense_wght_slots from 2026-11-10 to 2026-12-05).
+
+    CSC weights: the encoded columns (conv_wght_encoding.encode_columns) must fit ceil(used_wght_per_PE /
+    PARALLEL_MACS) words, unchanged; a layer whose columns need more stops in the encoder (ValueError)."""
     macs = params.PARALLEL_MACS
-    block = math.ceil(layer_params.used_wght_per_PE / macs)
-    read = layer_params.used_iact_per_PE * math.ceil(layer_params.used_psum_per_PE / macs)
-    if read != block:
-        refuse(
-            f"{layer_params.layer_name}: {layer_params.used_psum_per_PE} filters per PE with PARALLEL_MACS={macs} on "
-            f"dense weights (WGHT_SPARSITY_EN=0): the PE reads {read} weight words per pass, the stream packs {block} "
-            f"(bug #48); use a filter count that gives a multiple of {macs} filters per PE")
-    return block
+    packed = math.ceil(layer_params.used_wght_per_PE / macs)
+    if int(getattr(params, "WGHT_SPARSITY_EN", getattr(params, "SPARSITY_EN", 1))):
+        return packed
+    column = math.ceil(layer_params.used_wght_per_PE / layer_params.used_iact_per_PE)
+    return layer_params.used_iact_per_PE * math.ceil(column / macs)
 
 
 def check_wght_buffer(params, wght_words, layer_name=""):
@@ -1502,7 +1500,8 @@ class LayerParameters(object):
         self.trans_cycles_iact =  self.trans_cycles_iact + missing_cycles
 
         self.wght_cycles_one_word_all_ram = math.ceil((params.Clusters*params.NUM_GLB_WGHT*params.WGHT_RAM_CELLS_WORD_BITWIDTH)/params.DMA_BITWIDTH)
-        self.trans_cycles_wght = self.needed_wght_transmissions *  math.ceil(self.used_wght_per_PE/params.PARALLEL_MACS) * math.ceil(params.NUM_GLB_WGHT * params.Clusters * params.WGHT_Trans_Bitwidth / params.DMA_BITWIDTH)
+        # weight words per PE as the PE reads them (column-aligned for dense weights, bug #48)
+        self.trans_cycles_wght = self.needed_wght_transmissions * wght_words_per_pe(self, params) * math.ceil(params.NUM_GLB_WGHT * params.Clusters * params.WGHT_Trans_Bitwidth / params.DMA_BITWIDTH)
 
         
         temp = math.ceil(params.NUM_GLB_PSUM * (params.Clusters * params.DATA_PSUM_BITWIDTH/params.DMA_BITWIDTH))

@@ -128,6 +128,7 @@ class DenseMapper(LayerMapper):
             from open_eye.layer_parameters import (activation_registers, check_dense_input, check_iact_buffer,
                                                    check_wght_buffer, dense_add_up_register)
             from open_eye.generator import pack_registers
+            from open_eye.layer_formats import format_registers
             # the input must stay below the clamped iact_x_add_up in input pairs (bug #50);
             # the weights of this layer must fit the weight staging buffer (bug #29): all K passes are stored at once;
             # a pass of activations the iact buffer (bug #37). A last layer with more than one psum pass is fine: the
@@ -295,6 +296,8 @@ class DenseMapper(LayerMapper):
             "quant_clamp_low": layer_params.act_min + 128,
             # activation (Leaky ReLU slope, table mode, rounding)
             **activation_registers(layer_params),
+            # formats of this layer on a runtime build (open_eye.layer_formats; 0 otherwise)
+            **format_registers(params),
             "gemm_mode": getattr(layer_params, "gemm_mode", 0)
             })
             

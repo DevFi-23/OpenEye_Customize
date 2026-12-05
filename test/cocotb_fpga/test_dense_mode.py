@@ -11,7 +11,9 @@ The fork runs sparse; the dense mode (upstream's development configuration) had 
           below has such a word with seed 1; the trained MNIST net has many;
   #46     the dense FSM of PE.v did not forward the adder output when a psum address recurs within the two-cycle write
           pipeline (4 or fewer filters per PE) and never reset the psum address with 2 or fewer filters per PE.
-An odd number of filters per PE is refused on dense hardware (bug #48, check_dense_wght_slots).
+An odd number of filters per PE was refused on dense hardware from 2026-11-10 (bug #48, check_dense_wght_slots); since
+2026-12-05 the dense weight blocks are column-aligned and those layers run (cases *_f6 / *_f10: 3 and 5 filters per PE;
+layer_parameters.wght_words_per_pe, doc/experiments/2026-12-05_runtime_sparsity.md).
 
 The data are those of the investigation (random, seed 1, QUANT_AMOUNT 1024, CR 2 x CC 2), so the zero weight word of
 the 16-channel case is the one that was traced.
@@ -35,6 +37,9 @@ CASES = {
     "stack_c4_f4_glbp2":   ("Convolution_Stack", 2, 8, 4, 4, 4, 2),
     "conv_pool_conv_c2_f8": ("Conv_Pool_Conv", 3, 8, 4, 2, 8, 4),
     "stack_c4_f16":        ("Convolution_Stack", 2, 8, 4, 4, 16, 4),
+    "single_c4_f6":        ("Convolution_Single", 1, 8, 4, 4, 6, 4),     # 3 filters per PE (#48)
+    "single_c4_f10":       ("Convolution_Single", 1, 8, 4, 4, 10, 4),    # 5 filters per PE (#48)
+    # (no stack with an odd filter count per PE: its second layer would have 6 input channels, bug #45)
 }
 
 

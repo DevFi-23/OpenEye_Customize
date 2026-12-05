@@ -1,0 +1,32 @@
+2026-12-05 10:37:17 start at a4aa913 Steps D and S3: pe_b the only PE (PE.v removed); sparse activations with dense 8-bit weights (1,0) + working tree
+2026-12-05 10:45:28 R1_rt11: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 10:45:28 R1 cases with a cycle change: 0
+2026-12-05 10:48:44 R2_rt10: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 10:48:44 R2 cases with a cycle change: 0
+2026-12-05 10:51:58 R3_rt01: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 10:55:01 R4_rt00: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 12:13:32 STOPPED by request (machine shutdown) during R5: Table 3 rt 10 14/16 PASS, identical 14 to paper_table3_2026-12-02_mixed (saved doc/experiments/2026-12-05_runtime_sparsity/t3_rt10_partial); cr1_x2_y3 and cr8_x4_y4 killed while compiling (not run); rest: resume.sh
+2026-12-05 13:44:50 resume at a4aa913 Steps D and S3: pe_b the only PE (PE.v removed); sparse activations with dense 8-bit weights (1,0) + working tree
+2026-12-05 14:00:38 R5b: exit 0 (2 PASS, 0 FAIL)
+2026-12-05 14:00:38 R5 Table 3 rt 10 (16): identical 16, different 0, missing 0 (of 16)
+2026-12-05 14:13:24 F1_default: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 14:13:24 F1 cases with a cycle change: 0
+2026-12-05 14:22:07 F2_fixed10: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 14:22:07 F2 cases with a cycle change: 0
+2026-12-05 14:29:42 F3_fixed01: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 15:06:04 F4 Table 3 dense: 16 PASS; identical 16, different 0, missing 0 (of 16)
+2026-12-05 15:06:04 V rt_2026-12-05: exit 1 (0 critical lines)
+2026-12-05 15:06:05 V fixed01_2026-12-05: exit 1 (0 critical lines)
+2026-12-05 18:04:12 G1 regression default: 266 run, 266 passed, 0 other
+2026-12-05 20:57:12 G2 regression runtime 10: 266 run, 265 passed, 1 other
+2026-12-05 20:57:12 done
+2026-12-05 20:58:06 vivado_rerun at a4aa913 + working tree
+2026-12-05 21:24:27 V rt_2026-12-05: exit 0, 26 min, 1 critical, 0 errors; OPENEYE_RESULT post-synthesis part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.172 ns  fmax~261.2 MHz OPENEYE_RESULT post-route part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.004 ns  fmax~250.3 MHz 
+2026-12-05 21:40:25 V fixed01_2026-12-05: exit 0, 15 min, 0 critical, 0 errors; OPENEYE_RESULT post-synthesis part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.208 ns  fmax~263.7 MHz OPENEYE_RESULT post-route part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.029 ns  fmax~251.8 MHz 
+2026-12-05 21:40:25 vivado done (compare: vivado_compare.md)
+2026-12-05 21:41:56 g2_recheck at a4aa913 + working tree
+2026-12-05 21:48:29 G2a runtime 10 test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter_trained_mnist: ======================== 1 passed in 354.11s (0:05:54) =========================
+2026-12-05 21:55:56 G2b default test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter_trained_mnist: ======================== 1 passed in 400.46s (0:06:40) =========================
+2026-12-05 22:25:10 G2c test_runtime_formats.py: ======================= 10 passed in 1579.98s (0:26:19) ========================
+2026-12-05 22:26:26 U unit: ================= 670 passed, 46 warnings in 67.67s (0:01:07) ==================
+2026-12-05 22:26:26 g2_recheck done

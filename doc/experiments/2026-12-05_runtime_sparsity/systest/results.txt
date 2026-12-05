@@ -1,0 +1,13 @@
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[rt_single_c4_f6_10] ======================== 1 passed in 123.73s (0:02:03) =========================
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[rt_stack_c4_f4_00_11] ======================== 1 passed in 126.24s (0:02:06) =========================
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[rt_stack_c4_f4_10_01] ======================== 1 passed in 126.35s (0:02:06) =========================
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[rt_cpc_c2_f8_10_00] ======================== 1 passed in 127.49s (0:02:07) =========================
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[rt_cpc_c2_f8_11] ======================== 1 passed in 127.64s (0:02:07) =========================
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[rt_stack_c4_f16_01_10] ======================== 1 passed in 132.12s (0:02:12) =========================
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[rt_single_c4_f10_00] ============================== 1 passed in 17.42s ==============================
+test/cocotb_fpga/test_dense_mode.py::test_dense[single_c4_f6] ============================== 1 passed in 14.61s ==============================
+test/cocotb_fpga/test_dense_mode.py::test_dense[single_c4_f10] ============================== 1 passed in 13.05s ==============================
+test/cocotb_fpga/test_dense_mode.py::test_dense[stack_c4_f6] ============================== 1 failed in 40.48s ==============================
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[fixed10_single_c4_f6] ======================== 1 passed in 302.57s (0:05:02) =========================
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[fixed01_stack_c4_f4] ======================== 1 passed in 304.46s (0:05:04) =========================
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[fixed01_cpc_c2_f8] ======================== 1 passed in 305.06s (0:05:05) =========================

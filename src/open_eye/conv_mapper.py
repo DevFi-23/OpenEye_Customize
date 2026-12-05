@@ -135,17 +135,18 @@ class ConvMapper(LayerMapper):
         # === REGISTER PACKING ===
         # Pack all layer configuration parameters into hardware register format
         # Uses pack_registers() utility from regmap_pack module
-        from open_eye.layer_parameters import (activation_registers, check_conv_geometry, check_dense_wght_slots,
-                                               check_full_passes, check_iact_buffer, check_wght_buffer, check_wght_sets)
+        from open_eye.layer_parameters import (activation_registers, check_conv_geometry, check_full_passes,
+                                               check_iact_buffer, check_wght_buffer, check_wght_sets,
+                                               wght_words_per_pe)
         from open_eye.generator import pack_registers
+        from open_eye.layer_formats import format_registers
         # stride, padding, dilation, groups and channel count as the RTL computes them (bugs #41, #42, #7),
         # the weights of this stream must fit the weight staging buffer (bug #29) and hold every pass the RTL reads
-        # (bug #39), the filters must fill every pass (bug #40), a pass of activations the iact buffer (bug #37),
-        # on dense hardware the weight block must have the layout the PE reads (bug #48)
+        # (bug #39), the filters must fill every pass (bug #40), a pass of activations the iact buffer (bug #37).
+        # Dense weights with an odd filter count per PE (bug #48) are streamed column-aligned (wght_words_per_pe).
         check_conv_geometry(layer_params, params)
         check_wght_sets(layer_params)
         check_full_passes(layer_params)
-        check_dense_wght_slots(layer_params, params)
         check_wght_buffer(params, layer_params.trans_cycles_wght, str(layer_params.layer_name))
         check_iact_buffer(layer_params)
         words = pack_registers({
@@ -198,7 +199,8 @@ class ConvMapper(LayerMapper):
         # further down sent the unpacked count and, being later in the dict,
         # won: every weight send read twice the addresses and took the weights
         # of the wrong channel chunk (bug #18, doc/experiments/2026-10-15_*).
-        "used_wght_per_PE": math.ceil(layer_params.used_wght_per_PE/params.PARALLEL_MACS),
+        # Dense weights: every column (the filters of one activation) starts at a word boundary (bug #48).
+        "used_wght_per_PE": wght_words_per_pe(layer_params, params),
         "filters": layer_params.used_psum_per_PE,
         "needed_x_cls_reg": layer_params.used_X_cluster,
         "needed_y_cls_reg": layer_params.used_Y_cluster,
@@ -264,6 +266,8 @@ class ConvMapper(LayerMapper):
         "quant_clamp_low": layer_params.act_min + 128,
         # activation (Leaky ReLU slope, table mode, rounding)
         **activation_registers(layer_params),
+        # formats of this layer on a runtime build (open_eye.layer_formats; 0 otherwise)
+        **format_registers(params),
         "gemm_mode": getattr(layer_params, "gemm_mode", 0)
         })
 

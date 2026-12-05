@@ -1,0 +1,16 @@
+2026-12-05 13:44:50 resume at a4aa913 Steps D and S3: pe_b the only PE (PE.v removed); sparse activations with dense 8-bit weights (1,0) + working tree
+2026-12-05 14:00:38 R5b: exit 0 (2 PASS, 0 FAIL)
+2026-12-05 14:00:38 R5 Table 3 rt 10 (16): identical 16, different 0, missing 0 (of 16)
+2026-12-05 14:13:24 F1_default: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 14:13:24 F1 cases with a cycle change: 0
+2026-12-05 14:22:07 F2_fixed10: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 14:22:07 F2 cases with a cycle change: 0
+2026-12-05 14:29:42 F3_fixed01: exit 0 (12 PASS, 0 FAIL)
+2026-12-05 15:06:04 F4 Table 3 dense: 16 PASS; identical 16, different 0, missing 0 (of 16)
+doc/experiments/2026-12-05_runtime_sparsity/resume.sh: line 40: doc/experiments/2026-12-05_runtime_sparsity/vivado_rt_2026-12-05.log: No such file or directory
+2026-12-05 15:06:04 V rt_2026-12-05: exit 1 (0 critical lines)
+doc/experiments/2026-12-05_runtime_sparsity/resume.sh: line 40: doc/experiments/2026-12-05_runtime_sparsity/vivado_fixed01_2026-12-05.log: No such file or directory
+2026-12-05 15:06:05 V fixed01_2026-12-05: exit 1 (0 critical lines)
+2026-12-05 18:04:12 G1 regression default: 266 run, 266 passed, 0 other
+2026-12-05 20:57:12 G2 regression runtime 10: 266 run, 265 passed, 1 other
+2026-12-05 20:57:12 done

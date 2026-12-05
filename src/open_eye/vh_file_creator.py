@@ -119,6 +119,7 @@ def create_vh_file(openeye_parameter: object, filename: str = 'parameters.vh',
             txt_file.write(f"parameter SPARSITY_EN = {openeye_parameter.SPARSITY_EN},\n")
             txt_file.write(f"parameter IACT_SPARSITY_EN = {openeye_parameter.IACT_SPARSITY_EN},\n")
             txt_file.write(f"parameter WGHT_SPARSITY_EN = {openeye_parameter.WGHT_SPARSITY_EN},\n")
+            txt_file.write(f"parameter SPARSITY_RUNTIME_EN = {getattr(openeye_parameter, 'SPARSITY_RUNTIME_EN', 0)},\n")
             txt_file.write(f"parameter TRANS_BITWIDTH_IACT = {openeye_parameter.IACT_Trans_Bitwidth},\n")
             txt_file.write(f"parameter TRANS_BITWIDTH_WGHT = {openeye_parameter.WGHT_Trans_Bitwidth},\n")
             txt_file.write(f"parameter TRANSMISSIONS = {TRANSMISSIONS},\n")

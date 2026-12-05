@@ -165,6 +165,9 @@ module PE_cluster #(
     // Zero compression per operand (OpenEye_FPGA.v, doc/experiments/2026-11-30_split_sparsity_en.md, step S1).
     parameter  IACT_SPARSITY_EN       = SPARSITY_EN,
     parameter  WGHT_SPARSITY_EN       = SPARSITY_EN,
+    // 1: each layer chooses dense activations / dense weights in its config words (pe_ctrl.v,
+    // doc/experiments/2026-12-05_runtime_sparsity.md); the two flags above then say what the hardware can hold.
+    parameter  SPARSITY_RUNTIME_EN    = 0,
     parameter  TOP_CLUSTER            = 1,
     // Approach 3: set to 1 to add horizontal iact pass-through ports for systolic GEMM
     parameter  SYSTOLIC_GEMM_EN       = 0,
@@ -276,12 +279,9 @@ module PE_cluster #(
 
   genvar i, j, g;
   generate
-    // Sparsity split: (IACT_SPARSITY_EN, WGHT_SPARSITY_EN) = (1, 1), (0, 0) or, since step S3, (1, 0) (sparse
-    // activations, dense 8-bit weights; doc/experiments/2026-12-02_s3_mixed.md). (0, 1) stops the build here: the
-    // module below does not exist (portable elaboration error).
-    if (IACT_SPARSITY_EN == 0 && WGHT_SPARSITY_EN != 0) begin : gen_sparsity_check
-      ERROR_dense_activations_with_CSC_weights_not_supported sparsity_check ();
-    end
+    // Sparsity split: all four (IACT_SPARSITY_EN, WGHT_SPARSITY_EN) pairs build. (1, 0) since step S3
+    // (doc/experiments/2026-12-02_s3_mixed.md); (0, 1) (dense activations, CSC weights) since the runtime-format work
+    // (doc/experiments/2026-12-05_runtime_sparsity.md): pe_b handles it, the old guard here only reflected PE.v.
     if (IS_TOPLEVEL) begin : gen_reset_control
       RST_SYNC rst_sync_pe_cluster (
           .clk_i (clk_i),
@@ -325,6 +325,7 @@ module PE_cluster #(
 `ifndef USE_PE_SIMPLE
             .IACT_SPARSITY_EN      (IACT_SPARSITY_EN),
             .WGHT_SPARSITY_EN      (WGHT_SPARSITY_EN),
+            .SPARSITY_RUNTIME_EN   (SPARSITY_RUNTIME_EN),
 `endif
             .SYSTOLIC_GEMM_EN      (SYSTOLIC_GEMM_EN),
             .DATA_IACT_BITWIDTH    (DATA_IACT_BITWIDTH),

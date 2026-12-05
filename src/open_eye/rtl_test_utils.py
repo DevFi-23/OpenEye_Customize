@@ -997,10 +997,11 @@ def _plain_int(value, default=None):
         return default
 
 
-def profile_set_layer_info(layer_parameters):
-    """Give profile_dma_phases a description of every layer (name, shape, I/O flags)."""
+def profile_set_layer_info(layer_parameters, formats=None):
+    """Give profile_dma_phases a description of every layer (name, shape, I/O flags; formats: the format code "IW" of
+    every layer, open_eye.layer_formats)."""
     info = []
-    for lpar in layer_parameters:
+    for n, lpar in enumerate(layer_parameters):
         kernel = getattr(lpar, "kernel_size", None) or []
         info.append({
             "name": str(getattr(lpar, "layer_name", "?")),
@@ -1018,6 +1019,8 @@ def profile_set_layer_info(layer_parameters):
                            "round": bool(getattr(lpar, "act_round", False)),
                            "keep_table": bool(getattr(lpar, "act_keep_table", False))},
         })
+        if formats is not None:
+            info[-1]["format"] = str(formats[n])
     _PROFILE_LAYER_INFO[:] = info
 
 
@@ -1061,8 +1064,10 @@ def profile_set_layer_weights(weights, layout=None):
                 flat.append(int(v))
         walk(_plain(w))
         if len(flat) > 1:
+            # a dense-weight layer of a runtime build (format code "x0") sends the plain 8-bit layout
+            fmt = _PROFILE_LAYER_INFO[index].get("format")
             _PROFILE_LAYER_INFO[index]["weights"] = {"values": len(flat), "zeros": sum(v == 0 for v in flat),
-                                                     "layout": layout}
+                                                     "layout": "plain" if fmt and fmt[1] == "0" else layout}
 
 
 async def profile_dma_phases(ptp, dut, oep, path="profile.json"):

@@ -1,0 +1,6 @@
+2026-12-05 21:41:56 g2_recheck at a4aa913 + working tree
+2026-12-05 21:48:29 G2a runtime 10 test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter_trained_mnist: ======================== 1 passed in 354.11s (0:05:54) =========================
+2026-12-05 21:55:56 G2b default test/cocotb_fpga/test_bias_per_filter.py::test_bias_per_filter_trained_mnist: ======================== 1 passed in 400.46s (0:06:40) =========================
+2026-12-05 22:25:10 G2c test_runtime_formats.py: ======================= 10 passed in 1579.98s (0:26:19) ========================
+2026-12-05 22:26:26 U unit: ================= 670 passed, 46 warnings in 67.67s (0:01:07) ==================
+2026-12-05 22:26:26 g2_recheck done

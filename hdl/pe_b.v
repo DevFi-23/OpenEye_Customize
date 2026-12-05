@@ -14,10 +14,14 @@
 /// doc/experiments/2026-12-02_pe_b_default.md; last version in commit cba1714); "PE.v" in the comments of the pe_*
 /// files refers to that version.
 ///
-/// Supported: SERIAL = 1 and USE_DSP = 0 (the FPGA build); (IACT_SPARSITY_EN, WGHT_SPARSITY_EN) = (1, 1), (0, 0) and,
-/// since step S3 (doc/experiments/2026-12-02_s3_mixed.md), (1, 0): sparse activations with dense 8-bit weights.
-/// Other values stop elaboration ((0, 1), dense activations with CSC weights, is of no use: refused as in Python). SYSTOLIC_GEMM_EN keeps PE.v's pass-through ports but the MAC path
-/// does not take the streamed activation (the FPGA flow never sets it).
+/// Supported: SERIAL = 1 and USE_DSP = 0 (the FPGA build); (IACT_SPARSITY_EN, WGHT_SPARSITY_EN) = (1, 1), (0, 0),
+/// since step S3 (doc/experiments/2026-12-02_s3_mixed.md) (1, 0): sparse activations with dense 8-bit weights, and
+/// since 2026-12-05 (0, 1): dense activations with CSC weights (refused until then; it runs as the blocks are).
+/// SPARSITY_RUNTIME_EN = 1 (doc/experiments/2026-12-05_runtime_sparsity.md): the two flags give the formats the PE
+/// can read, and each layer's configuration stream can turn either one dense (pe_ctrl), so hardware built with (1, 1)
+/// runs every layer in any of the four combinations, each as the build of that combination does.
+/// SYSTOLIC_GEMM_EN keeps PE.v's pass-through ports but the MAC path does not take the streamed activation (the FPGA
+/// flow never sets it).
 module pe_b #(
 
     `ifdef USE_INTERNAL_PARAMS_PE
@@ -46,6 +50,7 @@ module pe_b #(
     parameter integer TRANS_BITWIDTH_IACT = 24,
     parameter integer IACT_SPARSITY_EN = SPARSITY_EN,
     parameter integer WGHT_SPARSITY_EN = SPARSITY_EN,
+    parameter integer SPARSITY_RUNTIME_EN = 0,
     localparam integer WGHT_WORDWIDTH_SINGLE = (WGHT_SPARSITY_EN != 0) ? (DATA_WGHT_BITWIDTH + DATA_WGHT_IGNORE_ZEROS)
                                                                          : DATA_WGHT_BITWIDTH,
     localparam integer WGHT_DATA_DATA = WGHT_WORDWIDTH_SINGLE * PARALLEL_MACS,
@@ -90,9 +95,6 @@ module pe_b #(
     end
     if (USE_DSP != 0) begin : gen_check_dsp
       ERROR_pe_b_supports_USE_DSP_0_only check_dsp ();
-    end
-    if (IACT_SPARSITY_EN == 0 && WGHT_SPARSITY_EN != 0) begin : gen_check_pair
-      ERROR_pe_b_dense_activations_with_CSC_weights_not_supported check_pair ();
     end
   endgenerate
 
@@ -153,6 +155,7 @@ module pe_b #(
   wire [ IACT_ADDR_DATA-1:0] cfg_iact_addr_max;
   wire [                3:0] cfg_x_line_rep;
   wire                       cfg_raw_wght;
+  wire                       csc, iact_sparse;          // formats of the layer (pe_ctrl)
   wire                       load_clear, pass_start, run, clear_used, rd_en;
   wire                       psum_select;
   wire [                3:0] state_code;
@@ -177,6 +180,7 @@ module pe_b #(
   pe_ctrl #(
       .CSC_TIMING     (WGHT_SPARSITY_EN),
       .IACT_SPARSE    (IACT_SPARSITY_EN),
+      .SPARSITY_RUNTIME_EN(SPARSITY_RUNTIME_EN),
       .PARALLEL_MACS  (PARALLEL_MACS),
       .FILTERS_M0_BITS(FILTERS_M0_BITS),
       .IACT_ADDR_DATA (IACT_ADDR_DATA),
@@ -195,6 +199,8 @@ module pe_b #(
       .cfg_iact_addr_max_o(cfg_iact_addr_max),
       .cfg_x_line_rep_o   (cfg_x_line_rep),
       .cfg_raw_wght_o     (cfg_raw_wght),
+      .csc_o              (csc),
+      .iact_sparse_o      (iact_sparse),
       .iact_words_i       (iact_words),
       .wght_words_i       (wght_words),
       .load_clear_o       (load_clear),
@@ -228,6 +234,7 @@ module pe_b #(
       .cfg_c0_i           (cfg_c0),
       .cfg_iact_addr_max_i(cfg_iact_addr_max),
       .cfg_x_line_rep_i   (cfg_x_line_rep),
+      .sparse_i           (iact_sparse),
       .addr_words_o       (iact_addr_words),
       .data_words_o       (iact_words),
       .pass_start_i       (pass_start),
@@ -258,6 +265,8 @@ module pe_b #(
       .load_clear_i  (load_clear),
       .cfg_m0_i      (cfg_m0),
       .cfg_raw_wght_i(cfg_raw_wght),
+      .csc_i         (csc),
+      .iact_sparse_i (iact_sparse),
       .addr_words_o  (wght_addr_words),
       .data_words_o  (wght_words),
       .pass_start_i  (pass_start),

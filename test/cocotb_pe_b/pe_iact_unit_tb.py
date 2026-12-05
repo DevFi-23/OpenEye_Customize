@@ -42,6 +42,7 @@ async def test_random(dut):
     for name in ("load_data_i", "load_enable_i", "load_clear_i", "cfg_c0_i", "cfg_iact_addr_max_i", "cfg_x_line_rep_i",
                  "pass_start_i", "tok_ready_i"):
         getattr(dut, name).value = 0
+    dut.sparse_i.value = 1            # the layer's format = the build's (runtime formats: pe_b bench)
     dut.rst_ni.value = 0
     for _ in range(3):
         await RisingEdge(dut.clk_i)

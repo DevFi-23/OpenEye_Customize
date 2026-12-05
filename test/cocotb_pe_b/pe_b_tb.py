@@ -22,8 +22,12 @@ Checked:
     (psum_select) rises at L + 2; iact / weight ready low from s until WAIT (CSC: the iact ready may rise one cycle
     earlier, PE.v's early ready);
   * an empty pass (sparse activations, all zero) keeps the ready signals low for 16 cycles or until the read-out.
-Modes (IACT_SPARSITY_EN, WGHT_SPARSITY_EN): (1, 1), (0, 0) and (1, 0) (step S3, doc/experiments/2026-12-02_s3_mixed.md:
-sparse activations, dense weights; first beat s + 4, the column of a token is registered before it is read).
+Modes (IACT_SPARSITY_EN, WGHT_SPARSITY_EN): (1, 1), (0, 0), (1, 0) (step S3, doc/experiments/2026-12-02_s3_mixed.md:
+sparse activations, dense weights; first beat s + 4, the column of a token is registered before it is read) and
+(0, 1) (dense activations, CSC weights, allowed since 2026-12-05; CSC timing). With SPARSITY_RUNTIME_EN = 1
+(doc/experiments/2026-12-05_runtime_sparsity.md) each layer picks its own formats among those the build can read
+(configuration stream: C0 word bit 8 = dense activations, M0 word bit 8 = dense weights) and every check above uses
+the layer's formats; the words keep the build's widths (12-bit lanes and slots on a (1, 1) build).
 Environment: SEED, LAYERS; DEBUG_LAYERS=1 logs the layer configurations.
 """
 import math
@@ -39,7 +43,7 @@ from open_eye import conv_wght_encoding as cwe
 INPUTS = ("iact_data_i", "iact_enable_i", "wght_data_i", "wght_enable_i", "psum_data_i", "psum_enable_i",
           "psum_ready_i", "compute_i", "enable_stream_i", "data_stream_i")
 # first beat after s (the LOADING_1 cycle), by (iact sparse, weight sparse)
-FIRST_BEAT = {(1, 1): 5, (0, 0): 2, (1, 0): 4}
+FIRST_BEAT = {(1, 1): 5, (0, 0): 2, (1, 0): 4, (0, 1): 5}
 EMPTY_HOLD = 16
 
 
@@ -54,6 +58,7 @@ def _u8(v):
 class Bench:
     def __init__(self, dut, isp, wsp, rng):
         self.dut, self.isp, self.wsp, self.rng = dut, isp, wsp, rng
+        self.lisp, self.lwsp = isp, wsp           # formats of the current layer (runtime formats: per layer)
         self.cycle, self.errors, self.pass_idx = 0, [], -1
         self.expect = {}                          # cycle -> expected psum_data_o (model)
         self.checked = 0
@@ -122,7 +127,7 @@ class Bench:
         zero_p = 0.0 if nonzero else rng.choice([0.0, 0.0, 0.3, 0.6, 1.0])
         iacts = [0 if rng.random() < zero_p else rng.choice([v for v in range(-128, 128) if v != 0])
                  for _ in range(positions)]
-        csc = self.wsp and not raw
+        csc = self.lwsp and not raw
         wzero = 0.0 if nonzero else (rng.choice([0.0, 0.3, 0.6]) if csc else rng.choice([0.0, 0.3]))
         while True:
             columns = [[0 if rng.random() < wzero else rng.randint(-128, 127) for _ in range(m0)]
@@ -147,7 +152,7 @@ class Bench:
         padded = iacts + [0] * (-len(iacts) % per_word)
         istream = [(sum(_u8(padded[i + k]) << (k * slot) for k in range(per_word)), per_word)
                    for i in range(0, len(padded), per_word)]
-        toks = [i for i, v in enumerate(iacts) if v != 0 or not self.isp]
+        toks = [i for i, v in enumerate(iacts) if v != 0 or not self.lisp]
         if csc:
             lengths = [math.ceil(len(cwe.column_entries(c)) / 2) for c in columns]
         else:
@@ -157,7 +162,7 @@ class Bench:
         idle = sum(1 for a, b in zip(toks, toks[1:]) if csc and lengths[a] == 1 and b != a + 1 and b != 0)
         info = {"cols": [(t, lengths[t]) for t in toks], "beats": sum(lengths[t] for t in toks), "idle": idle}
         model = [sum(iacts[c] * columns[c][f] for c in range(positions)) for f in range(m0)]
-        return {"istream": istream, "wstream": wstream, "empty": self.isp and not any(iacts), "info": info,
+        return {"istream": istream, "wstream": wstream, "empty": self.lisp and not any(iacts), "info": info,
                 "model": model}
 
     async def load(self, p):
@@ -195,7 +200,7 @@ class Bench:
 
     # ----------------------------------------------------------------------------------------------------------
     def check_pass(self, p, t, info, empty):
-        mode = (self.isp, self.wsp)
+        mode = (self.lisp, self.lwsp)
         err = lambda msg: self.errors.append(f"pass {p} ({info['cols']}): {msg}")   # noqa: E731
         if empty:
             if "empty" not in t:
@@ -232,7 +237,7 @@ class Bench:
             if t.get(f"{sig}_fall") != s:
                 err(f"{sig} falls at {t.get(f'{sig}_fall')}, expected s = {s}")
             rise = t.get(f"{sig}_rise")
-            early = 1 if (sig == "iact_ready" and self.wsp) else 0
+            early = 1 if (sig == "iact_ready" and self.lwsp) else 0
             if rise is None or not (t["wait"] - early <= rise <= t["wait"]):
                 err(f"{sig} rises at {rise}, expected WAIT {t['wait']}" + (" or one cycle before" if early else ""))
 
@@ -241,6 +246,7 @@ class Bench:
 async def test_pe_b(dut):
     isp = int(dut.IACT_SPARSITY_EN.value)
     wsp = int(dut.WGHT_SPARSITY_EN.value)
+    runtime = int(dut.SPARSITY_RUNTIME_EN.value)
     seed = _env_int("SEED", 1)
     rng = random.Random(seed)
     b = Bench(dut, isp, wsp, rng)
@@ -252,21 +258,28 @@ async def test_pe_b(dut):
         await RisingEdge(dut.clk_i)
     dut.rst_ni.value = 1
     stats = {"layers": 0, "passes": 0, "empty": 0, "raw": 0, "pending": 0, "through": 0, "beats": 0}
+    layer_modes = {}
 
     await b.reset_and_prime()
 
     for layer in range(_env_int("LAYERS", 12)):
+        # formats of the layer: the build's, or (runtime formats) any the build can read
+        if runtime:
+            b.lisp, b.lwsp = rng.randint(0, isp), rng.randint(0, wsp)
+        layer_modes[(b.lisp, b.lwsp)] = layer_modes.get((b.lisp, b.lwsp), 0) + 1
         # sparse activations: at most 15 positions (16 overflow the 4-bit address SPad, bug #53)
-        limit = 15 if isp else 16
+        limit = 15 if b.lisp else 16
         while True:
             c0, amax = rng.randint(1, 5), rng.randint(1, 4)
             if c0 * amax <= limit:
                 break
         m0 = rng.randint(1, 16)
-        raw = int(wsp and rng.random() < 0.25)
+        raw = int(b.lwsp and rng.random() < 0.25)
         xrep = rng.randint(0, 3)
-        # configuration stream: [26:18] = amax | xrep << 4 | raw << 8, [17:9] = C0, [8:0] = M0
-        for word in (amax | (xrep << 4) | (raw << 8), c0, m0):
+        # configuration stream: [26:18] = amax | xrep << 4 | raw << 8, [17:9] = C0 | dense activations << 8,
+        # [8:0] = M0 | dense weights << 8 (the two dense bits: runtime formats only)
+        iact_dense, wght_dense = int(isp and not b.lisp), int(wsp and not b.lwsp)
+        for word in (amax | (xrep << 4) | (raw << 8), c0 | (iact_dense << 8), m0 | (wght_dense << 8)):
             await b.step(enable_stream_i=1, data_stream_i=word)
         await b.step()
         stats["layers"] += 1
@@ -274,8 +287,9 @@ async def test_pe_b(dut):
         npasses = rng.randint(1, 4)
         cur = b.make_pass(m0, c0, amax, raw)
         if _env_int("DEBUG_LAYERS", 0):
-            dut._log.info("layer %d: M0 %d C0 %d amax %d raw %d xrep %d, first pass %d: tokens %s, %d weight words",
-                          layer, m0, c0, amax, raw, xrep, b.pass_idx + 1, cur["info"]["cols"], len(cur["wstream"]))
+            dut._log.info("layer %d (%d, %d): M0 %d C0 %d amax %d raw %d xrep %d, first pass %d: tokens %s, %d weight "
+                          "words", layer, b.lisp, b.lwsp, m0, c0, amax, raw, xrep, b.pass_idx + 1, cur["info"]["cols"],
+                          len(cur["wstream"]))
         await b.load(cur)
         pending_compute = False
         for k in range(npasses):
@@ -320,7 +334,8 @@ async def test_pe_b(dut):
         await b.step()
     dut._log.info("seed %d (iact %s, weights %s): %d layers (%d raw), %d passes (%d empty, %d with compute during "
                   "read-out, %d pass-through read-outs), %d beats, %d read-out words checked against the model, "
-                  "%d cycles", seed, "sparse" if isp else "dense", "CSC" if wsp else "dense", stats["layers"],
-                  stats["raw"], stats["passes"], stats["empty"], stats["pending"], stats["through"], stats["beats"],
-                  b.checked, b.cycle)
+                  "%d cycles; layers per (iact, weight) format %s", seed, "sparse" if isp else "dense",
+                  "CSC" if wsp else "dense", stats["layers"], stats["raw"], stats["passes"], stats["empty"],
+                  stats["pending"], stats["through"], stats["beats"], b.checked, b.cycle,
+                  {k: layer_modes[k] for k in sorted(layer_modes)} if runtime else "fixed")
     assert not b.errors, "\n".join(b.errors[:25])

@@ -1,0 +1,1012 @@
+====================================================================================================
+vgg16_cifar  (QUANT_AMOUNT 512)
+-- mode (1,1)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Convolution2D                32x32x64->64       BLOCKED macs=37748736 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=13056
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 13056 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (61440 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                16x16x128->128     BLOCKED macs=37748736 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=6912
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (245760 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (245760 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (245760 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      4x4x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        512x1x1->10        OK  macs=5120 wpass=1 batches=1 sets=8 psum/PE=6 wght/PE=72 rows=288 iactwords=144
+-- mode (1,0)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Convolution2D                32x32x64->64       BLOCKED macs=37748736 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=13056
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 13056 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                16x16x128->128     BLOCKED macs=37748736 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=6912
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      4x4x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        512x1x1->10        OK  macs=5120 wpass=1 batches=1 sets=8 psum/PE=6 wght/PE=72 rows=288 iactwords=144
+-- mode (0,0)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Convolution2D                32x32x64->64       BLOCKED macs=37748736 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=13056
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 13056 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                16x16x128->128     BLOCKED macs=37748736 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=6912
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      4x4x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        512x1x1->10        OK  macs=5120 wpass=1 batches=1 sets=8 psum/PE=6 wght/PE=72 rows=288 iactwords=144
+====================================================================================================
+vgg16_cifar_fc3  (QUANT_AMOUNT 512)
+-- mode (1,1)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Convolution2D                32x32x64->64       BLOCKED macs=37748736 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=13056
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 13056 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (61440 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                16x16x128->128     BLOCKED macs=37748736 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=6912
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (245760 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (245760 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (245760 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      4x4x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        512x1x1->512       BLOCKED macs=262144 wpass=1 batches=1 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=144
+        - wght_buffer (#29): NotImplementedError: Dense weights need 12288 rows of the weight buffer (61440 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Dense                        512x1x1->512       BLOCKED macs=262144 wpass=1 batches=1 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=144
+        - wght_buffer (#29): NotImplementedError: Dense weights need 12288 rows of the weight buffer (61440 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Dense                        512x1x1->10        OK  macs=5120 wpass=1 batches=1 sets=8 psum/PE=6 wght/PE=72 rows=288 iactwords=144
+-- mode (1,0)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Convolution2D                32x32x64->64       BLOCKED macs=37748736 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=13056
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 13056 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                16x16x128->128     BLOCKED macs=37748736 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=6912
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      4x4x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        512x1x1->512       BLOCKED macs=262144 wpass=1 batches=1 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=144
+        - wght_buffer (#29): NotImplementedError: Dense weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Dense                        512x1x1->512       BLOCKED macs=262144 wpass=1 batches=1 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=144
+        - wght_buffer (#29): NotImplementedError: Dense weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Dense                        512x1x1->10        OK  macs=5120 wpass=1 batches=1 sets=8 psum/PE=6 wght/PE=72 rows=288 iactwords=144
+-- mode (0,0)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Convolution2D                32x32x64->64       BLOCKED macs=37748736 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=13056
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 13056 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                16x16x128->128     BLOCKED macs=37748736 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=6912
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      4x4x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        512x1x1->512       BLOCKED macs=262144 wpass=1 batches=1 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=144
+        - wght_buffer (#29): NotImplementedError: Dense weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Dense                        512x1x1->512       BLOCKED macs=262144 wpass=1 batches=1 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=144
+        - wght_buffer (#29): NotImplementedError: Dense weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Dense                        512x1x1->10        OK  macs=5120 wpass=1 batches=1 sets=8 psum/PE=6 wght/PE=72 rows=288 iactwords=144
+====================================================================================================
+vgg16_cifar_3pool  (QUANT_AMOUNT 512)
+-- mode (1,1)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Convolution2D                32x32x64->64       BLOCKED macs=37748736 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=13056
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 13056 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (61440 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                16x16x128->128     BLOCKED macs=37748736 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=6912
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (245760 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (245760 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (245760 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Dense                        8192x1x1->10       BLOCKED macs=81920 wpass=1 batches=1 sets=114 psum/PE=6 wght/PE=72 rows=4104 iactwords=2052
+        - dense_input: NotImplementedError: Dense: 8192 inputs (114 passes of 72); the input-pair position of the FC write path would reach 4105 >= 4094, where it resets with the 12-bit iact_x_add_up clamped to 4095 (bug #50): this platform reads at most 8136 inputs right; reduce the input before the Dense layer (pooling, fewer channels)
+-- mode (1,0)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Convolution2D                32x32x64->64       BLOCKED macs=37748736 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=13056
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 13056 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                16x16x128->128     BLOCKED macs=37748736 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=6912
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Dense                        8192x1x1->10       BLOCKED macs=81920 wpass=1 batches=1 sets=114 psum/PE=6 wght/PE=72 rows=4104 iactwords=2052
+        - dense_input: NotImplementedError: Dense: 8192 inputs (114 passes of 72); the input-pair position of the FC write path would reach 4105 >= 4094, where it resets with the 12-bit iact_x_add_up clamped to 4095 (bug #50): this platform reads at most 8136 inputs right; reduce the input before the Dense layer (pooling, fewer channels)
+-- mode (0,0)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Convolution2D                32x32x64->64       BLOCKED macs=37748736 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=13056
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 13056 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                16x16x128->128     BLOCKED macs=37748736 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=6912
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Dense                        8192x1x1->10       BLOCKED macs=81920 wpass=1 batches=1 sets=114 psum/PE=6 wght/PE=72 rows=4104 iactwords=2052
+        - dense_input: NotImplementedError: Dense: 8192 inputs (114 passes of 72); the input-pair position of the FC write path would reach 4105 >= 4094, where it resets with the 12-bit iact_x_add_up clamped to 4095 (bug #50): this platform reads at most 8136 inputs right; reduce the input before the Dense layer (pooling, fewer channels)
+====================================================================================================
+vgg11_cifar  (QUANT_AMOUNT 512)
+-- mode (1,1)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (61440 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (245760 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (245760 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      4x4x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (491520 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        512x1x1->10        OK  macs=5120 wpass=1 batches=1 sets=8 psum/PE=6 wght/PE=72 rows=288 iactwords=144
+-- mode (1,0)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      4x4x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        512x1x1->10        OK  macs=5120 wpass=1 batches=1 sets=8 psum/PE=6 wght/PE=72 rows=288 iactwords=144
+-- mode (0,0)
+   Convolution2D                32x32x4->64        OK  macs=2359296 wpass=4 batches=1 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=816
+   Pooling                      32x32x64->1        OK 
+   Convolution2D                16x16x64->128      BLOCKED macs=18874368 wpass=8 batches=16 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3456
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      16x16x128->1       OK 
+   Convolution2D                8x8x128->256       BLOCKED macs=18874368 wpass=8 batches=32 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x256->256       BLOCKED macs=37748736 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=7680
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x256->1         OK 
+   Convolution2D                4x4x256->512       BLOCKED macs=18874368 wpass=8 batches=64 sets=512 psum/PE=16 wght/PE=192 rows=49152 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 49152 rows of the weight buffer (147456 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x512->512       BLOCKED macs=37748736 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=9216
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+        - iact_buffer (#37): NotImplementedError: Convolution2D writes 9216 words per pass into the iact buffer, its fields hold at most 8191 (IACT_BUFFER_ADDR_WIDTH=13); split the layer
+   Pooling                      4x4x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x512->512       BLOCKED macs=9437184 wpass=8 batches=128 sets=1024 psum/PE=16 wght/PE=192 rows=98304 iactwords=6144
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 98304 rows of the weight buffer (294912 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x512->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        512x1x1->10        OK  macs=5120 wpass=1 batches=1 sets=8 psum/PE=6 wght/PE=72 rows=288 iactwords=144
+====================================================================================================
+vgg16_cifar_half  (QUANT_AMOUNT 256)
+-- mode (1,1)
+   Convolution2D                32x32x4->32        OK  macs=1179648 wpass=2 batches=1 sets=2 psum/PE=16 wght/PE=192 rows=192 iactwords=816
+   Convolution2D                32x32x32->32       OK  macs=9437184 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=6528
+   Pooling                      32x32x32->1        OK 
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=4 batches=8 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1728
+   Convolution2D                16x16x64->64       OK  macs=9437184 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=3456
+   Pooling                      16x16x64->1        OK 
+   Convolution2D                8x8x64->128        OK  macs=4718592 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=1920
+   Convolution2D                8x8x128->128       BLOCKED macs=9437184 wpass=4 batches=32 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (61440 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x128->128       BLOCKED macs=9437184 wpass=4 batches=32 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (61440 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x128->1         OK 
+   Convolution2D                4x4x128->256       BLOCKED macs=4718592 wpass=4 batches=32 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=2304
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (61440 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x256->256       BLOCKED macs=9437184 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x256->256       BLOCKED macs=9437184 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      4x4x256->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x256->256       BLOCKED macs=2359296 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3072
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x256->256       BLOCKED macs=2359296 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3072
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x256->256       BLOCKED macs=2359296 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3072
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (122880 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x256->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        256x1x1->10        OK  macs=2560 wpass=1 batches=1 sets=4 psum/PE=6 wght/PE=72 rows=144 iactwords=72
+-- mode (1,0)
+   Convolution2D                32x32x4->32        OK  macs=1179648 wpass=2 batches=1 sets=2 psum/PE=16 wght/PE=192 rows=192 iactwords=816
+   Convolution2D                32x32x32->32       OK  macs=9437184 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=6528
+   Pooling                      32x32x32->1        OK 
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=4 batches=8 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1728
+   Convolution2D                16x16x64->64       OK  macs=9437184 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=3456
+   Pooling                      16x16x64->1        OK 
+   Convolution2D                8x8x64->128        OK  macs=4718592 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=1920
+   Convolution2D                8x8x128->128       BLOCKED macs=9437184 wpass=4 batches=32 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x128->128       BLOCKED macs=9437184 wpass=4 batches=32 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x128->1         OK 
+   Convolution2D                4x4x128->256       BLOCKED macs=4718592 wpass=4 batches=32 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=2304
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x256->256       BLOCKED macs=9437184 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x256->256       BLOCKED macs=9437184 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      4x4x256->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x256->256       BLOCKED macs=2359296 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3072
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x256->256       BLOCKED macs=2359296 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3072
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x256->256       BLOCKED macs=2359296 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3072
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x256->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        256x1x1->10        OK  macs=2560 wpass=1 batches=1 sets=4 psum/PE=6 wght/PE=72 rows=144 iactwords=72
+-- mode (0,0)
+   Convolution2D                32x32x4->32        OK  macs=1179648 wpass=2 batches=1 sets=2 psum/PE=16 wght/PE=192 rows=192 iactwords=816
+   Convolution2D                32x32x32->32       OK  macs=9437184 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=6528
+   Pooling                      32x32x32->1        OK 
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=4 batches=8 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1728
+   Convolution2D                16x16x64->64       OK  macs=9437184 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=3456
+   Pooling                      16x16x64->1        OK 
+   Convolution2D                8x8x64->128        OK  macs=4718592 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=1920
+   Convolution2D                8x8x128->128       BLOCKED macs=9437184 wpass=4 batches=32 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                8x8x128->128       BLOCKED macs=9437184 wpass=4 batches=32 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=3840
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      8x8x128->1         OK 
+   Convolution2D                4x4x128->256       BLOCKED macs=4718592 wpass=4 batches=32 sets=128 psum/PE=16 wght/PE=192 rows=12288 iactwords=2304
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 12288 rows of the weight buffer (36864 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x256->256       BLOCKED macs=9437184 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                4x4x256->256       BLOCKED macs=9437184 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=4608
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      4x4x256->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 4 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Convolution2D                2x2x256->256       BLOCKED macs=2359296 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3072
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x256->256       BLOCKED macs=2359296 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3072
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Convolution2D                2x2x256->256       BLOCKED macs=2359296 wpass=4 batches=64 sets=256 psum/PE=16 wght/PE=192 rows=24576 iactwords=3072
+        - wght_buffer (#29): NotImplementedError: Convolution2D weights need 24576 rows of the weight buffer (73728 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+   Pooling                      2x2x256->1         BLOCKED
+        - pooling_geometry: NotImplementedError: Pooling: input 2 pixels wide; pooling inputs 4 or fewer pixels wide come out wrong (bug #27)
+   Dense                        256x1x1->10        OK  macs=2560 wpass=1 batches=1 sets=4 psum/PE=6 wght/PE=72 rows=144 iactwords=72
+====================================================================================================
+plain20_cifar  (QUANT_AMOUNT 64)
+-- mode (1,1)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->32       OK  macs=4718592 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=2376
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=2448
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+-- mode (1,0)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->32       OK  macs=4718592 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=2376
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=2448
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+-- mode (0,0)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->32       OK  macs=4718592 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=2376
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=2448
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+====================================================================================================
+plain20_cifar_pool  (QUANT_AMOUNT 64)
+-- mode (1,1)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Pooling                      32x32x16->1        OK 
+   Convolution2D                16x16x16->32       OK  macs=1179648 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=864
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Pooling                      16x16x32->1        OK 
+   Convolution2D                8x8x32->64         OK  macs=1179648 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=960
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+-- mode (1,0)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Pooling                      32x32x16->1        OK 
+   Convolution2D                16x16x16->32       OK  macs=1179648 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=864
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Pooling                      16x16x32->1        OK 
+   Convolution2D                8x8x32->64         OK  macs=1179648 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=960
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+-- mode (0,0)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Pooling                      32x32x16->1        OK 
+   Convolution2D                16x16x16->32       OK  macs=1179648 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=864
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Pooling                      16x16x32->1        OK 
+   Convolution2D                8x8x32->64         OK  macs=1179648 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=960
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+====================================================================================================
+plain32_cifar  (QUANT_AMOUNT 64)
+-- mode (1,1)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->32       OK  macs=4718592 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=2376
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=2448
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+-- mode (1,0)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->32       OK  macs=4718592 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=2376
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=2448
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+-- mode (0,0)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->32       OK  macs=4718592 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=2376
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=2448
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+====================================================================================================
+plain56_cifar  (QUANT_AMOUNT 64)
+-- mode (1,1)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->32       OK  macs=4718592 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=2376
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=2448
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+-- mode (1,0)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->32       OK  macs=4718592 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=2376
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=2448
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+-- mode (0,0)
+   Convolution2D                32x32x4->16        OK  macs=589824 wpass=1 batches=1 sets=1 psum/PE=16 wght/PE=192 rows=96 iactwords=816
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->16       OK  macs=2359296 wpass=1 batches=4 sets=4 psum/PE=16 wght/PE=192 rows=384 iactwords=3264
+   Convolution2D                32x32x16->32       OK  macs=4718592 wpass=2 batches=4 sets=8 psum/PE=16 wght/PE=192 rows=768 iactwords=2376
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->32       OK  macs=2359296 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1728
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=2448
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Dense                        4096x1x1->10       OK  macs=40960 wpass=1 batches=1 sets=57 psum/PE=6 wght/PE=72 rows=2052 iactwords=1026
+====================================================================================================
+vgg8_cifar_narrow  (QUANT_AMOUNT 64)
+-- mode (1,1)
+   Convolution2D                32x32x4->32        OK  macs=1179648 wpass=2 batches=1 sets=2 psum/PE=16 wght/PE=192 rows=192 iactwords=816
+   Convolution2D                32x32x32->32       OK  macs=9437184 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=6528
+   Pooling                      32x32x32->1        OK 
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=4 batches=8 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1728
+   Convolution2D                16x16x64->64       OK  macs=9437184 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=3456
+   Pooling                      16x16x64->1        OK 
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Pooling                      8x8x64->1          OK 
+   Dense                        1024x1x1->10       OK  macs=10240 wpass=1 batches=1 sets=15 psum/PE=6 wght/PE=72 rows=540 iactwords=270
+-- mode (1,0)
+   Convolution2D                32x32x4->32        OK  macs=1179648 wpass=2 batches=1 sets=2 psum/PE=16 wght/PE=192 rows=192 iactwords=816
+   Convolution2D                32x32x32->32       OK  macs=9437184 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=6528
+   Pooling                      32x32x32->1        OK 
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=4 batches=8 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1728
+   Convolution2D                16x16x64->64       OK  macs=9437184 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=3456
+   Pooling                      16x16x64->1        OK 
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Pooling                      8x8x64->1          OK 
+   Dense                        1024x1x1->10       OK  macs=10240 wpass=1 batches=1 sets=15 psum/PE=6 wght/PE=72 rows=540 iactwords=270
+-- mode (0,0)
+   Convolution2D                32x32x4->32        OK  macs=1179648 wpass=2 batches=1 sets=2 psum/PE=16 wght/PE=192 rows=192 iactwords=816
+   Convolution2D                32x32x32->32       OK  macs=9437184 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=6528
+   Pooling                      32x32x32->1        OK 
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=4 batches=8 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1728
+   Convolution2D                16x16x64->64       OK  macs=9437184 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=3456
+   Pooling                      16x16x64->1        OK 
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Pooling                      8x8x64->1          OK 
+   Dense                        1024x1x1->10       OK  macs=10240 wpass=1 batches=1 sets=15 psum/PE=6 wght/PE=72 rows=540 iactwords=270
+====================================================================================================
+vgg16_cifar_narrow  (QUANT_AMOUNT 64)
+-- mode (1,1)
+   Convolution2D                32x32x4->32        OK  macs=1179648 wpass=2 batches=1 sets=2 psum/PE=16 wght/PE=192 rows=192 iactwords=816
+   Convolution2D                32x32x32->32       OK  macs=9437184 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=6528
+   Pooling                      32x32x32->1        OK 
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=4 batches=8 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1728
+   Convolution2D                16x16x64->64       OK  macs=9437184 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=3456
+   Pooling                      16x16x64->1        OK 
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Pooling                      8x8x64->1          OK 
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Dense                        1024x1x1->10       OK  macs=10240 wpass=1 batches=1 sets=15 psum/PE=6 wght/PE=72 rows=540 iactwords=270
+-- mode (1,0)
+   Convolution2D                32x32x4->32        OK  macs=1179648 wpass=2 batches=1 sets=2 psum/PE=16 wght/PE=192 rows=192 iactwords=816
+   Convolution2D                32x32x32->32       OK  macs=9437184 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=6528
+   Pooling                      32x32x32->1        OK 
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=4 batches=8 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1728
+   Convolution2D                16x16x64->64       OK  macs=9437184 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=3456
+   Pooling                      16x16x64->1        OK 
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Pooling                      8x8x64->1          OK 
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Dense                        1024x1x1->10       OK  macs=10240 wpass=1 batches=1 sets=15 psum/PE=6 wght/PE=72 rows=540 iactwords=270
+-- mode (0,0)
+   Convolution2D                32x32x4->32        OK  macs=1179648 wpass=2 batches=1 sets=2 psum/PE=16 wght/PE=192 rows=192 iactwords=816
+   Convolution2D                32x32x32->32       OK  macs=9437184 wpass=2 batches=8 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=6528
+   Pooling                      32x32x32->1        OK 
+   Convolution2D                16x16x32->64       OK  macs=4718592 wpass=4 batches=8 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1728
+   Convolution2D                16x16x64->64       OK  macs=9437184 wpass=4 batches=16 sets=64 psum/PE=16 wght/PE=192 rows=6144 iactwords=3456
+   Pooling                      16x16x64->1        OK 
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Convolution2D                8x8x64->64         OK  macs=2359296 wpass=2 batches=16 sets=32 psum/PE=16 wght/PE=192 rows=3072 iactwords=1920
+   Pooling                      8x8x64->1          OK 
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Convolution2D                4x4x64->64         OK  macs=589824 wpass=1 batches=16 sets=16 psum/PE=16 wght/PE=192 rows=1536 iactwords=1152
+   Dense                        1024x1x1->10       OK  macs=10240 wpass=1 batches=1 sets=15 psum/PE=6 wght/PE=72 rows=540 iactwords=270

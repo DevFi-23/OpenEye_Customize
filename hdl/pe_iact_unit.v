@@ -32,6 +32,10 @@
 /// every cycle this delivers one token per cycle (doc/experiments/2026-11-30_pe_b_checks/fifo_model.py).
 /// First token: in the cycle pass_start + 2 (sparse: address SPad, then data SPad), pass_start + 1 (dense).
 /// The data of a pass must stay in the SPad until it is read (the PE control keeps iact_ready low until then).
+/// sparse_i (pe_ctrl iact_sparse_o): the layer's format on hardware built with IACT_SPARSITY_EN = 1 and runtime
+/// formats (doc/experiments/2026-12-05_runtime_sparsity.md); 0 makes the block behave as the IACT_SPARSITY_EN = 0
+/// build (every activation stored, N = C0 * addr max, first token at pass_start + 1). Ignored when
+/// IACT_SPARSITY_EN = 0.
 module pe_iact_unit #(
     parameter integer TRANS_BITWIDTH_IACT = 24,
     parameter integer IACT_SPARSITY_EN    = 1,
@@ -49,6 +53,7 @@ module pe_iact_unit #(
     input      [                             3:0] cfg_c0_i,
     input      [       $clog2(IACT_DATA_ADDR)-1:0] cfg_iact_addr_max_i,
     input      [                             3:0] cfg_x_line_rep_i,
+    input                                         sparse_i,         // this layer's activations are sparse
     output     [   $clog2(IACT_ADDR_ADDR+1)-1:0] addr_words_o,      // PE.v first_spad_words_iact_S
     output     [   $clog2(IACT_DATA_ADDR+1)-1:0] data_words_o,      // PE.v second_spad_words_iact
     // read side
@@ -69,6 +74,7 @@ module pe_iact_unit #(
   localparam integer NW         = 8;                                       // pass length (dense C0 * addr max)
   localparam integer TOK_W      = DATA_IACT_BITWIDTH + DATA_IACT_OVERHEAD + 1;
   localparam [0:0]   SPARSE     = (IACT_SPARSITY_EN != 0);
+  wire               sparse     = SPARSE & sparse_i;                     // format of this layer
 
   // --------------------------------------------------------------------------------------------------------
   // Write side: data_pipeline_iact and the SPads, as in PE.v
@@ -93,6 +99,7 @@ module pe_iact_unit #(
       .compute_i                (load_clear_i),
       .data_i                   (load_data_i),
       .enable_i                 (load_enable_i),
+      .keep_zeros_i             (~sparse),
       .iact_x_line_repetitions_i(cfg_x_line_rep_i),
       .first_spad_words_o       (addr_words_o),
       .first_spad_max_i         (cfg_c0_i),
@@ -123,15 +130,15 @@ module pe_iact_unit #(
 
   wire [NW-1:0] dense_n = cfg_c0_i * cfg_iact_addr_max_i;
   wire          known   = n_known & ~pass_start_i;          // N of this pass is latched (not the previous pass's)
-  wire [NW-1:0] n_now   = known ? n_q : (SPARSE ? {{(NW-ADDR_DATA){1'b0}}, addr_spad_q} : dense_n);
-  wire          n_valid = known | (SPARSE ? addr_rd_1 : pass_start_i);
+  wire [NW-1:0] n_now   = known ? n_q : (sparse ? {{(NW-ADDR_DATA){1'b0}}, addr_spad_q} : dense_n);
+  wire          n_valid = known | (sparse ? addr_rd_1 : pass_start_i);
   wire [NW-1:0] rd_now  = pass_start_i ? {NW{1'b0}} : rd_ptr;
   wire          pop     = ((occ != 2'd0) | inflight) & tok_ready_i;
   // A read is issued only if its entry will find room (stored entries + the read in flight < 2, counted before this
   // cycle's pop) and the writer is not using the SPad port.
   wire          issue   = (active | pass_start_i) & n_valid & (rd_now < n_now) &
                           ({1'b0, occ} + {2'b0, inflight} < 3'd2) & ~data_spad_we;
-  wire          addr_rd = SPARSE & pass_start_i;
+  wire          addr_rd = sparse & pass_start_i;
 
   // Weight column of the entry read last cycle: its tag (sparse) or its index (dense)
   wire [DATA_IACT_OVERHEAD-1:0] arriving_col;
@@ -139,7 +146,8 @@ module pe_iact_unit #(
 
   generate
     if (SPARSE) begin : gen_tag_col
-      assign arriving_col = data_spad_q[DATA_IACT_BITWIDTH +: DATA_IACT_OVERHEAD];
+      assign arriving_col = sparse ? data_spad_q[DATA_IACT_BITWIDTH +: DATA_IACT_OVERHEAD]
+                                   : inflight_idx[DATA_IACT_OVERHEAD-1:0];
     end else begin : gen_index_col
       assign arriving_col = inflight_idx[DATA_IACT_OVERHEAD-1:0];
     end
@@ -196,7 +204,7 @@ module pe_iact_unit #(
       inflight_idx <= rd_now;
       if (pass_start_i) begin
         active  <= 1'b1;
-        n_known <= ~SPARSE;
+        n_known <= ~sparse;
         n_q     <= dense_n;
         rd_ptr  <= issue ? {{(NW-1){1'b0}}, 1'b1} : {NW{1'b0}};
       end else begin
@@ -241,7 +249,7 @@ module pe_iact_unit #(
   always @(posedge clk_i) begin
     words_1 <= data_words_o;
     words_2 <= words_1;
-    if (SPARSE && addr_rd_1 && ({{(NW-$clog2(IACT_DATA_ADDR+1)){1'b0}}, words_2} != n_now)) begin
+    if (sparse && addr_rd_1 && ({{(NW-$clog2(IACT_DATA_ADDR+1)){1'b0}}, words_2} != n_now)) begin
       $error("pe_iact_unit: N = %0d from the address SPad, %0d activations stored", n_now, words_2);
     end
     if (data_spad_we && active && n_valid && ({{(NW-DATA_BITS){1'b0}}, data_spad_waddr} >= rd_ptr) &&

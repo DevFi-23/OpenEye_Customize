@@ -1,0 +1,79 @@
+running 2 case(s), 2 in parallel; logs in test/.temp/run_profile_logs/
+  PASS paper_cr1_x2_y3 (273 s)
+  PASS paper_cr8_x4_y4 (948 s)
+saved 2 profile(s) to doc/experiments/2026-12-05_runtime_sparsity/t3_rt10_rest/
+
+## paper_cr1_x2_y3
+PAPER_MNIST (7 layers) | 1x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 32 | memory: ideal (legacy driver)
+total 194791 cycles (1947910 ns), compute 81.1%, DMA busy 7.0% of cycles, waiting for memory 0.0%
+
+| phase | cycles | share | DMA in | DMA out | mem stall | payload B | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 137 | 0.1% | 119 | 0 | 12 |  |  |
+| load_iact | 100 | 0.1% | 100 | 0 | 0 |  |  |
+| load_wght | 13176 | 6.8% | 13176 | 0 | 0 |  |  |
+| load_bias | 84 | 0.0% | 84 | 0 | 0 |  |  |
+| load_quant | 140 | 0.1% | 100 (40 refused) | 0 | 0 |  |  |
+| convert_iact | 5809 | 3.0% | 0 (5 refused) | 0 | 0 |  |  |
+| compute | 158032 | 81.1% | 0 | 0 | 0 |  |  |
+| writeback | 13323 | 6.8% | 0 | 0 | 0 |  |  |
+| pooling | 3976 | 2.0% | 0 (4 refused) | 0 | 0 |  |  |
+| readout | 14 | 0.0% | 0 | 12 | 0 |  |  |
+
+| # | layer | cycles | share | us (sim clock 10 ns) | load | load_wght | load_bias | convert_iact | compute | writeback | pooling | readout | DMA in | DMA out | bus eff. |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | Conv 28x28x1->16 k3x3 | 26193 | 13.4% | 261.9 | 137 | 48 | 8 | 971 | 16563 | 8466 | 0 | 0 | 193 | 0 | 75% |
+| 1 | Pool 28x28x16 | 2616 | 1.3% | 26.2 | 40 | 0 | 0 | 0 | 0 | 0 | 2576 | 0 | 17 | 0 |  |
+| 2 | Conv 14x14x16->32 k3x3 | 96885 | 49.7% | 968.9 | 40 | 1536 | 16 | 2375 | 89218 | 3700 | 0 | 0 | 1589 | 0 | 39% |
+| 3 | Pool 14x14x32 | 1440 | 0.7% | 14.4 | 40 | 0 | 0 | 0 | 0 | 0 | 1400 | 0 | 17 | 0 |  |
+| 4 | Conv 7x7x32->32 k3x3 | 49029 | 25.2% | 490.3 | 40 | 3072 | 16 | 1511 | 43378 | 1012 | 0 | 0 | 3125 | 0 | 38% |
+| 5 | Dense 1568->32 | 18258 | 9.4% | 182.6 | 40 | 8448 | 32 | 863 | 8730 | 145 | 0 | 0 | 8517 | 0 | 74% |
+| 6 | Dense 32->10 | 370 | 0.2% | 3.7 | 40 | 72 | 12 | 89 | 143 | 0 | 0 | 14 | 121 | 12 | 46% |
+
+| # | layer | activation | load_act cycles | load_act DMA words | writeback cycles | activation clocks (in writeback) | input zeros | input negatives |
+|---:|---|---|---:|---:|---:|---:|---:|---:|
+| 0 | Conv 28x28x1->16 k3x3 | none | 0 | 0 | 8466 | 6278 | 0.0% | 51.1% |
+| 1 | Pool 28x28x16 | none | 0 | 0 | 0 | 0 | 6.9% | 50.1% |
+| 2 | Conv 14x14x16->32 k3x3 | none | 0 | 0 | 3700 | 3590 | 4.5% | 6.3% |
+| 3 | Pool 14x14x32 | none | 0 | 0 | 0 | 0 | 7.3% | 67.9% |
+| 4 | Conv 7x7x32->32 k3x3 | none | 0 | 0 | 1012 | 902 | 8.7% | 42.8% |
+| 5 | Dense 1568->32 | none | 0 | 0 | 145 | 35 | 10.7% | 59.0% |
+| 6 | Dense 32->10 | none | 0 | 0 | 0 | 0 | 6.2% | 21.9% |
+
+## paper_cr8_x4_y4
+PAPER_MNIST (7 layers) | 8x2 clusters, DMA 64 b, psum 20 b, QUANT_AMOUNT 32 | memory: ideal (legacy driver)
+total 46001 cycles (460010 ns), compute 36.1%, DMA busy 28.9% of cycles, waiting for memory 0.0%
+
+| phase | cycles | share | DMA in | DMA out | mem stall | payload B | bus eff. |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| load_config | 193 | 0.4% | 175 | 0 | 12 |  |  |
+| load_iact | 100 | 0.2% | 100 | 0 | 0 |  |  |
+| load_wght | 12832 | 27.9% | 12832 | 0 | 0 |  |  |
+| load_bias | 84 | 0.2% | 84 | 0 | 0 |  |  |
+| load_quant | 140 | 0.3% | 100 (40 refused) | 0 | 0 |  |  |
+| convert_iact | 5951 | 12.9% | 0 (5 refused) | 0 | 0 |  |  |
+| compute | 16614 | 36.1% | 0 | 0 | 0 |  |  |
+| writeback | 6097 | 13.3% | 0 | 0 | 0 |  |  |
+| pooling | 3976 | 8.6% | 0 (2 refused) | 0 | 0 |  |  |
+| readout | 14 | 0.0% | 0 | 12 | 0 |  |  |
+
+| # | layer | cycles | share | us (sim clock 10 ns) | load | load_wght | load_bias | convert_iact | compute | writeback | pooling | readout | DMA in | DMA out | bus eff. |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | Conv 28x28x1->16 k3x3 | 6979 | 15.2% | 69.8 | 145 | 192 | 8 | 1091 | 1927 | 3616 | 0 | 0 | 345 | 0 | 41% |
+| 1 | Pool 28x28x16 | 2624 | 5.7% | 26.2 | 48 | 0 | 0 | 0 | 0 | 0 | 2576 | 0 | 25 | 0 |  |
+| 2 | Conv 14x14x16->32 k3x3 | 14688 | 31.9% | 146.9 | 48 | 3072 | 16 | 2375 | 7317 | 1860 | 0 | 0 | 3133 | 0 | 20% |
+| 3 | Pool 14x14x32 | 1448 | 3.1% | 14.5 | 48 | 0 | 0 | 0 | 0 | 0 | 1400 | 0 | 25 | 0 |  |
+| 4 | Conv 7x7x32->32 k3x3 | 11124 | 24.2% | 111.2 | 48 | 3072 | 16 | 1511 | 5985 | 492 | 0 | 0 | 3133 | 0 | 38% |
+| 5 | Dense 1568->32 | 8655 | 18.8% | 86.5 | 48 | 6400 | 32 | 871 | 1175 | 129 | 0 | 0 | 6477 | 0 | 98% |
+| 6 | Dense 32->10 | 483 | 1.0% | 4.8 | 48 | 96 | 12 | 103 | 210 | 0 | 0 | 14 | 153 | 12 | 38% |
+
+| # | layer | activation | load_act cycles | load_act DMA words | writeback cycles | activation clocks (in writeback) | input zeros | input negatives |
+|---:|---|---|---:|---:|---:|---:|---:|---:|
+| 0 | Conv 28x28x1->16 k3x3 | none | 0 | 0 | 3616 | 3590 | 0.0% | 51.1% |
+| 1 | Pool 28x28x16 | none | 0 | 0 | 0 | 0 | 6.9% | 50.1% |
+| 2 | Conv 14x14x16->32 k3x3 | none | 0 | 0 | 1860 | 1798 | 4.5% | 6.3% |
+| 3 | Pool 14x14x32 | none | 0 | 0 | 0 | 0 | 7.3% | 67.9% |
+| 4 | Conv 7x7x32->32 k3x3 | none | 0 | 0 | 492 | 454 | 8.7% | 42.8% |
+| 5 | Dense 1568->32 | none | 0 | 0 | 129 | 35 | 10.7% | 59.0% |
+| 6 | Dense 32->10 | none | 0 | 0 | 0 | 0 | 6.2% | 21.9% |
+

@@ -1,0 +1,5 @@
+[OK] Verilog parameters written to /mnt/c/openeye_vivado/rt_2026-12-05/include/regmap_params.vh.
+[OK] Python pack/unpack written to /mnt/c/openeye_vivado/rt_2026-12-05/regmap_pack.py.
+[OK] Pipelined dma_storage module written to /mnt/c/openeye_vivado/rt_2026-12-05/rtl/dma_storage.v.
+[OK] Vivado sources for OpenEye_FPGA written to /mnt/c/openeye_vivado/rt_2026-12-05
+     44 sources, headers in include/, part xczu7ev-ffvc1156-2-e, clock 4.0 ns

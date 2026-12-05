@@ -198,18 +198,24 @@ def test_mapper_blocks_decode_to_the_weights(width, channels, filters, zeros, mo
                         assert mapper.write_wght_data_storage(cx, cy, router) == dense   # unchanged stream
 
 
-@pytest.mark.parametrize("width,channels,filters", [(8, 4, 16), (8, 8, 16), (28, 1, 32)])
+@pytest.mark.parametrize("width,channels,filters", [(8, 4, 16), (8, 8, 16), (28, 1, 32), (8, 4, 6), (8, 4, 10),
+                                                    (8, 8, 12)])
 def test_dense_hardware_gets_the_plain_layout(width, channels, filters, monkeypatch):
     """SPARSITY_EN=0: the dense PE reads every weight in its slot. No column encoding (bug #22 is the sparse format),
     8-bit entries without overhead, and all-zero words are two zero weights, so they stay in the stream
-    (doc/experiments/2026-11-09_dense_vs_sparse.md)."""
+    (doc/experiments/2026-11-09_dense_vs_sparse.md). An odd filter count per PE (6, 10: 3 and 5 per PE) gives
+    column-aligned blocks of used_iact_per_PE x ceil(column / 2) words, as the PE reads them (bug #48)."""
     monkeypatch.setenv("SPARSITY_EN", "0")
     params, L = mapper_layer(width, channels, filters, monkeypatch)
     assert params.WGHT_WOH_Bitwidth == params.WGHT_Bitwidth == 8
     rng = random.Random(5)
     w = [[[[0 if (c == 0 and channels > 1) else rng.choice([v for v in range(-127, 128) if v]) for x in range(3)] for y in range(3)]
           for f in range(filters)] for c in range(channels)]
-    block = math.ceil(L.used_wght_per_PE / params.PARALLEL_MACS)
+    column_length = math.ceil(L.used_wght_per_PE / L.used_iact_per_PE)
+    wpc = math.ceil(column_length / params.PARALLEL_MACS)
+    block = L.used_iact_per_PE * wpc
+    assert block == lp.wght_words_per_pe(L, params)
+    assert (block > math.ceil(L.used_wght_per_PE / params.PARALLEL_MACS)) == (column_length % 2 == 1)
     zero_words = 0
     for rep in range(L.needed_wght_transmissions):
         mapper = wsm.ConvWghtStreamMapper(params, L, rep, w, 0)
@@ -226,6 +232,11 @@ def test_dense_hardware_gets_the_plain_layout(width, channels, filters, monkeypa
                     got = [[(word >> (8 * i)) & 0xFF for i in range(params.PARALLEL_MACS)] for word in words]
                     want = [[e[0] & 0xFF for e in word] for word in dense[:block]]
                     assert got == want
+                    # the slot after the last filter of an odd column is padding (0): the next column starts at
+                    # the next word, where the PE reads it
+                    for k in range(L.used_iact_per_PE):
+                        slots = [v for word in got[k * wpc:(k + 1) * wpc] for v in word]
+                        assert all(v == 0 for v in slots[column_length:])
     assert channels == 1 or zero_words > 0          # channel 0 is all zero: its words are sent, not skipped
 
 

@@ -1,0 +1,2 @@
+OPENEYE_RESULT post-synthesis part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.208 ns  fmax~263.7 MHz
+OPENEYE_RESULT post-route part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.029 ns  fmax~251.8 MHz

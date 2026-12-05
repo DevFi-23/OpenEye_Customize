@@ -141,6 +141,7 @@ module OpenEye_Parallel #(
     parameter  SPARSITY_EN         = 1,  // 1=sparse mode (default), 0=dense mode; default of the two flags below
     parameter  IACT_SPARSITY_EN    = SPARSITY_EN,  // iact zero compression (OpenEye_FPGA.v, step S1)
     parameter  WGHT_SPARSITY_EN    = SPARSITY_EN,  // weight zero compression (CSC columns)
+    parameter  SPARSITY_RUNTIME_EN = 0,  // 1: iact_dense_i / wght_dense_i choose the formats per layer (pe_b)
     parameter  DATA_IACT_BITWIDTH  = 8,
     parameter  DATA_PSUM_BITWIDTH  = 20,
     parameter  DATA_WGHT_BITWIDTH  = 8,
@@ -193,6 +194,11 @@ module OpenEye_Parallel #(
     // layers); all-zero weight words are stored instead of being skipped.
     // Forwarded to every PE via bit 9 of the FIRST_PARAMS config stream.
     input                                                      raw_wght_i,
+    // Formats of the layer (SPARSITY_RUNTIME_EN, doc/experiments/2026-12-05_runtime_sparsity.md): dense activations /
+    // dense weights on hardware built for the sparse format. Forwarded to every PE in bit 8 of the SECOND_PARAMS /
+    // THIRD_PARAMS config words (pe_ctrl stream_data[17] / [8]).
+    input                                                      iact_dense_i,
+    input                                                      wght_dense_i,
     input      [               $clog2(DATA_PSUM_BITWIDTH)-1:0] fraction_bit_i,
     input      [                                         17:0] needed_cycles_i,
     input      [                $clog2(CLUSTER_COLUMNS+1)-1:0] needed_x_cls_i,
@@ -290,6 +296,8 @@ module OpenEye_Parallel #(
   reg                                                  data_mode_i_reg;
   reg                                                  gemm_mode_i_reg;
   reg                                                  raw_wght_i_reg;
+  reg                                                  iact_dense_i_reg;
+  reg                                                  wght_dense_i_reg;
   reg  [                                         19:0] needed_cycles_i_reg;
   reg  [                   $clog2(CLUSTER_ROWS+1)-1:0] needed_y_cls_i_reg;
   reg  [                    $clog2(PSUM_PER_PE+1)-1:0] filters_reg;
@@ -373,7 +381,9 @@ module OpenEye_Parallel #(
         end
         SECOND_PARAMS: begin
           enable_stream_reg      <= 1;
-          data_stream_reg        <= {{(12 - $clog2(IACT_ADDR_PER_PE + 1)) {1'd0}}, iact_channels_per_pe_i_reg};
+          // bit 8: dense activations in this layer (runtime formats; pe_ctrl stream_data[17])
+          data_stream_reg        <= {3'd0, iact_dense_i_reg, {(8 - $clog2(IACT_ADDR_PER_PE + 1)) {1'd0}},
+                                     iact_channels_per_pe_i_reg};
           fsm_transmission_state <= THIRD_PARAMS;
         end
         THIRD_PARAMS: begin
@@ -385,7 +395,8 @@ module OpenEye_Parallel #(
           // handshake PE.v's stream_data logic expects) rather than removed,
           // to avoid changing the cycle count consumers rely on elsewhere.
           enable_stream_reg      <= 1;
-          data_stream_reg        <= {{(12 - $clog2(PSUM_PER_PE + 1)) {1'd0}}, filters_reg};
+          // bit 8: dense weights in this layer (runtime formats; pe_ctrl stream_data[8])
+          data_stream_reg        <= {3'd0, wght_dense_i_reg, {(8 - $clog2(PSUM_PER_PE + 1)) {1'd0}}, filters_reg};
           fsm_transmission_state <= IDLE_TRANSMI;
         end
         default: begin
@@ -413,6 +424,8 @@ module OpenEye_Parallel #(
       data_mode_i_reg                <= 0;
       gemm_mode_i_reg                <= 0;
       raw_wght_i_reg                 <= 0;
+      iact_dense_i_reg               <= 0;
+      wght_dense_i_reg               <= 0;
       needed_cycles_i_reg            <= 0;
       needed_y_cls_i_reg             <= 0;
       filters_reg                    <= 0;
@@ -435,6 +448,8 @@ module OpenEye_Parallel #(
       data_mode_i_reg             <= data_mode_i;
       gemm_mode_i_reg             <= gemm_mode_i;
       raw_wght_i_reg              <= raw_wght_i;
+      iact_dense_i_reg            <= iact_dense_i;
+      wght_dense_i_reg            <= wght_dense_i;
       needed_cycles_i_reg         <= {2'b00, needed_cycles_i};
       needed_y_cls_i_reg          <= needed_y_cls_i;
       filters_reg                 <= filters_i;
@@ -655,6 +670,7 @@ module OpenEye_Parallel #(
             .SPARSITY_EN       (SPARSITY_EN),
             .IACT_SPARSITY_EN  (IACT_SPARSITY_EN),
             .WGHT_SPARSITY_EN  (WGHT_SPARSITY_EN),
+            .SPARSITY_RUNTIME_EN(SPARSITY_RUNTIME_EN),
             .DATA_IACT_BITWIDTH(DATA_IACT_BITWIDTH),
             .DATA_PSUM_BITWIDTH(DATA_PSUM_BITWIDTH),
             .DATA_WGHT_BITWIDTH(DATA_WGHT_BITWIDTH),

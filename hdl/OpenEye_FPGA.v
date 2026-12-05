@@ -67,7 +67,9 @@
 ///   PARALLEL_MACS         - Number of parallel MAC units
 ///   SPARSITY_EN           - Enables sparse-mode operation (default of the two flags below)
 ///   IACT_SPARSITY_EN      - Zero-compressed activations (4-bit position tag per iact)
-///   WGHT_SPARSITY_EN      - Zero-compressed weight columns (CSC); equal to IACT_SPARSITY_EN until step S3
+///   WGHT_SPARSITY_EN      - Zero-compressed weight columns (CSC); all four pairs with IACT_SPARSITY_EN build
+///   SPARSITY_RUNTIME_EN   - 1: each layer may switch off the formats the two flags above enable (regmap fields
+///                           layer_iact_dense / layer_wght_dense; doc/experiments/2026-12-05_runtime_sparsity.md)
 ///   ADDR_IACT_BITWIDTH    - Address width for activation memories
 ///   ADDR_WGHT_BITWIDTH    - Address width for weight memories
 ///   DATA_IACT_BITWIDTH    - Width of activation data
@@ -128,9 +130,13 @@ module OpenEye_FPGA #(
       parameter SPARSITY_EN   = 1,  // 1=sparse mode (default), 0=dense mode; default of the two flags below
       // Zero compression per operand (doc/experiments/2026-11-30_split_sparsity_en.md, step S1). IACT: iact words carry
       // the 4-bit position tag and only non-zero activations are stored; WGHT: weights are zero-compressed columns (CSC).
-      // Until step S3 both must be equal (PE_cluster.v stops any other pair at elaboration).
+      // All four pairs build ((1, 0) since step S3, (0, 1) since 2026-12-05).
       parameter IACT_SPARSITY_EN = SPARSITY_EN,
       parameter WGHT_SPARSITY_EN = SPARSITY_EN,
+      // Runtime formats (doc/experiments/2026-12-05_runtime_sparsity.md): 1 lets each layer use dense activations
+      // (layer_iact_dense) and / or dense 8-bit weights (layer_wght_dense) on hardware built for the sparse formats.
+      // 0 (default): the layer bits are ignored and the build behaves exactly as before.
+      parameter SPARSITY_RUNTIME_EN = 0,
       parameter TRANS_BITWIDTH_IACT = 24,
       parameter TRANS_BITWIDTH_WGHT = 8,
       parameter STRIDE_ENABLED = 1,  // 1: use each layer's stride_x/y_reg; 0: stride tied to 1 (smaller). 1 since 2026-11-09
@@ -256,6 +262,11 @@ module OpenEye_FPGA #(
     localparam integer WGHT_CYCLES_ONE_WORD_ALL_CELLS = ((WGHT_RAM_CELLS * WGHT_RAM_CELLS_WORD_BITWIDTH) + DMA_BITWIDTH - 1) / DMA_BITWIDTH,
     localparam WGHT_CELL_INPUT_WIDTH = WGHT_CYCLES_ONE_WORD_ALL_CELLS * DMA_BITWIDTH,
     localparam integer WGHT_ONE_WORD_ALL_RAM = ((CLUSTERS*WGHT_RAM_CELLS_WORD_BITWIDTH)+DMA_BITWIDTH-1)/DMA_BITWIDTH,
+    // Runtime formats, dense-weight layer on CSC hardware: one weight-buffer row arrives as the 8-bit row of a build
+    // without weight compression (WGHT_SPARSITY_EN = 0), so the DMA stream is the same as on that build, and is widened
+    // to the 12-bit slots (overhead 0) when it is written (gen_wght_row_runtime).
+    localparam integer WGHT_DENSE_ROW_BITS = CLUSTERS * NUM_GLB_WGHT * PARALLEL_MACS * DATA_WGHT_BITWIDTH,
+    localparam integer WGHT_ONE_WORD_DENSE = (WGHT_DENSE_ROW_BITS + DMA_BITWIDTH - 1) / DMA_BITWIDTH,
 
     localparam integer PSUM_RAM_CELLS = CLUSTERS * ((NUM_GLB_PSUM+1)/2),
     localparam integer PSUM_CYCLES_ONE_WORD_ALL_CELLS = ((PSUM_RAM_CELLS * PSUM_RAM_CELLS_WORD_BITWIDTH) + DMA_BITWIDTH - 1) / DMA_BITWIDTH,
@@ -468,6 +479,12 @@ reg [1023:0] fst_path;
   wire [8-1:0]act_neg_mant;       // Leaky ReLU: mantissa of the negative slope.
   wire [7-1:0]act_neg_shift;      // Leaky ReLU: shift of the negative slope.
   wire        act_keep_table;     // Table mode: keep the previous layer's table (no GET_ACTIVATION).
+  // Formats of the layer (SPARSITY_RUNTIME_EN; doc/experiments/2026-12-05_runtime_sparsity.md):
+  wire        layer_iact_dense;   // dense activations (zeros kept) on hardware built with IACT_SPARSITY_EN
+  wire        layer_wght_dense;   // dense 8-bit weights on hardware built with WGHT_SPARSITY_EN
+  // The bits count only where the build has the sparse format and the runtime switch; elsewhere they are 0.
+  wire        rt_iact_dense = (SPARSITY_RUNTIME_EN != 0) && (IACT_SPARSITY_EN != 0) && layer_iact_dense;
+  wire        rt_wght_dense = (SPARSITY_RUNTIME_EN != 0) && (WGHT_SPARSITY_EN != 0) && layer_wght_dense;
 
 
   // -----------------------------------------------------------------------
@@ -1965,7 +1982,8 @@ end
             if (current_buffer == 0) begin
                 wght_buffer_wr_addr <= wght_buffer_wr_addr + 1;
             end
-            if (current_buffer == WGHT_ONE_WORD_ALL_RAM - 1) begin
+            // a dense-weight layer (runtime formats) sends the shorter 8-bit row (WGHT_ONE_WORD_DENSE words)
+            if (current_buffer == (rt_wght_dense ? WGHT_ONE_WORD_DENSE : WGHT_ONE_WORD_ALL_RAM) - 1) begin
               current_buffer   <= 0;
               wght_buffer_en_w <= 1;
             end
@@ -3063,6 +3081,27 @@ end
     // across multiple iact batches (needed_wght_cycles iterations).
     // Read and write are mutually exclusive (rd_en_i gated by !wr_en_i).
     // -------------------------------------------------------------------
+    // Row written into the buffer. Runtime formats, dense-weight layer: the low WGHT_DENSE_ROW_BITS of the shift
+    // register hold the 8-bit row (PARALLEL_MACS weights per lane, as a WGHT_SPARSITY_EN = 0 build receives it); each
+    // weight goes to the value bits [7:0] of its 12-bit slot with overhead 0, the dense layout the PE reads in such a
+    // layer (pe_wght_unit.v, conv_wght_encoding.encode_dense).
+    wire [TRANS_BITWIDTH_WGHT * CLUSTERS * NUM_GLB_WGHT-1:0] wght_buffer_row_w;
+    if (SPARSITY_RUNTIME_EN != 0 && WGHT_SPARSITY_EN != 0) begin : gen_wght_row_runtime
+      localparam integer SLOT = TRANS_BITWIDTH_WGHT / PARALLEL_MACS;
+      wire [TRANS_BITWIDTH_WGHT * CLUSTERS * NUM_GLB_WGHT-1:0] dense_row;
+      genvar l, p;
+      for (l = 0; l < CLUSTERS * NUM_GLB_WGHT; l = l + 1) begin : gen_lane
+        for (p = 0; p < PARALLEL_MACS; p = p + 1) begin : gen_slot
+          assign dense_row[TRANS_BITWIDTH_WGHT*l + SLOT*p +: SLOT] =
+              {{(SLOT - DATA_WGHT_BITWIDTH) {1'b0}},
+               wght_buffer_data_w[DATA_WGHT_BITWIDTH*(PARALLEL_MACS*l + p) +: DATA_WGHT_BITWIDTH]};
+        end
+      end
+      assign wght_buffer_row_w = rt_wght_dense ? dense_row
+                                               : wght_buffer_data_w[TRANS_BITWIDTH_WGHT * CLUSTERS * NUM_GLB_WGHT-1:0];
+    end else begin : gen_wght_row_fixed
+      assign wght_buffer_row_w = wght_buffer_data_w[TRANS_BITWIDTH_WGHT * CLUSTERS * NUM_GLB_WGHT-1:0];
+    end
     RAM_SP #(
         .DataWidth(TRANS_BITWIDTH_WGHT * CLUSTERS * NUM_GLB_WGHT),
         .AddrWidth(BUFFER_WIDTH_WGHT),
@@ -3075,7 +3114,7 @@ end
         .rd_en_i(wght_buffer_en_r & !wght_buffer_en_w),
         .wr_en_i(wght_buffer_en_w),
         .addr_i (wght_buffer_wr_addr | wght_buffer_rd_addr),
-        .data_i (wght_buffer_data_w[TRANS_BITWIDTH_WGHT * CLUSTERS * NUM_GLB_WGHT-1:0]),
+        .data_i (wght_buffer_row_w),
         .data_o (wght_buffer_data_r)
     );
 
@@ -3262,7 +3301,9 @@ end
         .act_round(act_round),
         .act_neg_mant(act_neg_mant),
         .act_neg_shift(act_neg_shift),
-        .act_keep_table(act_keep_table)
+        .act_keep_table(act_keep_table),
+        .layer_iact_dense(layer_iact_dense),
+        .layer_wght_dense(layer_wght_dense)
     );
 
 
@@ -3337,6 +3378,7 @@ end
         .SPARSITY_EN(SPARSITY_EN),
         .IACT_SPARSITY_EN(IACT_SPARSITY_EN),
         .WGHT_SPARSITY_EN(WGHT_SPARSITY_EN),
+        .SPARSITY_RUNTIME_EN(SPARSITY_RUNTIME_EN),
 
         .DATA_IACT_BITWIDTH(DATA_IACT_BITWIDTH),
         .DATA_PSUM_BITWIDTH(DATA_PSUM_BITWIDTH),
@@ -3405,6 +3447,8 @@ end
         // Dense/FC and GEMM layers stream raw (uncompressed) weights;
         // all-zero weight words must then be stored, not skipped.
         .raw_wght_i                   (fully_connected_layer | gemm_mode),
+        .iact_dense_i                 (rt_iact_dense),
+        .wght_dense_i                 (rt_wght_dense),
         .fraction_bit_i               (fraction_bit_reg),
         .needed_cycles_i              (needed_cycles),
         .needed_x_cls_i               (needed_x_cls_reg),

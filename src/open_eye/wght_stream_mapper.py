@@ -569,9 +569,13 @@ class WghtStreamMapper(object):
 
             line_counter = line_counter + 1
             # Stop when we've processed all used weights
-            if (line_counter == math.ceil(layer_params.used_wght_per_PE/self.params.PARALLEL_MACS)):
+            if (line_counter == self.pe_words()):
                 break
         return stream
+
+    def pe_words(self):
+        """Weight words of one PE block in the stream (the status field used_wght_per_PE)."""
+        return math.ceil(self.layer_params.used_wght_per_PE / self.params.PARALLEL_MACS)
     
 class ConvWghtStreamMapper(WghtStreamMapper):
     """Weight stream mapper specialized for standard 2D convolution layers.
@@ -608,6 +612,11 @@ class ConvWghtStreamMapper(WghtStreamMapper):
         """
         super().__init__(params, layer_params, layer_repetition, dram_layer_content, sparse_data)
 
+    def pe_words(self):
+        """Column-aligned for dense weights (bug #48), as the PE reads them; layer_parameters.wght_words_per_pe."""
+        from open_eye.layer_parameters import wght_words_per_pe
+        return wght_words_per_pe(self.layer_params, self.params)
+
     def write_wght_data_storage(self, cl_x, cl_y, router):
         """Zero-compressed weight data SPAD of one PE, in the format data_pipeline_wght.v decodes.
 
@@ -635,7 +644,7 @@ class ConvWghtStreamMapper(WghtStreamMapper):
         words_per_column = math.ceil(column_length / macs)      # every column starts at a word boundary
         columns = [[entry[0] for word in dense[k * words_per_column:(k + 1) * words_per_column] for entry in word]
                    [:column_length] for k in range(layer_params.used_iact_per_PE)]
-        block_words = math.ceil(layer_params.used_wght_per_PE / macs)
+        block_words = self.pe_words()
         layout = os.environ.get("OPENEYE_WGHT_LAYOUT", "")
         if layout in ("dense", "dense_nocheck"):
             # Experiment hook (step 2 of the per-layer weight format P1, README_FI section 2): every weight an entry with

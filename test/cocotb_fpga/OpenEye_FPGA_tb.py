@@ -16,6 +16,7 @@ import open_eye.DRAM as DRAM
 import open_eye.time_stamper as time_stamper
 import open_eye.open_eye_parameters as oep
 import open_eye.layer_parameters as lp
+import open_eye.layer_formats as layer_formats
 import open_eye.simple_layer_operations as slo
 import open_eye.layer_execution_state as les
 import open_eye.data_create as data_create
@@ -333,19 +334,32 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
     # Process the layers of the model one after another
     max_layers = len(model)
 
-    def build_layer_parameters(model):
+    def build_layer_parameters(model, views=None):
         layer_parameters = [0 for _ in range(len(model))]
         for layer_number, layer in reversed(list(enumerate(model))):
-            layer_parameters[max_layers - layer_number - 1] = lp.LayerParameters(layer_parameters, layer, openeye_parameter, layer_number, max_layers)
+            params = views[layer_number] if views is not None else openeye_parameter
+            layer_parameters[max_layers - layer_number - 1] = lp.LayerParameters(layer_parameters, layer, params, layer_number, max_layers)
         return list(reversed(layer_parameters))
 
-    layer_parameters = build_layer_parameters(model)
+    # Formats of every layer (open_eye.layer_formats): the hardware's, or on a runtime build (SPARSITY_RUNTIME_EN=1)
+    # the codes of OPENEYE_LAYER_MODES. A layer with dense weights is mapped with the weight fields of a build without
+    # weight compression (layer_view); its LayerParameters and streams use that view. The codes come from the layer
+    # kinds of the model, so every layer is mapped once (a second build logged each mapping line twice).
+    layer_kinds = [layer_formats.model_layer_kind(layer) for layer in model]
+    layer_codes = layer_formats.layer_codes(openeye_parameter, layer_kinds)
+    layer_views = [layer_formats.layer_view(openeye_parameter, code) for code in layer_codes]
+    layer_parameters = build_layer_parameters(model, layer_views)
+    built_kinds = [lpar.layer_name for lpar in layer_parameters]
+    assert built_kinds == layer_kinds, "layer kinds %s, LayerParameters %s" % (layer_kinds, built_kinds)
+    logger.info("layer formats (IW, 1 = compressed; hardware %s, SPARSITY_RUNTIME_EN=%d): %s",
+                layer_formats.hardware_code(openeye_parameter), getattr(openeye_parameter, "SPARSITY_RUNTIME_EN", 0),
+                " ".join(layer_codes))
     # A first convolution with an odd channel count above 1 gets one zero channel more (bug #7: the RTL moves
     # channel pairs). The former bug #17 workaround, off by default since the RTL fix (OPENEYE_PAD_CHANNELS=1 turns
     # it on), gives a one-channel first layer wider than one x pass a second one (open_eye.channel_pad).
     model, padded = channel_pad.pad_first_layer(model, layer_parameters)
     if padded:
-        layer_parameters = build_layer_parameters(model)
+        layer_parameters = build_layer_parameters(model, layer_views)
         layer_parameters[0].pad_channels = model[0].pad_channels
         logger.info("layer 0 input padded from %d to %d channels with zero activations (%s)",
                     model[0].original_channels, layer_parameters[0].channels,
@@ -377,7 +391,7 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
                     getattr(lpar, "used_Y_cluster", "?"), getattr(lpar, "used_X_cluster", "?"))
     if os.environ.get("OPENEYE_PROFILE"):
         # Names and shapes for the per-layer part of profile.json.
-        rtl_test_utils.profile_set_layer_info(layer_parameters)
+        rtl_test_utils.profile_set_layer_info(layer_parameters, layer_codes)
     # Create the OpenEye parameters and the DRAM given the model
     dram = DRAM.DRAMContents(model, layer_parameters)
     time_printer.timestamp("Initialized DRAM. ", logger)
@@ -530,7 +544,7 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
             # overhead-encoded (zero-compressed) SPad format. The mappers'
             # sparse_data=1 re-encoding only applies to the parallel-port flow
             # and is incompatible with the serial conv weight SPad layout.
-            stream = tum.write_stream(openeye_parameter, layer_parameters[layer_number], dram_layer_content, 0, 0)
+            stream = tum.write_stream(layer_views[layer_number], layer_parameters[layer_number], dram_layer_content, 0, 0)
             time_printer.timestamp("Streams set. " , logger)
             for _ in range(1):
                 for layer_repetition in range(layer_parameters[layer_number].needed_total_transmissions):
