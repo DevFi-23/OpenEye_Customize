@@ -1,0 +1,2 @@
+RESULT ch_c128 channels=128 filters=4 8x4: PASS
+RESULT ch_c256 channels=256 filters=4 8x4: FAIL SystemExit: FAILED 1 tests.

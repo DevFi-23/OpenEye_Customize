@@ -1,0 +1,50 @@
+EXIT 0 cpc_default
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                873060.00          22.28      39190.69  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:34.44
+	Maximum resident set size (kbytes): 866416
+EXIT 2 concat
+1931880.00ns ERROR    cocotb                             16 of 16 feature maps differ from the reference (first: [0, 1, 2, 3, 4, 5, 6, 7])
+1931880.00ns WARNING  .. start_test_fpga.start_test_fpga result check failed: values differ, reference file differs
+                                                         AssertionError: result check failed: values differ, reference file differs
+                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0               1931880.00          23.30      82899.39  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:43.59
+	Maximum resident set size (kbytes): 868200
+EXIT 0 conv8x8
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 54970.00           1.34      40973.73  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:21.96
+	Maximum resident set size (kbytes): 860976
+EXIT 0 fc
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 18880.00           0.39      48453.55  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:48.68
+	Maximum resident set size (kbytes): 860884
+EXIT 0 conv8x8_sparse
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 52330.00           1.03      51031.24  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:51.52
+	Maximum resident set size (kbytes): 863420
+EXIT 0 conv8x8_cc2
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 50900.00           0.84      60323.83  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:49.02
+	Maximum resident set size (kbytes): 862432
+EXIT 0 conv8x8_cc2_pm1
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 54970.00           0.92      60020.42  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:55.51
+	Maximum resident set size (kbytes): 861424
+EXIT 2 conv8x8_sparse_zeros
+ 47910.00ns ERROR    cocotb                             16 of 16 feature maps differ from the reference (first: [0, 1, 2, 3, 4, 5, 6, 7])
+ 47910.00ns WARNING  .. start_test_fpga.start_test_fpga result check failed: values differ, reference file differs
+                                                        AssertionError: result check failed: values differ, reference file differs
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                 47910.00           1.14      42070.52  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:08.24
+	Maximum resident set size (kbytes): 863488
+EXIT 0 conv28x4
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 73950.00           1.08      68280.46  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:49.39
+	Maximum resident set size (kbytes): 861228
+EXIT 0 conv28x4_cc2
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 73950.00           1.07      69068.78  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:41.01
+	Maximum resident set size (kbytes): 861196
+EXIT 0 conv32x8_cc2
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                156570.00           1.91      81968.89  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:45.94
+	Maximum resident set size (kbytes): 861116

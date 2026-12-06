@@ -1,0 +1,12 @@
+EXIT 0 sparse_zeros_cc1
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 56710.00           0.58      97652.64  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:18.77
+	Maximum resident set size (kbytes): 855180
+EXIT 0 sparse_zeros_cc1_pm1
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 61670.00           0.56     110058.38  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:17.02
+	Maximum resident set size (kbytes): 854780
+EXIT 0 sparse_zeros_iact_only
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 50640.00           0.95      53155.76  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:52.02
+	Maximum resident set size (kbytes): 863544

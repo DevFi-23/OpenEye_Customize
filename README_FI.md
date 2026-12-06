@@ -5183,3 +5183,43 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
         psum_pipeline → BRAM psum đã biết, 0 mức logic); bản (0,1) 57.539 LUT (−3,6 %), BRAM 184, URAM 12, WNS +0,029 ns;
       - chạy lại sau bản sửa (`g2_recheck.sh`): ca lỗi PASS ở cả bản runtime `10` và bản mặc định, `test_runtime_formats.py`
         10/10, unit 670. Lô kiểm chứng xong.
+- **2026-12-06: VGG16-CIFAR bị chặn ở đâu, và đề xuất** (bạn yêu cầu; **chỉ phân tích và đề xuất, chưa sửa RTL hay
+  Python của toolchain**; `doc/experiments/2026-12-06_vgg16_blockers.md`):
+  - **Cách tìm mới** (ngoài các phép kiểm tra sẵn có của bước 1):
+    - `fields.py` → `fields.txt`: mọi trường thanh ghi của từng layer so với độ rộng trong `regmap.yaml` (tắt phép kiểm
+      tra, thay `pack_registers` bằng bộ ghi). `pack_registers` cắt giá trị theo độ rộng trường mà không báo lỗi, nên
+      trường tràn làm layer sai âm thầm. Chạy cả trên MNIST đã đúng từng bit để tách trường tràn vô hại;
+    - đọc RTL theo từng trường bị nghi, rồi mô phỏng để xác nhận (`run_channels.py` → `run_channels.txt`).
+  - **6 nguyên nhân chặn** (nền MNIST, chế độ (1,0)):
+    - **B1 (#29)**, 11 conv: `GET_WGHT` nạp mọi lượt weight của layer trước khi tính; mỗi lượt 96 hàng, layer cần
+      64–1.024 lượt (6.144–98.304 hàng), bộ đệm 8.192 hàng = 85 lượt. Kéo theo `trans_cycles_wght` (16 bit) tràn;
+    - **B2 (#37)**, layer 1, 11, 12: RAM của `iact_stream_constructor` mỗi cluster sâu 2^13 hàng (giới hạn dung lượng
+      thật, 5 RAMB36 mỗi cluster);
+    - **B3 (mới, xác nhận bằng mô phỏng)**, 8 conv: `OpenEye_FPGA.v:566` `reg [4:0] iact_channels_counter` so với
+      `iact_channel_max_cycles` = channel / 4. Conv 128 channel PASS, 256 channel **sai âm thầm** (97 / 128 output sai,
+      không treo, không cảnh báo). Mọi Conv > 128 channel vào đều sai trên dev hôm nay, không có phép kiểm tra nào chặn;
+    - **B4 (mới)**, pooling ≥ 256 channel (layer 9, 13, 17): trường `iact_channel_max_cycles` 8 bit và bộ đếm
+      `iact_channel_counter_reg [7:0]` của `psum_pipeline.v`;
+    - **B5 (#27)**, pooling rộng ≤ 4 (layer 13, 17): chưa điều tra trong RTL;
+    - B6: `QUANT_AMOUNT` 512 (tham số dựng).
+  - Trường tràn vô hại (cũng tràn ở MNIST đúng từng bit, đã đọc RTL): `iact_write_inc_1`, `needed_x_cls_reg`,
+    `start_param_array`, `psum_pagu_cs_limit_2`, `iact_channels_per_pe_next_layer`, `wght_cycles_reg`, `iact_needed_cycles`.
+  - **Đề xuất theo bước (chờ bạn đồng ý):** V1 nới bộ đếm / trường (B3 5 → 8 bit, B4 8 → 10 bit, B2 13 → 14 bit, +20
+    RAMB36) cộng phép kiểm tra tràn chung trong `pack_registers`; V2 sửa #27; V3 nạp weight theo khối (FSM quay lại
+    `GET_WGHT` sau mỗi K = 85 lượt; layer vừa bộ đệm chạy y như hôm nay); V4 chạy VGG16 thật; V5 (sau) prefetch và lane
+    weight riêng. Không đề xuất tăng bộ đệm (không đủ bộ nhớ trên ZU7EV) hay chia layer ở host (không giải B3 / B4 / B5).
+- **2026-12-06: rà upstream `0c5c303..1df5577`** (16 commit; `doc/experiments/2026-12-06_upstream_1df5577_review.md`;
+  chạy thử trên worktree tạm của upstream, dev không đổi):
+  - **Không lấy commit nào.** Hạ tầng (ghim Python 3.13 / uv làm hỏng venv 3.10, `.gitignore`, GitHub Actions dùng
+    secret: không bao giờ lấy), bộ chạy hồi quy của họ, chế độ mô phỏng từng layer riêng (`5a09d85`), và ba thay đổi ánh
+    xạ (`5a09d85` FC, `68f1e77`, `c5af7b1`) là upstream bắt kịp những gì dev đã có (nhiều cluster, ảnh rộng, FC, lặp X).
+  - **Chạy thử bằng Makefile của họ** (Verilator 5.044, 19 ca). Makefile nay mặc định CR 2 × CC 2,
+    `ISOLATED_LAYER_TRIALS=1` (mỗi layer reset và nạp input tham chiếu) và Icarus (chậm khoảng 10 lần):
+    - dense 2 × 2 nay đúng, cả khi chạy cả mạng (`Conv_Pool_Conv` 6 layer, `Convolution_Stack`), ảnh 28 / 32, FC;
+    - còn sai: `Concat_Block` (layer sau concat) và sparse khi weight có số 0 trên nhiều cluster (1 cluster và iact-only
+      đúng: lỗi nhiều cluster, không phải lỗi mới). Dev đúng ở cả hai.
+  - **Hướng đi:** upstream chạy VGG-16 bằng bộ đệm weight 2^24 hàng chỉ có trong mô phỏng, chưa có lời giải phần cứng
+    cho #29. Họ đã tham số hoá bộ đếm lô channel (`CHANNEL_CYCLE_WIDTH`, từ `b10db82`), tức tránh được B3; bộ đếm của
+    `psum_pipeline.v` vẫn 8 bit (B4).
+  - **Ý tưởng nên làm lại trên dev (chờ đồng ý, chỉ testbench / Python):** chế độ mô phỏng một layer riêng
+    (`OPENEYE_LAYER_ONLY=<n>`), bộ chạy hồi quy theo tầng `tools/run_regression.py`.

@@ -1,0 +1,23 @@
+EXIT 0 e2e_cpc
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                872860.00           9.10      95880.21  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:51.31
+	Maximum resident set size (kbytes): 865428
+EXIT 0 e2e_fc
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 18880.00           0.37      50414.59  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:48.45
+	Maximum resident set size (kbytes): 861268
+EXIT 0 e2e_stack
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                166020.00           1.94      85620.43  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:53.38
+	Maximum resident set size (kbytes): 861140
+EXIT 2 e2e_concat
+1931760.00ns ERROR    cocotb                             16 of 16 feature maps differ from the reference (first: [0, 1, 2, 3, 4, 5, 6, 7])
+1931760.00ns WARNING  .. start_test_fpga.start_test_fpga result check failed: values differ, reference file differs
+                                                         AssertionError: result check failed: values differ, reference file differs
+                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0               1931760.00          16.96     113890.50  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:07.79
+	Maximum resident set size (kbytes): 866348
+EXIT 2 e2e_cpc_sparse_zeros
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                626270.00           9.07      69038.54  **
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:05.62
+	Maximum resident set size (kbytes): 868020
