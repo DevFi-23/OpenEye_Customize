@@ -262,6 +262,18 @@ class OpenEyeParameters(object):
         # SPARSITY_EN (the former single flag) follows the activations: code that still reads it means the iact format
         self.SPARSITY_EN = self.IACT_SPARSITY_EN
 
+        # Width of the channel-batch counters and of the status field iact_channel_max_cycles (parameter
+        # CHANNEL_CYCLE_WIDTH of OpenEye_FPGA.v; Conv: channels / 4 batches, pooling: channels). 10 bit since 2026-12-06:
+        # the counter was 5 bits and the field 8 (doc/experiments/2026-12-06_vgg16_blockers.md B3 / B4).
+        self.CHANNEL_CYCLE_WIDTH = int(os.getenv("CHANNEL_CYCLE_WIDTH", "10"))
+        # Address width of the iact layer buffer of every iact_stream_constructor (parameter IACT_BUFFER_ADDR_WIDTH of
+        # OpenEye_FPGA.v): 2^13 = 8,192 words; 14 doubles that RAM (B2 of the same document, e.g. conv 32 x 32 x 64).
+        self.IACT_BUFFER_ADDR_WIDTH = int(os.getenv("IACT_BUFFER_ADDR_WIDTH", "13"))
+        if not 8 <= self.CHANNEL_CYCLE_WIDTH <= 16:
+            raise ValueError(f"CHANNEL_CYCLE_WIDTH={self.CHANNEL_CYCLE_WIDTH}: use 8 to 16")
+        if not 13 <= self.IACT_BUFFER_ADDR_WIDTH <= 16:
+            raise ValueError(f"IACT_BUFFER_ADDR_WIDTH={self.IACT_BUFFER_ADDR_WIDTH}: use 13 to 16")
+
         try:
             self.DMA_BITWIDTH = int(os.getenv("DMA_BITWIDTH"))
         except:

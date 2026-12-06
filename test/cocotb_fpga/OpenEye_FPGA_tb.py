@@ -5,6 +5,7 @@
 
 import sys
 import os
+import json
 import cocotb
 import tensorflow as tf
 from cocotb.clock import Clock
@@ -333,6 +334,14 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
 
     # Process the layers of the model one after another
     max_layers = len(model)
+    # OPENEYE_LAYER_ONLY=<n> (tools/run_layers.py, idea of upstream 5a09d85): simulate layer n alone. The layers before
+    # it are computed in Python only (reference, write-back image), layer n's input is written into BUFFER_A as the
+    # layer before would have left it (rtl_test_utils.preload_iact_storage), only layer n's stream is sent and what it
+    # produces is checked as in the full run (the output stream for the last layer, the iact buffer otherwise).
+    layer_only = os.environ.get("OPENEYE_LAYER_ONLY", "").strip()
+    layer_only = int(layer_only) if layer_only != "" else None
+    if layer_only is not None and not 0 <= layer_only < max_layers:
+        raise ValueError("OPENEYE_LAYER_ONLY=%d: the model has layers 0..%d" % (layer_only, max_layers - 1))
 
     def build_layer_parameters(model, views=None):
         layer_parameters = [0 for _ in range(len(model))]
@@ -389,9 +398,18 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
                     getattr(lpar, "store_in_psum", "?"), getattr(lpar, "needed_total_transmissions", "?"),
                     getattr(lpar, "output_cycles", "?"), getattr(lpar, "psum_output_words", "?"),
                     getattr(lpar, "used_Y_cluster", "?"), getattr(lpar, "used_X_cluster", "?"))
+    if os.environ.get("OPENEYE_LAYER_COUNT_ONLY"):
+        # tools/run_layers.py: the layer count of this model, without simulating it
+        with open("layers.json", "w") as f:
+            json.dump({"layers": max_layers}, f)
+        logger.info("OPENEYE_LAYER_COUNT_ONLY: %d layers written to layers.json", max_layers)
+        return
     if os.environ.get("OPENEYE_PROFILE"):
-        # Names and shapes for the per-layer part of profile.json.
-        rtl_test_utils.profile_set_layer_info(layer_parameters, layer_codes)
+        # Names and shapes for the per-layer part of profile.json (an isolated run profiles one layer, index 0).
+        if layer_only is None:
+            rtl_test_utils.profile_set_layer_info(layer_parameters, layer_codes)
+        else:
+            rtl_test_utils.profile_set_layer_info([layer_parameters[layer_only]], [layer_codes[layer_only]])
     # Create the OpenEye parameters and the DRAM given the model
     dram = DRAM.DRAMContents(model, layer_parameters)
     time_printer.timestamp("Initialized DRAM. ", logger)
@@ -513,7 +531,7 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
         logger.info("OPENEYE_ZERO_BLOCK: layer-0 input %s = %d..%d set to 0", axis, first, last - 1)
     # After the debug hooks above, which fill every channel
     channel_pad.fill_padding_channels(model, dram)
-    if os.environ.get("OPENEYE_PROFILE"):
+    if os.environ.get("OPENEYE_PROFILE") and layer_only is None:
         rtl_test_utils.profile_set_layer_input(0, dram.fmap[0])
         rtl_test_utils.profile_set_layer_weights(dram.weights)
     # OPENEYE_KEEP_GOING: a failed iact buffer check between chained layers is
@@ -523,9 +541,30 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
     test_amount = 1
     for _ in range(test_amount) :
         for layer_number, layer in enumerate(model):
+            if layer_only is not None and layer_number > layer_only:
+                break
             time_printer.timestamp("Layer parameters created. ", logger)
             calculated_results = tum.collect_results(layer_number, layer_parameters[layer_number], dram, openeye_parameter.SERIAL)
             output_order = tum.make_ref(openeye_parameter, layer_parameters[layer_number], layer_number, dram, calculated_results)
+            if layer_only is not None and layer_number < layer_only:
+                # Isolated run: a layer before the simulated one, in Python only (as the full run's reference)
+                dram.fmap[1 + layer_number] = tum.fill_dram_with_ref(calculated_results, dram.fmap[1 + layer_number], layer_parameters[layer_number], layer_parameters[layer_number+1])
+                if (layer_parameters[layer_number].layer_name != "Pooling") :
+                    slo.batchnorm_output(layer_parameters[layer_number], 1, layer_number, dram)
+                logger.info("Isolated run (OPENEYE_LAYER_ONLY=%d): layer %d computed in Python only",
+                            layer_only, layer_number)
+                continue
+            if layer_only is not None and only_files == 0:
+                lpar_only = layer_parameters[layer_number]
+                if getattr(lpar_only, "act_keep_table", False):
+                    # the table of the layer before is not in the DUT: this layer sends its own
+                    lpar_only.act_keep_table = False
+                    logger.info("Isolated run: layer %d sends its activation table (act_keep_table off)", layer_number)
+                if layer_number > 0:
+                    rtl_test_utils.preload_iact_storage(dut, openeye_parameter, lpar_only, dram.fmap[layer_number])
+                if os.environ.get("OPENEYE_PROFILE"):
+                    rtl_test_utils.profile_set_layer_input(0, dram.fmap[layer_number])
+                    rtl_test_utils.profile_set_layer_weights([dram.weights[layer_number]])
             if os.environ.get("OPENEYE_DUMP_VERIFY") and "Convolution" in str(layer_parameters[layer_number].layer_name):
                 # Raw operands, reference and stream order for the independent
                 # check tools/verify_conv_output.py (recomputes the layer with
@@ -603,7 +642,7 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
                             dram.fmap[1 + layer_number] = tum.fill_dram_with_ref(calculated_results, dram.fmap[1 + layer_number], layer_parameters[layer_number], layer_parameters[layer_number+1])
                         if (layer_parameters[layer_number].layer_name != "Pooling") :
                             slo.batchnorm_output(layer_parameters[layer_number], 1, layer_number, dram)
-                        if os.environ.get("OPENEYE_PROFILE") and layer_number != max_layers - 1:
+                        if os.environ.get("OPENEYE_PROFILE") and layer_number != max_layers - 1 and layer_only is None:
                             # the activated output = the next layer's input (zeros, for zero skipping)
                             rtl_test_utils.profile_set_layer_input(layer_number + 1, dram.fmap[1 + layer_number])
                         if (layer_number != max_layers - 1) :

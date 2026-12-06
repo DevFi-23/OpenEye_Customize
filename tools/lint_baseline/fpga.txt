@@ -253,7 +253,6 @@
 1	WIDTHEXPAND | hdl/OpenEye_FPGA.v | Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'select_iact_glb_addr_inc' generates 2 bits.
 1	WIDTHEXPAND | hdl/OpenEye_FPGA.v | Operator EQ expects 32 bits on the RHS, but RHS's VARREF 'iact_glb_writing_cycles' generates 16 bits.
 1	WIDTHEXPAND | hdl/OpenEye_FPGA.v | Operator EQ expects 32 or 12 bits on the LHS, but LHS's VARREF 'iact_converter_cycles' generates 8 bits.
-5	WIDTHEXPAND | hdl/OpenEye_FPGA.v | Operator EQ expects 32 or 8 bits on the LHS, but LHS's VARREF 'iact_channels_counter' generates 5 bits.
 1	WIDTHEXPAND | hdl/OpenEye_FPGA.v | Operator LT expects 12 bits on the LHS, but LHS's VARREF 'iact_to_psum_x_pos_counter' generates 10 bits.
 1	WIDTHEXPAND | hdl/OpenEye_FPGA.v | Operator LT expects 14 bits on the LHS, but LHS's VARREF 'current_x' generates 12 bits.
 2	WIDTHEXPAND | hdl/OpenEye_FPGA.v | Operator NEGATE expects 12 bits on the LHS, but LHS's VARREF 'padding_x' generates 4 bits.
@@ -327,7 +326,6 @@
 1	WIDTHEXPAND | hdl/psum_pipeline.v | Operator EQ expects 5 bits on the RHS, but RHS's VARREF 'psum_cluster_limit_3' generates 4 bits.
 1	WIDTHEXPAND | hdl/psum_pipeline.v | Operator OR expects 1280 bits on the RHS, but RHS's SEL generates 40 bits.
 1	WIDTHEXPAND | hdl/quantization_unit.v | Operator ADD expects 21 bits on the RHS, but RHS's VARREF 'quant_offset' generates 8 bits.
-1	WIDTHEXPAND | hdl/router_configurator.v | Operator EQ expects 32 or 8 bits on the LHS, but LHS's VARREF 'iact_channels_counter_i' generates 5 bits.
 10	WIDTHTRUNC | hdl/OpenEye_FPGA.v | Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
 1	WIDTHTRUNC | hdl/OpenEye_FPGA.v | Operator ASSIGNDLY expects 1 bits on the Assign RHS, but Assign RHS's CONST '?32?sh4' generates 32 or 3 bits.
 1	WIDTHTRUNC | hdl/OpenEye_FPGA.v | Operator ASSIGNDLY expects 2 bits on the Assign RHS, but Assign RHS's VARREF 'current_pos_in_iact_glb' generates 3 bits.

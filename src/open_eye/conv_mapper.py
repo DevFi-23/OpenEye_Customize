@@ -148,7 +148,7 @@ class ConvMapper(LayerMapper):
         check_wght_sets(layer_params)
         check_full_passes(layer_params)
         check_wght_buffer(params, layer_params.trans_cycles_wght, str(layer_params.layer_name))
-        check_iact_buffer(layer_params)
+        check_iact_buffer(layer_params, params)
         words = pack_registers({
         "wght_cycles_reg": layer_params.needed_wght_transmissions,
         "stride_x": layer_params.strideX,

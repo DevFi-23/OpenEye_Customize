@@ -162,6 +162,7 @@ module OpenEye_Parallel #(
     parameter  ROUTER_MODES_PSUM   = 3,
     parameter  BANO_MODES          = 2,
     parameter  AF_MODES            = 4,
+    parameter  CHANNEL_CYCLE_WIDTH = 10,  // width of needed_iact_channel_cycles_i (OpenEye_FPGA.v; unused here)
     localparam IACT_MEM_ADDR_BITS  = $clog2(IACT_MEM_ADDR_WORDS),
     localparam PSUM_MEM_ADDR_BITS  = $clog2(PSUM_MEM_ADDR_WORDS),
     localparam PES                 = PE_COLUMNS * PE_ROWS,
@@ -223,7 +224,7 @@ module OpenEye_Parallel #(
     input      [  ROUTER_MODES_WGHT*CLUSTERS*NUM_GLB_WGHT-1:0] router_mode_wght_i,
     input      [  ROUTER_MODES_PSUM*CLUSTERS*NUM_GLB_PSUM-1:0] router_mode_psum_i,
     input      [                                        8-1:0] needed_psum_storage_cycles_i,
-    input      [                                        8-1:0] needed_iact_channel_cycles_i,
+    input      [                      CHANNEL_CYCLE_WIDTH-1:0] needed_iact_channel_cycles_i,
     input                                                      psum_transmitted_i
 );
   ///#######################

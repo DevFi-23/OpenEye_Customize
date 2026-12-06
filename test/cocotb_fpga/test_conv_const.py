@@ -91,6 +91,13 @@ NUM_GLB_PSUM  = 4
 NUM_GLB_WGHT  = 3
 
 
+def sim_dir(nodeid):
+    """test/.temp directory of the run of a pytest node id. OPENEYE_RUN_TAG is appended (tools/run_layers.py runs the
+    layers of one test as separate processes, each with its own directory)."""
+    nodeid = nodeid.replace("::", "_").replace("/", "_").replace("[", "_").replace("]", "_")
+    return os.path.join(test_dir, ".temp", nodeid + os.environ.get("OPENEYE_RUN_TAG", ""))
+
+
 def _run_conv_const(layer_mode, const_value, cluster_rows, num_glb_iact,
                     input_channels, request, ramp_iacts=False,
                     psum_width=20, trans_words=8, bias_step=0,
@@ -121,9 +128,7 @@ def _run_conv_const(layer_mode, const_value, cluster_rows, num_glb_iact,
     toplevel = "OpenEye_FPGA"
     module   = "OpenEye_FPGA_tb"
 
-    nodeid = request.node.nodeid.replace("::", "_").replace("/", "_") \
-                                .replace("[", "_").replace("]", "_")
-    target_dir = os.path.join(test_dir, ".temp", nodeid)
+    target_dir = sim_dir(request.node.nodeid)
     os.makedirs(target_dir, exist_ok=True)
 
     regmap_dir = os.path.join(test_dir, "cocotb_fpga")

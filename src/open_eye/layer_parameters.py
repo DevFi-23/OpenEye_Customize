@@ -100,24 +100,27 @@ def wght_buffer_rows(params, wght_words):
     return math.ceil(wght_words / words_per_row)
 
 
-# Address width of the iact layer buffer of every iact_stream_constructor (8,192 words): IACT_BUFFER_ADDR_WIDTH of
-# OpenEye_FPGA.v, and the width of the status fields that address it (regmap.yaml iact_buffer_words_per_write,
-# iact_read_inc_*, iact_write_limit_0, iact_write_inc_*).
+# Default address width of the iact layer buffer of every iact_stream_constructor (8,192 words): parameter
+# IACT_BUFFER_ADDR_WIDTH of OpenEye_FPGA.v (open_eye_parameters, a build parameter since 2026-12-06), also the width
+# of the status fields that address it (regmap.yaml iact_buffer_words_per_write, iact_read_inc_*,
+# iact_write_limit_0, iact_write_inc_*).
 IACT_BUFFER_ADDR_WIDTH = 13
 
 
-def check_iact_buffer(layer_params):
-    """Stop a layer whose iact buffer write does not fit the 13-bit fields: the constructor writes
-    iact_buffer_words_per_write words per pass and stops at that count, so a value that wraps in its field writes
-    nothing or too little and the layer computes with missing activations. Until the fields grew from 12 to 13 bits,
-    conv 14 x 14 x 32 at CLUSTER_ROWS 1, CLUSTER_COLUMNS 2 (4,096 words) got 0 and output the bias (bug #37,
-    doc/experiments/2026-11-03_table3_cr1.md). Returns the words."""
+def check_iact_buffer(layer_params, params=None):
+    """Stop a layer whose iact buffer write does not fit the buffer and its fields (IACT_BUFFER_ADDR_WIDTH bits of
+    params, 13 when params is None): the constructor writes iact_buffer_words_per_write words per pass and stops at
+    that count, so a value that wraps in its field writes nothing or too little and the layer computes with missing
+    activations. Until the fields grew from 12 to 13 bits, conv 14 x 14 x 32 at CLUSTER_ROWS 1, CLUSTER_COLUMNS 2
+    (4,096 words) got 0 and output the bias (bug #37, doc/experiments/2026-11-03_table3_cr1.md). Returns the words."""
+    width = int(getattr(params, "IACT_BUFFER_ADDR_WIDTH", IACT_BUFFER_ADDR_WIDTH))
     words = layer_params.iact_buffer_words_per_write
-    limit = (1 << IACT_BUFFER_ADDR_WIDTH) - 1
+    limit = (1 << width) - 1
     if words > limit:
         raise NotImplementedError(
             f"{layer_params.layer_name} writes {words} words per pass into the iact buffer, its fields hold at most "
-            f"{limit} (IACT_BUFFER_ADDR_WIDTH={IACT_BUFFER_ADDR_WIDTH}); split the layer")
+            f"{limit} (IACT_BUFFER_ADDR_WIDTH={width}); build with IACT_BUFFER_ADDR_WIDTH={width + 1} or split the "
+            f"layer")
     return words
 
 

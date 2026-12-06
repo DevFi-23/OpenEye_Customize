@@ -1,0 +1,5 @@
+DIFF paper_cr8_x4_y3.json total 50978 -> 50952; layer 4 compute 6020 -> 5994
+DIFF paper_cr8_x4_y4.json total 52495 -> 52469; layer 4 compute 6023 -> 5997
+identical 14, different 2, missing 0 (of 16)
+doc/perf/paper_table3_2026-11-18 status: {'PASS': 16}
+doc/experiments/2026-12-06_v1_widths/t3_default status: {'PASS': 16}

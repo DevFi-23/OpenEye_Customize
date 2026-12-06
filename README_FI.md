@@ -538,7 +538,7 @@ Một test cocotb là một tiến trình; máy 12 nhân / 7 GB RAM chạy song 
 venv/bin/python -m pytest -q test/test_*.py
 ```
 
-Hiện tại (2026-12-05): **670 pass, 0 fail** (2026-12-05: `test_sparsity_params.py` 9 → 14 (cả 4 cặp, `SPARSITY_RUNTIME_EN`, `layer_formats`, `model_layer_kind`), #48 trong `test_model_guards.py` và `test_conv_wght_encoding.py` (M0 lẻ); 2026-12-02, bước D: 2 test `OPENEYE_PE` thay bằng 1 test phép chặn; S3: `test_sparsity_params.py` vẫn 9 test, nay nhận (1,0); 2026-12-01: 2 test `OPENEYE_PE` trong `test_sim_backend.py`; 2026-11-30: 9 test `test_sparsity_params.py` của bước S1, 5 test `test_sim_backend.py`; 2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
+Hiện tại (2026-12-06): **742 pass, 0 fail** (2026-12-06: `test_channel_widths.py` 72 test của bước V1 (tham số `CHANNEL_CYCLE_WIDTH` / `IACT_BUFFER_ADDR_WIDTH`, độ rộng trường, phép kiểm tra tràn của `pack_registers`); 2026-12-05: `test_sparsity_params.py` 9 → 14 (cả 4 cặp, `SPARSITY_RUNTIME_EN`, `layer_formats`, `model_layer_kind`), #48 trong `test_model_guards.py` và `test_conv_wght_encoding.py` (M0 lẻ); 2026-12-02, bước D: 2 test `OPENEYE_PE` thay bằng 1 test phép chặn; S3: `test_sparsity_params.py` vẫn 9 test, nay nhận (1,0); 2026-12-01: 2 test `OPENEYE_PE` trong `test_sim_backend.py`; 2026-11-30: 9 test `test_sparsity_params.py` của bước S1, 5 test `test_sim_backend.py`; 2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
 fixture `SimpleNamespace` của test (viết ở upstream `08c90ae`) thiếu `output_cycles` (8 test) và `needed_psum_transmissions` (3 test), hai trường
 upstream `23be043` (01/10, trước nền `c4bd562` của `dev`) thêm vào `compare_stream_Dense` / `make_ref`. **Sửa 2026-11-21** (được bạn đồng ý,
 `doc/experiments/2026-11-21_test_dense_output.md`): thêm hai trường; bộ giải mã Dense của testbench sai khi nhiều lượt psum = **#21** (mục 8b), cũng đã sửa. Các file của fork: `test_profile_report.py`, `test_profile_phases.py`, `test_channel_pad.py`, `test_conv_wght_encoding.py`, `test_paper_table3.py`,
@@ -588,7 +588,7 @@ venv/bin/python -m pytest --collect-only -q test/cocotb_fpga/test_conv_const.py 
 xargs -P 8 -I{} sh -c 'venv/bin/python -m pytest -q "{}" | tail -1' < ids.txt
 ```
 
-**Bộ hồi quy RTL đầy đủ hiện tại (2026-11-22 tối): 254 test** = 189 test dưới đây + `test_mnist_layers` mapping 5 channel 2 + `test_stride` 12 + `test_dense_mode` 10 + `test_bias_per_filter` 12 + `test_bug49` 2 + `test_dense_readout` 15 + `test_cluster_columns1` 6 + `test_dense_input` 6; chạy bằng `doc/experiments/2026-11-07_bug41_stride/regression.sh <thư mục>`; kết quả **2026-11-22 tối** (kẹp #50, đệm channel #7, mặt nạ ô đệm #9): **254 = 254 PASS, 0 xfail, 0 FAIL** (`doc/experiments/2026-11-22_bug50_51/round2/regression/`). Kết quả 2026-11-22 sáng (bản sửa #51, phép chặn #50): 246 = 242 PASS + 4 xfail đã biết (`doc/experiments/2026-11-22_bug50_51/regression/`). kết quả **2026-11-21** (bản sửa #21): **240 = 236 PASS + 4 xfail đã biết**, khoảng 2 giờ 45 phút với 6 tiến trình (`doc/experiments/2026-11-21_test_dense_output/regression/`). Kết quả 2026-11-18 (bước 0 của kế hoạch theo layer, commit `ae5665f`, cấu hình mặc định có bảng bias và bản sửa #49): **225 = 221 PASS + 4 xfail đã biết**. Kết quả 2026-11-17 (221 test, trước khi thêm `test_bug49` và 2 ca `_off`): **217 PASS + 4 xfail đã biết**, cả khi chạy mặc định lẫn với `BIAS_PER_FILTER_EN=1` (2026-11-10: 211 test, 207 PASS + 4 xfail). 2026-11-08: 201 test, 197 PASS + 4 xfail. Trước đó (2026-11-04, sau hàng O): 189 test = `test_conv_const` 36, `test_mnist_layers` 27, `test_gemm_layer` 63 (với
+**Bộ hồi quy RTL đầy đủ hiện tại (2026-12-06): 274 test** = 266 test của 2026-12-05 (`doc/experiments/2026-12-05_runtime_sparsity/`) + `test_channel_widths_rtl` 2 + `test_layer_only` 6 (danh sách 23 tệp trong hàm `regression` của `doc/experiments/2026-12-06_v1_widths/verify2.sh`); kết quả **2026-12-06** (bước V1, bản mặc định, Icarus): **274 / 274 PASS** (`doc/experiments/2026-12-06_v1_widths/regression_default/`, 6 test `test_dense_input` chạy lại sau khi sửa phép kiểm tra tràn: `rerun_dense_input/`). Bộ hồi quy 2026-11-22 tối: 254 test = 189 test dưới đây + `test_mnist_layers` mapping 5 channel 2 + `test_stride` 12 + `test_dense_mode` 10 + `test_bias_per_filter` 12 + `test_bug49` 2 + `test_dense_readout` 15 + `test_cluster_columns1` 6 + `test_dense_input` 6; chạy bằng `doc/experiments/2026-11-07_bug41_stride/regression.sh <thư mục>`; kết quả **2026-11-22 tối** (kẹp #50, đệm channel #7, mặt nạ ô đệm #9): **254 = 254 PASS, 0 xfail, 0 FAIL** (`doc/experiments/2026-11-22_bug50_51/round2/regression/`). Kết quả 2026-11-22 sáng (bản sửa #51, phép chặn #50): 246 = 242 PASS + 4 xfail đã biết (`doc/experiments/2026-11-22_bug50_51/regression/`). kết quả **2026-11-21** (bản sửa #21): **240 = 236 PASS + 4 xfail đã biết**, khoảng 2 giờ 45 phút với 6 tiến trình (`doc/experiments/2026-11-21_test_dense_output/regression/`). Kết quả 2026-11-18 (bước 0 của kế hoạch theo layer, commit `ae5665f`, cấu hình mặc định có bảng bias và bản sửa #49): **225 = 221 PASS + 4 xfail đã biết**. Kết quả 2026-11-17 (221 test, trước khi thêm `test_bug49` và 2 ca `_off`): **217 PASS + 4 xfail đã biết**, cả khi chạy mặc định lẫn với `BIAS_PER_FILTER_EN=1` (2026-11-10: 211 test, 207 PASS + 4 xfail). 2026-11-08: 201 test, 197 PASS + 4 xfail. Trước đó (2026-11-04, sau hàng O): 189 test = `test_conv_const` 36, `test_mnist_layers` 27, `test_gemm_layer` 63 (với
 `OPENEYE_SKIP_FC_WRITE_CHECK=1`), `test_pooling` 4, `test_nets` 1, `test_dense_chain` 11, `test_glb_psum2` 7, `test_int8_clamp` 9, `test_empty_pass` 3,
 `test_activation_rtl` 12, `test_real_model` 8 (ReLU ảnh 0, 1 + 3 hàm × 2 ảnh), `test_cluster_rows1` 5, `test_quant_mantissa` 3: **185 PASS + 4 xfail đã biết** (3 channel ×2 #7,
 Conv3 ×2 #9, cả 4 PASS từ 2026-11-22 tối; xfail #17 cũ nay là `test_mnist_conv1_with_padding`, PASS); thêm 2 testbench riêng (bộ lượng tử 2, `activation_table` 3). Khoảng 1 giờ với 6–7 tiến trình song song.
@@ -653,6 +653,23 @@ Biến môi trường:
 
 Khoá bộ nhớ đệm gồm nội dung mọi file RTL và mọi file `.vh` sinh ra, nên sửa RTL hay đổi tham số sẽ tự dựng lại. Gặp X, treo lạ hoặc cần xem sóng thì chạy lại bằng Icarus. Chi tiết và số đo: `doc/experiments/2026-11-30_verilator.md`.
 
+### Chạy từng layer riêng và song song (2026-12-06)
+
+`tools/run_layers.py` chạy mỗi layer của một test `cocotb_fpga` thành một tiến trình riêng (`OPENEYE_LAYER_ONLY=<n>`,
+thư mục `test/.temp/<test id>_layer<n>/`). Các layer trước được tính bằng Python, input của layer n được ghi thẳng vào
+`BUFFER_A`, và kết quả của layer được kiểm như khi chạy cả mạng. Dùng cho:
+- gỡ lỗi một layer: chạy lại riêng layer đó, không phải chạy các layer trước;
+- model sâu: thời gian gần bằng layer chậm nhất cộng phần Python dựng model.
+
+Lần chạy đầy đủ vẫn là tham chiếu, vì chạy riêng bỏ qua bước bàn giao psum → bộ đệm iact trên chip.
+
+```bash
+OPENEYE_SIM=verilator venv/bin/python tools/run_layers.py "test/cocotb_fpga/test_profile.py::test_profile_model[model_mnist_real_c2]" --jobs 6 --profile --compare doc/perf/baseline_2026-11-18/model_mnist_real_c2.json
+OPENEYE_SIM=verilator OPENEYE_LAYER_ONLY=4 venv/bin/python -m pytest -q "test/cocotb_fpga/test_profile.py::test_profile_model[model_mnist_real_c2]"   # chỉ layer 4
+```
+
+Kết quả với MNIST thật: 6/6 PASS. Chu kỳ của mỗi layer bằng lần chạy đầy đủ trừ 3 (layer 0 bằng đúng). Thời gian: 6 layer song song 145 s, so với 124 s cho lần chạy đầy đủ, vì mỗi tiến trình vẫn dựng cả model bằng Python (khoảng 50 s khi 6 tiến trình chạy cùng lúc). Chạy riêng có lợi khi layer mô phỏng lâu hoặc khi gỡ lỗi một layer (`doc/experiments/2026-12-06_v1_widths.md` mục 3).
+
 ### Tái hiện các lỗi và thí nghiệm
 
 | Lỗi / việc | Cách chạy | Nhìn vào đâu |
@@ -715,6 +732,11 @@ Khoá bộ nhớ đệm gồm nội dung mọi file RTL và mọi file `.vh` sin
 | `OPENEYE_LAYER_MODES=<mã>[,<mã>…]` | Mã `IW` (1 = nén, 0 = dense) cho mọi layer hoặc từng layer (`-` cho pooling); mã vượt khả năng phần cứng bị cắt về dense | mã của phần cứng |
 | `STRIDE_ENABLED=0/1` | Có stride trong RTL hay không (tham số `STRIDE_ENABLED` của `OpenEye_FPGA.v`, ghi vào `parameters_FPGA.vh`; mục 5.10). Bằng 0: mạch nhỏ hơn 155 LUT nhưng toolchain từ chối Conv stride > 1 (#41) | **1** (từ 2026-11-09; 0 trước đó) |
 | `BIAS_PER_FILTER_EN=0/1` | Phần cứng có bảng bias hay không (tham số `BIAS_PER_FILTER_EN` của `OpenEye_FPGA.v` / `psum_pipeline.v`, ghi vào `parameters_FPGA.vh`); `1`: Conv2D gửi bias một lần mỗi filter, chip tự ghi lại bộ đệm psum (mục 9 "Gửi bias theo filter"); `0`: phần cứng cũ | **1** (từ 2026-11-17; 0 trước đó) |
+| `CHANNEL_CYCLE_WIDTH=<n>` | Độ rộng bộ đếm lô channel và trường `iact_channel_max_cycles` (tham số `OpenEye_FPGA.v`, `router_configurator.v`, `psum_pipeline.v`, ghi vào `parameters_FPGA.vh`; regmap theo nó). Conv nhận tới 4·(2^n − 1) channel, pooling tới 2^n − 1 channel. Trước 2026-12-06 bộ đếm 5 bit (Conv > 128 channel sai âm thầm, B3) và trường 8 bit (pooling ≥ 256 channel, B4); `doc/experiments/2026-12-06_v1_widths.md` | **10** (8–16) |
+| `IACT_BUFFER_ADDR_WIDTH=<n>` | Độ rộng địa chỉ bộ đệm iact của mỗi `iact_stream_constructor` (2^n word) và của 10 trường địa chỉ của nó (B2, #37). 14: layer như Conv 32 × 32 × 64 (13.056 word), RAM gấp đôi | **13** (13–16) |
+| `OPENEYE_LAYER_ONLY=<n>` | Chỉ mô phỏng layer n: các layer trước tính bằng Python, input của layer n ghi thẳng vào `BUFFER_A` (backdoor), chỉ gửi luồng của layer n, kiểm như lần chạy đầy đủ (`tools/run_layers.py` chạy mọi layer song song) | tắt |
+| `OPENEYE_RUN_TAG=<s>` | Hậu tố của thư mục `test/.temp/<test id><s>/` (để chạy song song cùng một test) | rỗng |
+| `OPENEYE_LAYER_COUNT_ONLY=1` | Chỉ dựng model và ghi `layers.json` (số layer), không mô phỏng (`tools/run_layers.py`) | tắt |
 | `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` | Tránh plugin pytest-rerunfailures mở socket | nên đặt khi chạy trực tiếp |
 
 ## 4. Cấu trúc project
@@ -834,6 +856,7 @@ OpenEye_orig/
 │   └── .temp/                 ☆  Thư mục chạy của từng test (log, header sinh ra, profile.json)
 ├── tools/                     ★  Công cụ của dự án riêng
 │   ├── run_profile.py            Chạy các case đo song song, so sánh với baseline (mục 6)
+│   ├── run_layers.py             Chạy từng layer của một test riêng và song song (OPENEYE_LAYER_ONLY, 2026-12-06)
 │   ├── paper_table3.py        ★  Bảng 3 của paper OpenEye đo bằng profiler, theo từng layer và từng pha (mục 6.14)
 │   ├── lint_check.py, lint_baseline/   Lint theo baseline (mục 9c)
 │   ├── export_vivado.py          Xuất thư mục nguồn + Tcl cho Vivado (mục 6d)
@@ -5223,3 +5246,43 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
     `psum_pipeline.v` vẫn 8 bit (B4).
   - **Ý tưởng nên làm lại trên dev (chờ đồng ý, chỉ testbench / Python):** chế độ mô phỏng một layer riêng
     (`OPENEYE_LAYER_ONLY=<n>`), bộ chạy hồi quy theo tầng `tools/run_regression.py`.
+- **2026-12-06: bước V1 (nới bộ đếm và trường) và mô phỏng từng layer riêng** (bạn đồng ý V1 và yêu cầu làm ý tưởng
+  mô phỏng từng layer của upstream `5a09d85`; `doc/experiments/2026-12-06_v1_widths.md`):
+  - **RTL (5 tệp, chỉ độ rộng):**
+    - tham số mới `CHANNEL_CYCLE_WIDTH` (mặc định 10, cùng tên upstream `b10db82`) cho bộ đếm lô channel
+      `iact_channels_counter` (5 bit, B3), trường `iact_channel_max_cycles` (8 bit) và bộ đếm của `psum_pipeline.v`
+      (8 bit, B4), cùng các cổng của `router_configurator.v`, `iact_stream_constructor.v`, `OpenEye_Parallel.v`;
+    - `IACT_BUFFER_ADDR_WIDTH` thành tham số dựng (mặc định 13 như cũ; 14 cho layer như Conv 32 × 32 × 64, B2).
+  - **Python:** hai biến môi trường cùng tên → `parameters_FPGA.vh` và độ rộng trường trong `regmap.yaml`;
+    `check_iact_buffer` theo `IACT_BUFFER_ADDR_WIDTH` của bản dựng; **phép kiểm tra tràn chung trong
+    `pack_registers`** (mọi trường; 13 trường vô hại được cho qua với điều kiện riêng đọc từ RTL, trong đó
+    `cluster_per_conv_cycle` và `psum_pagu_cs_limit_0..3` thêm sau khi Bảng 3 lộ ra hai trường tràn vô hại mà khảo sát
+    trên nền MNIST không thấy, `iact_size_c` / `psum_size_x` của layer Dense K ≥ 4.096 thêm sau hồi quy G1;
+    `overflow_survey.py`: trên mọi nền test chỉ còn chặn VGG16 ở B1 / B2); chế độ
+    `Conv_Pool_Conv_Out`.
+  - **Mô phỏng từng layer riêng:** `OPENEYE_LAYER_ONLY=<n>` (các layer trước tính bằng Python, input của layer n ghi
+    thẳng vào `BUFFER_A`, chỉ gửi luồng của layer n, kiểm như lần chạy đầy đủ), `OPENEYE_RUN_TAG`,
+    `OPENEYE_LAYER_COUNT_ONLY`; `tools/run_layers.py` chạy mọi layer của một test song song.
+  - **Kiểm:**
+    - ca hệ thống (Verilator, ngẫu nhiên): Conv 256 channel PASS (trước V1: 97 / 128 output sai), Conv 512 channel PASS
+      với bộ đệm 14 bit, pooling 256 channel PASS, Conv 32 × 32 × 64 PASS với bộ đệm 14 bit, `Conv_Pool_Conv` 32 × 32
+      PASS (trường vô hại `psum_pagu_cs_limit_2` 63 → 15 đúng là vô hại); phép kiểm tra từ chối đúng 3 ca vượt giới hạn;
+    - unit 670 → **742** (`test_channel_widths.py` 72); lint 0 cảnh báo mới, 6 cũ hết (bộ đếm 5 bit), baseline `fpga` 431 → 425;
+    - `test_layer_only.py` 6/6 (Conv, MaxPool, Conv sau pool, Dense chạy riêng; đếm layer); thử ngược: ghi 0 hoặc đảo
+      bit thấp khi nạp `BUFFER_A` → 3/3 layer có nạp FAIL;
+    - MNIST thật bằng `tools/run_layers.py` (Verilator, 6 tiến trình): 6/6 layer PASS khi chạy riêng (MaxPool, Conv, FC
+      nhận input nạp thẳng). Chu kỳ = lần chạy đầy đủ − 3 mỗi layer (layer 0 bằng đúng), tổng 220.479 so với 220.494.
+      Thời gian 145 s so với 124 s chạy đầy đủ: với MNIST không nhanh hơn vì phần Python lặp lại ở mọi tiến trình; lợi
+      ích ở model sâu và khi gỡ lỗi một layer;
+    - 12 ca mốc (1,1) và (1,0), Verilator: 12/12 mỗi bộ, 11 ca 0 chu kỳ đổi, ca DMA 32 bit +1 chu kỳ / +1 word (luồng
+      trạng thái 28 → 29 word vì trường channel 10 bit, đúng dự kiến);
+    - Bảng 3 (Verilator): 16/16 PASS, giống hệt lần chạy mặc định gần nhất (S2.5, pe_b) ở cả 16; so với mốc
+      2026-11-18 khác đúng 2 cấu hình cr8_x4 −26 chu kỳ đã biết của pe_b;
+    - hồi quy RTL đầy đủ (Icarus): **274 / 274** (268 ở lần chạy đầu, 6 test `test_dense_input` bị phép kiểm tra chặn
+      nhầm, sửa rồi chạy lại 6/6);
+    - Vivado (ZU7EV, 4 ns, place and route; so với bản mặc định 2026-12-01): V1 mặc định LUT 59.698 → 59.573 (−0,2 %),
+      FF +19, BRAM 188 / URAM 12 / DSP 4 không đổi, WNS +0,046 → **+0,002 ns** (vẫn đạt; đường xấu nhất là dây nối từ
+      bộ đồng bộ reset tới một BRAM, 0 tầng logic); bản `IACT_BUFFER_ADDR_WIDTH=14`: BRAM **206** (+18), WNS +0,042 ns
+      (`doc/synth/2026-12-06_route4ns_v1_zu7ev`, `..._v1_ia14_zu7ev`, `vivado_compare.md`).
+  - **Còn lại cho VGG16-CIFAR:** V2 (#27, pooling input rộng ≤ 4), V3 (nạp weight theo khối, B1), V4 (`QUANT_AMOUNT`
+    512); mỗi bước sửa RTL cần đồng ý trước.

@@ -18,6 +18,9 @@ import math
 import json
 
 import open_eye.open_eye_parameters as oep
+import logging
+
+logger = logging.getLogger("cocotb")
 
 # Context for evaluating expressions in YAML (e.g., "ceil(log2(CLUSTER_ROWS))")
 context = {
@@ -149,6 +152,7 @@ def pack_registers(values, regmap_yaml_path=None):
         raise KeyError(
             "pack_registers: %d key(s) match no register in regmap.yaml: %s. "
             "Check the spelling against the register list." % (len(unknown), ", ".join(unknown)))
+    check_register_overflow(values, transmissions)
     words = [0] * len(transmissions)
     for regs in transmissions:
         for reg in regs:
@@ -156,6 +160,110 @@ def pack_registers(values, regmap_yaml_path=None):
             mask = (1 << reg["width"]) - 1
             words[reg["trans"]] |= (val & mask) << reg["pos"]
     return words
+
+
+# Fields whose value may exceed the field width, because the RTL never uses the bits that are cut off or the cut value
+# has the same effect (doc/experiments/2026-12-06_vgg16_blockers.md section 2 and doc/experiments/2026-12-06_v1_widths.md
+# section 2.2: they overflow on models that run bit-exact, and the RTL was read for each). A field maps to the test
+# its value must pass, given (value, field width, all register values of the layer); every other field must fit.
+def _harmless_iact_channels_per_pe_next_layer(value, width, values):
+    # psum_pipeline / OpenEye_FPGA only compare it with 4 (pooling before Dense: 1,568 at MNIST); a value that wraps
+    # to 4 would take the 4-channel branch, so that one stays an error
+    return (value & ((1 << width) - 1) == 4) == (value == 4)
+
+
+def _cluster_count():
+    params = oep.get_oep(serial=False)
+    return (int(os.environ.get("CLUSTER_ROWS", params.Clusters_Y)) *
+            int(os.environ.get("CLUSTER_COLUMNS", params.Clusters_X)))
+
+
+def _harmless_cluster_per_conv_cycle(value, width, values):
+    # OpenEye_FPGA.v rotates the CLUSTERS-bit mask conv_array_reg by it (x << k | x >> (CLUSTERS - k), a rotation for
+    # 0 <= k <= CLUSTERS): the cut value must rotate by the same amount. CLUSTER_ROWS 1 x CLUSTER_COLUMNS 2 (Table 3):
+    # 4 in 2 bits is 0, both rotate 2 clusters by 0
+    clusters = _cluster_count()
+    cut = value & ((1 << width) - 1)
+    return cut <= clusters and cut % clusters == value % clusters
+
+
+def _harmless_dense_size(value, width, values):
+    # a fully connected layer (never a pooling one); in Conv / Pooling layers the field is the channel count or the
+    # output width and a cut value is an error
+    return bool(values.get("fully_connected_layer")) and not values.get("max_pooling")
+
+
+def _harmless_psum_select_limit(level):
+    # Write-back cluster select of psum_pipeline (SEND_PSUM_TO_IACT, 4-level counter cascade, psum_pipeline.v:971):
+    # at a step of level k the selects take select_k + psum_pagu_cs_inc_k, at the limit of level 3 they return to 0.
+    # With the increments of level k and of the levels above at 0, select_k.. select_3 stay 0, so a step and a wrap of
+    # these levels both give 0 and the limits of levels k..3 have no effect (MNIST and Table 3: limit_2 55..111 with
+    # inc_2 = inc_3 = 0; Table 3 CR 8: limit_3 27 with inc_3 = 0). With one cluster the cascade is not used at all
+    # (CLUSTERS == 1 branch). Otherwise the limit is an error.
+    def harmless(value, width, values):
+        return _cluster_count() == 1 or all(values.get(f"psum_pagu_cs_inc_{k}", 0) == 0 for k in range(level, 4))
+    return harmless
+
+
+HARMLESS_OVERFLOW = {
+    # address step of the iact buffer writer: the sum is taken modulo 2^IACT_BUFFER_ADDR_WIDTH, the address width
+    "iact_write_inc_1": lambda value, width, values: True,
+    # port needed_x_cls_i of OpenEye_Parallel is not used
+    "needed_x_cls_reg": lambda value, width, values: True,
+    # 2^k - 1 enables k clusters; OpenEye_FPGA keeps reg [CLUSTERS-1:0], so a wider mask is "every cluster"
+    "start_param_array": lambda value, width, values: value & (value + 1) == 0,
+    "cluster_per_conv_cycle": _harmless_cluster_per_conv_cycle,
+    "psum_pagu_cs_limit_0": _harmless_psum_select_limit(0),
+    "psum_pagu_cs_limit_1": _harmless_psum_select_limit(1),
+    "psum_pagu_cs_limit_2": _harmless_psum_select_limit(2),
+    "psum_pagu_cs_limit_3": _harmless_psum_select_limit(3),
+    "iact_channels_per_pe_next_layer": _harmless_iact_channels_per_pe_next_layer,
+    # Dense with K >= 4096 (test_dense_input, bit-exact since #50): iact_size_c is read only by the channel wrap of the
+    # convolution branch of the iact converter set-up (OpenEye_FPGA.v:1036, else branch of fully_connected_layer) and
+    # by fc_storage_valid_q, which feeds the unused port fc_storage_valid_i of iact_stream_constructor
+    "iact_size_c": _harmless_dense_size,
+    # psum_size_x: RECEIVE_PSUMS_TO_IACT takes iact_size_x for a fully connected layer (OpenEye_FPGA.v:2384), the
+    # MAXPOOLING states and the pooling ring buffer limit only run for pooling, psum_pipeline.v:833 sets
+    # sending_cluster_rows, which nothing reads
+    "psum_size_x": _harmless_dense_size,
+    # outputs of dma_storage that no RTL reads
+    "wght_cycles_reg": lambda value, width, values: True,
+    "iact_needed_cycles": lambda value, width, values: True,
+}
+
+
+def overflowing_fields(values, transmissions):
+    """Every register value that does not fit its field: (name, value, width, harmless) with harmless True when
+    HARMLESS_OVERFLOW lets it through. Negative values are not overflows (packed as two's complement of the field)."""
+    over = []
+    for regs in transmissions:
+        for reg in regs:
+            value = values.get(reg["name"], 0)
+            if not isinstance(value, int) or value < (1 << reg["width"]):
+                continue
+            harmless = HARMLESS_OVERFLOW.get(reg["name"])
+            over.append((reg["name"], value, reg["width"],
+                         harmless is not None and bool(harmless(value, reg["width"], values))))
+    return over
+
+
+def check_register_overflow(values, transmissions):
+    """Raise when a register value does not fit its field: the packing below keeps only the low bits, so the RTL
+    would get a truncated value and the layer would be wrong without any message (2026-12-06: the 8-bit
+    iact_channel_max_cycles at pooling with 256 channels, doc/experiments/2026-12-06_vgg16_blockers.md).
+    Fields of HARMLESS_OVERFLOW are let through when their test passes. Negative values are packed as before (two's
+    complement of the field)."""
+    errors = []
+    for name, value, width, harmless in overflowing_fields(values, transmissions):
+        if harmless:
+            logger.debug("status field %s = %d exceeds %d bit (known harmless, sent truncated)", name, value, width)
+        else:
+            errors.append(f"{name} = {value} > {(1 << width) - 1} ({width} bit)")
+    if errors:
+        raise NotImplementedError(
+            "status field overflow, the RTL would get a truncated value: " + "; ".join(errors) +
+            ". Build with a wider field (CHANNEL_CYCLE_WIDTH, IACT_BUFFER_ADDR_WIDTH, BUFFER_WIDTH_WGHT ...) or split the "
+            "layer")
 
 
 def unpack_registers(words, regmap_yaml_path=None):

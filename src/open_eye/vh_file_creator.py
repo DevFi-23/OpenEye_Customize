@@ -125,6 +125,8 @@ def create_vh_file(openeye_parameter: object, filename: str = 'parameters.vh',
             txt_file.write(f"parameter TRANSMISSIONS = {TRANSMISSIONS},\n")
             txt_file.write(f"parameter STRIDE_ENABLED = {openeye_parameter.STRIDE_ENABLED},\n")
             txt_file.write(f"parameter BIAS_PER_FILTER_EN = {openeye_parameter.BIAS_PER_FILTER_EN},\n")
+            txt_file.write(f"parameter CHANNEL_CYCLE_WIDTH = {getattr(openeye_parameter, 'CHANNEL_CYCLE_WIDTH', 10)},\n")
+            txt_file.write(f"parameter IACT_BUFFER_ADDR_WIDTH = {getattr(openeye_parameter, 'IACT_BUFFER_ADDR_WIDTH', 13)},\n")
             
     else:
         with open(filename, 'w') as txt_file:

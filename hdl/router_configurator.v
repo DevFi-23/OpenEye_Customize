@@ -100,7 +100,10 @@ module router_configurator #(
     parameter integer FSM_CEIL_IACT_RTR_CCLS = 1,
     parameter integer FSM_CEIL_WGHT_RTR_CCLS = 1,
     parameter integer FSM_CEIL_PSUM_RTR_CCLS = 1,
-    parameter integer fsm_psum_rTR_CCLS_C    = DMA_BITWIDTH - (DMA_BITWIDTH % ROUTER_MODES_PSUM)
+    parameter integer fsm_psum_rTR_CCLS_C    = DMA_BITWIDTH - (DMA_BITWIDTH % ROUTER_MODES_PSUM),
+    // Width of the channel-batch counter and its limit (OpenEye_FPGA.v CHANNEL_CYCLE_WIDTH; the counter input was
+    // $clog2(17) = 5 bits before 2026-12-06, doc/experiments/2026-12-06_vgg16_blockers.md B3)
+    parameter integer CHANNEL_CYCLE_WIDTH    = 10
 ) (
     // Clock and Reset
     input clk_i,
@@ -115,8 +118,8 @@ module router_configurator #(
     input [32-1:0] fsm_cycle_i,
     input [DMA_BITWIDTH-1:0] data_dma_i_reg_i,
     input single_iteration3_i,
-    input [$clog2(16+1)-1:0] iact_channels_counter_i,
-    input [7:0] iact_channel_max_cycles_i,
+    input [CHANNEL_CYCLE_WIDTH-1:0] iact_channels_counter_i,
+    input [CHANNEL_CYCLE_WIDTH-1:0] iact_channel_max_cycles_i,
     input [$clog2(CLUSTER_ROWS+1)-1:0] iact_router_counter_i,
     input [7:0] needed_psum_storage_cycles_i,
     input reset_cycle_i,
@@ -131,7 +134,7 @@ module router_configurator #(
     output reg [7:0] storage_cycles_router_o,
     output reg first_cycle_o,
     output reg [CLUSTERS*NUM_GLB_PSUM-1:0] psum_choose_i_reg_o,
-    output reg [7:0] iact_channels_counter_psum_router_o
+    output reg [CHANNEL_CYCLE_WIDTH-1:0] iact_channels_counter_psum_router_o
 );
 
   // Loop variables

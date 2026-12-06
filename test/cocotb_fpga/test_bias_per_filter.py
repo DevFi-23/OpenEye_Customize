@@ -41,8 +41,7 @@ OFF_CASES = {
 
 
 def bias_lines(request):
-    nodeid = request.node.nodeid.replace("::", "_").replace("/", "_").replace("[", "_").replace("]", "_")
-    log = os.path.join(conv.test_dir, ".temp", nodeid, "cocotb_sim.log")
+    log = os.path.join(conv.sim_dir(request.node.nodeid), "cocotb_sim.log")
     text = open(log, errors="replace").read()
     return re.findall(r"bias per filter (on|off)", text)
 

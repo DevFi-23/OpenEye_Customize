@@ -1,0 +1,208 @@
+## table3_cr1_x2_y3: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `start_param_array` 16383 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 24360 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 195 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+| 2 | Convolution2D | `start_param_array` 255 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 30720 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 55 > 15 (4) -> ok | 0/1/0/0 |
+| 3 | Pooling | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+| 4 | Convolution2D | `start_param_array` 15 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 9216 > 8191 (13) -> ok | 0/1/0/0 |
+
+## table3_cr2_x2_y3: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `start_param_array` 65535 > 15 (4) -> ok, `iact_write_inc_1` 13920 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 111 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `start_param_array` 255 > 15 (4) -> ok, `iact_write_inc_1` 15360 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 27 > 15 (4) -> ok | 0/1/0/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok | 0/1/0/0 |
+
+## table3_cr4_x2_y3: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok, `start_param_array` 65535 > 255 (8) -> ok, `psum_pagu_cs_limit_2` 55 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok | 0/1/0/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok | 4/0/1/0 |
+
+## table3_cr8_x2_y3: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok, `psum_pagu_cs_limit_2` 27 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok | 8/0/1/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok | 4/1/0/0 |
+
+## table3_cr1_x4_y3: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `start_param_array` 255 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 20880 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 111 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+| 2 | Convolution2D | `start_param_array` 15 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 23040 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 27 > 15 (4) -> ok | 0/1/0/0 |
+| 3 | Pooling | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+| 4 | Convolution2D | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | 0/1/0/0 |
+
+## table3_cr2_x4_y3: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `start_param_array` 255 > 15 (4) -> ok, `iact_write_inc_1` 10440 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 55 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 11520 > 8191 (13) -> ok | 0/1/0/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok | 2/0/1/0 |
+
+## table3_cr4_x4_y3: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok, `psum_pagu_cs_limit_2` 27 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok, `iact_write_inc_1` 11520 > 8191 (13) -> ok | 4/0/1/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok | 2/1/0/0 |
+
+## table3_cr8_x4_y3: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok, `psum_pagu_cs_limit_3` 27 > 15 (4) -> ok | 8/0/1/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok, `iact_write_inc_1` 11520 > 8191 (13) -> ok | 4/1/0/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok | 2/1/0/8 |
+
+## table3_cr1_x2_y4: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `start_param_array` 16383 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 24360 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 195 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+| 2 | Convolution2D | `start_param_array` 255 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 30720 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 55 > 15 (4) -> ok | 0/1/0/0 |
+| 3 | Pooling | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+| 4 | Convolution2D | `start_param_array` 15 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 9216 > 8191 (13) -> ok | 0/1/0/0 |
+
+## table3_cr2_x2_y4: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `start_param_array` 65535 > 15 (4) -> ok, `iact_write_inc_1` 13920 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 111 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `start_param_array` 255 > 15 (4) -> ok, `iact_write_inc_1` 15360 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 27 > 15 (4) -> ok | 0/1/0/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok | 0/1/0/0 |
+
+## table3_cr4_x2_y4: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok, `start_param_array` 65535 > 255 (8) -> ok, `psum_pagu_cs_limit_2` 55 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok | 0/1/0/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok | 4/0/1/0 |
+
+## table3_cr8_x2_y4: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok, `psum_pagu_cs_limit_2` 27 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok | 8/0/1/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok | 4/1/0/0 |
+
+## table3_cr1_x4_y4: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `start_param_array` 255 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 20880 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 111 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+| 2 | Convolution2D | `start_param_array` 15 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 23040 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 27 > 15 (4) -> ok | 0/1/0/0 |
+| 3 | Pooling | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+| 4 | Convolution2D | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | 0/1/0/0 |
+
+## table3_cr2_x4_y4: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `start_param_array` 255 > 15 (4) -> ok, `iact_write_inc_1` 10440 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 55 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 11520 > 8191 (13) -> ok | 0/1/0/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok | 2/0/1/0 |
+
+## table3_cr4_x4_y4: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok, `psum_pagu_cs_limit_2` 27 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok, `iact_write_inc_1` 11520 > 8191 (13) -> ok | 4/0/1/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 8 > 3 (2) -> ok | 2/1/0/0 |
+
+## table3_cr8_x4_y4: paper_mnist (QUANT_AMOUNT 32)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok, `psum_pagu_cs_limit_3` 27 > 15 (4) -> ok | 8/0/1/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok, `iact_write_inc_1` 11520 > 8191 (13) -> ok | 4/1/0/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 16 > 3 (2) -> ok | 2/1/0/8 |
+
+## mnist_cr2_cc2: mnist_real_c2 (QUANT_AMOUNT 64)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `start_param_array` 255 > 15 (4) -> ok, `iact_write_inc_1` 10440 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 55 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 23040 > 8191 (13) -> ok | 0/1/0/0 |
+| 3 | Pooling | - | ?/?/?/? |
+| 4 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 13824 > 8191 (13) -> ok | 2/0/1/0 |
+
+## mnist_cr2_cc2: mnist_simple (QUANT_AMOUNT 64)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `start_param_array` 255 > 15 (4) -> ok, `iact_write_inc_1` 10440 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 55 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | - | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 23040 > 8191 (13) -> ok | 0/1/0/0 |
+| 3 | Pooling | `iact_channels_per_pe_next_layer` 1568 > 15 (4) -> ok | ?/?/?/? |
+
+## cr1_cc2: mnist_simple (QUANT_AMOUNT 64)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `start_param_array` 255 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 20880 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 111 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+| 2 | Convolution2D | `start_param_array` 15 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 46080 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 27 > 15 (4) -> ok | 0/1/0/0 |
+| 3 | Pooling | `iact_channels_per_pe_next_layer` 3136 > 15 (4) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+
+## cr2_cc1: mnist_simple (QUANT_AMOUNT 64)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 2 > 1 (1) -> ok, `start_param_array` 255 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 20880 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 111 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Pooling | `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+| 2 | Convolution2D | `needed_x_cls_reg` 2 > 1 (1) -> ok, `start_param_array` 15 > 3 (2) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok, `iact_write_inc_1` 46080 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 27 > 15 (4) -> ok | 0/1/0/0 |
+| 3 | Pooling | `iact_channels_per_pe_next_layer` 1568 > 15 (4) -> ok, `cluster_per_conv_cycle` 4 > 3 (2) -> ok | ?/?/?/? |
+
+## cr1_cc1: mnist_simple (QUANT_AMOUNT 64)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `start_param_array` 127 > 1 (1) -> ok, `cluster_per_conv_cycle` 4 > 1 (1) -> ok, `iact_write_inc_1` 26100 > 8191 (13) -> ok, `psum_pagu_cs_limit_1` 195 > 15 (4) -> ok | 0/0/0/0 |
+| 1 | Pooling | `cluster_per_conv_cycle` 4 > 1 (1) -> ok | ?/?/?/? |
+| 2 | Convolution2D | `start_param_array` 15 > 1 (1) -> ok, `cluster_per_conv_cycle` 4 > 1 (1) -> ok, `iact_write_inc_1` 69120 > 8191 (13) -> ok, `psum_pagu_cs_limit_1` 55 > 15 (4) -> ok | 0/0/0/0 |
+| 3 | Pooling | `iact_channels_per_pe_next_layer` 3136 > 15 (4) -> ok, `cluster_per_conv_cycle` 4 > 1 (1) -> ok | ?/?/?/? |
+
+## vgg16_cifar_cr2_cc2: vgg16_cifar (QUANT_AMOUNT 512)
+| # | layer | overflowing fields: value > max (width) -> guard | psum_pagu_cs_inc_0..3 |
+|---:|---|---|---|
+| 0 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `start_param_array` 255 > 15 (4) -> ok, `iact_write_inc_1` 26928 > 8191 (13) -> ok, `psum_pagu_cs_limit_2` 63 > 15 (4) -> ok | 0/1/0/0 |
+| 1 | Convolution2D | `iact_needed_cycles` 2048 > 2047 (11) -> ok, `needed_x_cls_reg` 4 > 3 (2) -> ok, `start_param_array` 255 > 15 (4) -> ok, `iact_buffer_words_per_write` 13056 > 8191 (13) -> **ERROR**, `iact_write_limit_0` 13055 > 8191 (13) -> **ERROR**, `iact_write_inc_1` 430848 > 8191 (13) -> ok, `iact_write_inc_2` 13056 > 8191 (13) -> **ERROR**, `psum_pagu_cs_limit_2` 63 > 15 (4) -> ok | 0/1/0/0 |
+| 2 | Pooling | - | ?/?/?/? |
+| 3 | Convolution2D | `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 58752 > 8191 (13) -> ok | 0/1/0/0 |
+| 4 | Convolution2D | `wght_cycles_reg` 256 > 255 (8) -> ok, `trans_cycles_wght` 122880 > 65535 (16) -> **ERROR**, `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 117504 > 8191 (13) -> ok | 0/1/0/0 |
+| 5 | Pooling | - | ?/?/?/? |
+| 6 | Convolution2D | `wght_cycles_reg` 256 > 255 (8) -> ok, `trans_cycles_wght` 122880 > 65535 (16) -> **ERROR**, `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 34560 > 8191 (13) -> ok | 2/0/1/0 |
+| 7 | Convolution2D | `wght_cycles_reg` 512 > 255 (8) -> ok, `trans_cycles_wght` 245760 > 65535 (16) -> **ERROR**, `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 69120 > 8191 (13) -> ok | 2/0/1/0 |
+| 8 | Convolution2D | `wght_cycles_reg` 512 > 255 (8) -> ok, `trans_cycles_wght` 245760 > 65535 (16) -> **ERROR**, `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 69120 > 8191 (13) -> ok | 2/0/1/0 |
+| 9 | Pooling | - | ?/?/?/? |
+| 10 | Convolution2D | `wght_cycles_reg` 512 > 255 (8) -> ok, `trans_cycles_wght` 245760 > 65535 (16) -> **ERROR**, `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 23040 > 8191 (13) -> ok | 1/0/0/0 |
+| 11 | Convolution2D | `wght_cycles_reg` 1024 > 255 (8) -> ok, `trans_cycles_wght` 491520 > 65535 (16) -> **ERROR**, `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_buffer_words_per_write` 9216 > 8191 (13) -> **ERROR**, `iact_write_limit_0` 9215 > 8191 (13) -> **ERROR**, `iact_write_inc_1` 46080 > 8191 (13) -> ok, `iact_write_inc_2` 9216 > 8191 (13) -> **ERROR** | 1/0/0/0 |
+| 12 | Convolution2D | `wght_cycles_reg` 1024 > 255 (8) -> ok, `trans_cycles_wght` 491520 > 65535 (16) -> **ERROR**, `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_buffer_words_per_write` 9216 > 8191 (13) -> **ERROR**, `iact_write_limit_0` 9215 > 8191 (13) -> **ERROR**, `iact_write_inc_1` 46080 > 8191 (13) -> ok, `iact_write_inc_2` 9216 > 8191 (13) -> **ERROR** | 1/0/0/0 |
+| 13 | Pooling | - | ?/?/?/? |
+| 14 | Convolution2D | `wght_cycles_reg` 1024 > 255 (8) -> ok, `trans_cycles_wght` 491520 > 65535 (16) -> **ERROR**, `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 18432 > 8191 (13) -> ok | 1/0/0/0 |
+| 15 | Convolution2D | `wght_cycles_reg` 1024 > 255 (8) -> ok, `trans_cycles_wght` 491520 > 65535 (16) -> **ERROR**, `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 18432 > 8191 (13) -> ok | 1/0/0/0 |
+| 16 | Convolution2D | `wght_cycles_reg` 1024 > 255 (8) -> ok, `trans_cycles_wght` 491520 > 65535 (16) -> **ERROR**, `needed_x_cls_reg` 4 > 3 (2) -> ok, `iact_write_inc_1` 18432 > 8191 (13) -> ok | 1/0/0/0 |
+| 17 | Pooling | `iact_channels_per_pe_next_layer` 256 > 15 (4) -> ok | ?/?/?/? |
+
+fields the guard refuses: 19 (expected: only the VGG16 layers that do not fit, B1-B4)

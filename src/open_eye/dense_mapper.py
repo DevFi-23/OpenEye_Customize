@@ -136,7 +136,7 @@ class DenseMapper(LayerMapper):
             # (doc/experiments/2026-11-21_test_dense_output.md)
             check_dense_input(layer_params, params)
             check_wght_buffer(params, len(self.WghtStreamCreator.get_wght_stream()), str(layer_params.layer_name))
-            check_iact_buffer(layer_params)
+            check_iact_buffer(layer_params, params)
             words = pack_registers({
             "wght_cycles_reg": 1,
             "stride_x": layer_params.strideX,

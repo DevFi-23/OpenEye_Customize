@@ -141,6 +141,14 @@ module OpenEye_FPGA #(
       parameter TRANS_BITWIDTH_WGHT = 8,
       parameter STRIDE_ENABLED = 1,  // 1: use each layer's stride_x/y_reg; 0: stride tied to 1 (smaller). 1 since 2026-11-09
       parameter BIAS_PER_FILTER_EN = 1,  // 1: Conv bias sent once per filter, psum buffer rewritten on chip (psum_pipeline); 1 since 2026-11-17
+      // Width of the channel-batch counters and of the status field iact_channel_max_cycles (Conv: channels / 4,
+      // pooling: channels). 10 bit: Conv up to 4,092 input channels, pooling up to 1,023 channels. The counter was
+      // 5 bits (Conv above 128 channels silently wrong) and the field 8 (pooling from 256 channels):
+      // doc/experiments/2026-12-06_vgg16_blockers.md B3 / B4. Same name as upstream (b10db82).
+      parameter CHANNEL_CYCLE_WIDTH = 10,
+      // Address width of the iact layer buffer of every iact_stream_constructor (2^13 = 8,192 words; 14 doubles
+      // its RAM, about +5 RAMB36 per cluster, for layers like 32 x 32 x 64, B2 of the same document).
+      parameter IACT_BUFFER_ADDR_WIDTH = 13,
   `else
     `include "parameters_FPGA.vh"
       // Defaultvalues
@@ -242,10 +250,10 @@ module OpenEye_FPGA #(
     localparam FINAL_DATA_IACT_BITWIDTH = IACT_SPARSITY_EN ? 4 + DATA_IACT_BITWIDTH : DATA_IACT_BITWIDTH,
     localparam FINAL_DATA_WGHT_BITWIDTH = WGHT_SPARSITY_EN ? 4 + DATA_WGHT_BITWIDTH : DATA_WGHT_BITWIDTH,
 
-    // Address width of the iact layer buffer of every iact_stream_constructor (8,192 words). The buffer fields of
-    // the status stream (words per write, read / write address increments) have this width: they were 12 bits, so a
-    // layer that writes 4,096 words per pass got 0 (bug #37: conv 14 x 14 x 32 at CLUSTER_ROWS 1, CLUSTER_COLUMNS 2).
-    localparam integer IACT_BUFFER_ADDR_WIDTH = 13,
+    // IACT_BUFFER_ADDR_WIDTH (a parameter since 2026-12-06, parameters_FPGA.vh): address width of the iact layer
+    // buffer of every iact_stream_constructor. The buffer fields of the status stream (words per write, read / write
+    // address increments) have this width: they were 12 bits, so a layer that writes 4,096 words per pass got 0
+    // (bug #37: conv 14 x 14 x 32 at CLUSTER_ROWS 1, CLUSTER_COLUMNS 2).
     localparam integer IACT_RAM_CELLS_VALUES_PER_WORD = 8,
     localparam integer IACT_RAM_CELLS_WORD_BITWIDTH = DATA_IACT_BITWIDTH * IACT_RAM_CELLS_VALUES_PER_WORD,
     localparam integer WGHT_RAM_CELLS_WORD_BITWIDTH = FINAL_DATA_WGHT_BITWIDTH * PARALLEL_MACS * NUM_GLB_WGHT,
@@ -563,8 +571,8 @@ reg [1023:0] fst_path;
   wire [ 1:0] channel_div_trans;
   wire [ 3:0] iact_channels_per_pe;             // Channels assigned to one PE (from dma_storage).
   wire [ 3:0] iact_channels_per_pe_next_layer;  // Channel count for the next layer (from dma_storage); used when routing psums back as iact.
-  reg  [ 4:0] iact_channels_counter;             // Counts which channel batch [0..iact_channel_max_cycles-1] is currently being processed.
-  wire [ 7:0] iact_channel_max_cycles;          // Total number of channel batches per layer pass (from dma_storage).
+  reg  [CHANNEL_CYCLE_WIDTH-1:0] iact_channels_counter;    // Counts which channel batch [0..iact_channel_max_cycles-1] is currently being processed (was 5 bits: B3, 2026-12-06).
+  wire [CHANNEL_CYCLE_WIDTH-1:0] iact_channel_max_cycles; // Total number of channel batches per layer pass (from dma_storage; Conv channels / 4, pooling channels).
   wire [10:0] iact_needed_cycles;               // Number of iact streaming cycles for one spatial position (from dma_storage).
   wire [15:0] psum_x_all_cluster;               // Psum X with multiple channels counting seperate
   wire [ 3:0] iact_x_per_cluster;
@@ -663,7 +671,7 @@ reg [1023:0] fst_path;
   wire [7:0] storage_cycles_router;      // Psum router shift cycle counter from router_configurator.
   wire first_cycle;                      // First compute iteration flag from router_configurator.
   wire [CLUSTERS*NUM_GLB_PSUM-1:0] psum_choose_i_reg;         // Source-select bus for psum routing (from router_configurator).
-  wire [7:0] iact_channels_counter_psum_router; // Local channel counter copy from router_configurator.
+  wire [CHANNEL_CYCLE_WIDTH-1:0] iact_channels_counter_psum_router; // Local channel counter copy from router_configurator.
 
   // Weight data path: wght_buffer read data flows directly to OpenEye_Parallel.
   wire [TRANS_BITWIDTH_WGHT*CLUSTERS*NUM_GLB_WGHT-1:0] wght_data_i_w;
@@ -2748,6 +2756,7 @@ end
       .DATA_PSUM_BITWIDTH(DATA_PSUM_BITWIDTH),
       .PSUM_PER_PE(PSUM_PER_PE),
       .PSUM_CYCLES_ONE_WORD_ALL_CELLS(PSUM_CYCLES_ONE_WORD_ALL_CELLS),
+      .CHANNEL_CYCLE_WIDTH(CHANNEL_CYCLE_WIDTH),
       .PSUM_OUTPUT_WORDS(PSUM_OUTPUT_WORDS),
       .BIAS_PER_FILTER_EN(BIAS_PER_FILTER_EN)
   ) psum_pipeline_inst (
@@ -3014,7 +3023,8 @@ end
             .DATA_IACT_OVERHEAD(DATA_IACT_OVERHEAD),
             .RAM_CELLS         (IACT_RAM_CELLS),
             .WORD_BITWIDTH     (TRANS_BITWIDTH_IACT * NUM_GLB_IACT),
-            .ADDRWIDTH         (IACT_BUFFER_ADDR_WIDTH)
+            .ADDRWIDTH         (IACT_BUFFER_ADDR_WIDTH),
+            .CHANNEL_CYCLE_WIDTH(CHANNEL_CYCLE_WIDTH)
         ) iact_stream_constructor (
             .clk_i                       (clk_i),
             .rst_ni                      (rst_n),
@@ -3326,7 +3336,8 @@ end
         .FSM_CEIL_IACT_RTR_CCLS(FSM_CEIL_IACT_RTR_CCLS),
         .FSM_CEIL_WGHT_RTR_CCLS(FSM_CEIL_WGHT_RTR_CCLS),
         .FSM_CEIL_PSUM_RTR_CCLS(FSM_CEIL_PSUM_RTR_CCLS),
-        .fsm_psum_rTR_CCLS_C   (fsm_psum_rTR_CCLS_C)
+        .fsm_psum_rTR_CCLS_C   (fsm_psum_rTR_CCLS_C),
+        .CHANNEL_CYCLE_WIDTH   (CHANNEL_CYCLE_WIDTH)
     ) router_configurator_inst (
         .clk_i                        (clk_i),
         .rst_n                        (rst_n),
@@ -3374,6 +3385,7 @@ end
     // -------------------------------------------------------------------
     OpenEye_Parallel #(
         .IS_TOPLEVEL(0),
+        .CHANNEL_CYCLE_WIDTH(CHANNEL_CYCLE_WIDTH),
         .SERIAL     (SERIAL),
         .SPARSITY_EN(SPARSITY_EN),
         .IACT_SPARSITY_EN(IACT_SPARSITY_EN),

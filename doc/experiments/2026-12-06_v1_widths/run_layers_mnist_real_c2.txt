@@ -1,0 +1,33 @@
+test/cocotb_fpga/test_profile.py::test_profile_model[model_mnist_real_c2]: 6 layers
+layer 1: PASS (92 s) ========================= 1 passed in 91.54s (0:01:31) =========================
+layer 0: PASS (107 s) ======================== 1 passed in 107.03s (0:01:47) =========================
+layer 3: PASS (108 s) ======================== 1 passed in 107.91s (0:01:47) =========================
+layer 5: PASS (116 s) ======================== 1 passed in 115.77s (0:01:55) =========================
+layer 4: PASS (131 s) ======================== 1 passed in 130.69s (0:02:10) =========================
+layer 2: PASS (145 s) ======================== 1 passed in 144.27s (0:02:24) =========================
+
+| layer | result | wall s | cycles | log |
+|---:|---|---:|---:|---|
+| 0 | PASS | 107 | - | test/.temp/run_layers_logs/layer0.log |
+| 1 | PASS | 92 | - | test/.temp/run_layers_logs/layer1.log |
+| 2 | PASS | 145 | - | test/.temp/run_layers_logs/layer2.log |
+| 3 | PASS | 108 | - | test/.temp/run_layers_logs/layer3.log |
+| 4 | PASS | 131 | - | test/.temp/run_layers_logs/layer4.log |
+| 5 | PASS | 116 | 14013 | test/.temp/run_layers_logs/layer5.log |
+
+6 layers, 6 passed; wall 145 s (sum of the layer runs 700 s, 6 at a time)
+wall 292.76 s, maxrss 881288 KB
+
+Cycles recomputed from the profile.json of the runs above with the corrected tools/run_layers.layer_cycles
+(the run above read total_cycles, 0 for a layer without output words), next to the full run
+doc/perf/baseline_2026-11-18/model_mnist_real_c2.json:
+
+| layer | isolated | full run | difference |
+|---:|---:|---:|---:|
+| 0 | 22136 | 22136 | +0 |
+| 1 | 5210 | 5213 | -3 |
+| 2 | 113220 | 113223 | -3 |
+| 3 | 2858 | 2861 | -3 |
+| 4 | 63042 | 63045 | -3 |
+| 5 | 14013 | 14016 | -3 |
+| sum | 220479 | 220494 | -15 |

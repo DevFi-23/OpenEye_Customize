@@ -30,7 +30,10 @@ module psum_pipeline #(
     // 1: a Conv layer may send its bias once per filter (status bit bias_per_filter); the psum buffer is then
     // rewritten from a bias table while the main FSM goes on (doc/experiments/2026-11-17_bias_per_filter.md).
     // 0: only the old per-output bias stream, no table (the hardware of before 2026-11-17). Default 1 since 2026-11-17.
-    parameter BIAS_PER_FILTER_EN = 1
+    parameter BIAS_PER_FILTER_EN = 1,
+    // Width of iact_channel_max_cycles and of its counter (OpenEye_FPGA.v CHANNEL_CYCLE_WIDTH): 8 bits before
+    // 2026-12-06, so pooling with 256 or more channels counted wrong (doc/experiments/2026-12-06_vgg16_blockers.md B4)
+    parameter CHANNEL_CYCLE_WIDTH = 10
 ) (
     input wire clk_i,
     input wire rst_n,
@@ -57,7 +60,7 @@ module psum_pipeline #(
     input wire [7:0] needed_wght_cycles,
     input wire [$clog2(CLUSTER_ROWS+1)-1:0] needed_y_cls_reg,
     input wire [7:0] needed_psum_storage_cycles_reg,
-    input wire [7:0] iact_channel_max_cycles,
+    input wire [CHANNEL_CYCLE_WIDTH-1:0] iact_channel_max_cycles,
     input wire [3:0] iact_channels_per_pe_next_layer,
     input wire [5:0] filters,
     input wire [11:0] psum_x_with_add_up,
@@ -170,7 +173,7 @@ module psum_pipeline #(
   reg [11:0] psum_cycle_addr_2;
   reg [11:0] psum_cycle_addr_3;
   reg [11:0] psum_cycle_addr_4;
-  reg [7:0] iact_channel_counter_reg;
+  reg [CHANNEL_CYCLE_WIDTH-1:0] iact_channel_counter_reg;
   reg [17:0] finished_cycles_psum;
   reg [BUFFER_WIDTH-1:0] psum_buffer_addr_storage;
   reg [BUFFER_WIDTH-1:0] psum_buffer_addr_array [CLUSTER_COLUMNS-1:0][CLUSTER_ROWS-1:0][((NUM_GLB_PSUM+1)/2)-1:0];

@@ -51,7 +51,10 @@ registers:
   - {name: choose_iact_buffer_input, width: ceil(log2(int(BRANCHES)))}
   - {name: iact_channels_per_pe_next_layer, width: 4}
   - {name: needed_psum_storage_cycles_reg, width: 8}
-  - {name: iact_channel_max_cycles, width: 8}
+  # Conv: channels / 4 batches, pooling: channels; CHANNEL_CYCLE_WIDTH (10) since 2026-12-06, was 8 (pooling from 256
+  # channels wrong, doc/experiments/2026-12-06_vgg16_blockers.md B4). Status words unchanged at DMA 64 / 128 bit;
+  # at DMA 32 bit (no platform of the fork) some configurations need 29 words instead of 28.
+  - {name: iact_channel_max_cycles, width: int(CHANNEL_CYCLE_WIDTH)}
   - {name: input_activations, width: 5}
   - {name: filters, width: 6}
   - {name: needed_x_cls_reg, width: ceil(log2(int(CLUSTER_COLUMNS)+1))}
@@ -74,7 +77,7 @@ registers:
   - {name: cluster_per_conv_cycle, width: ceil(log2((int(CLUSTER_ROWS)*int(CLUSTER_COLUMNS))+1))}
   - {name: iact_converter_max_cycles, width: 8}
   - {name: iact_x_pos_inc, width: 12}
-  - {name: iact_buffer_words_per_write, width: 13}   # = IACT_BUFFER_ADDR_WIDTH of OpenEye_FPGA.v, as the iact_read_inc_*, iact_write_limit_0, iact_write_inc_* (bug #37)
+  - {name: iact_buffer_words_per_write, width: int(IACT_BUFFER_ADDR_WIDTH)}   # IACT_BUFFER_ADDR_WIDTH of OpenEye_FPGA.v (13, a build parameter since 2026-12-06), as the iact_read_inc_*, iact_write_limit_0, iact_write_inc_* (bug #37)
   - {name: iact_words_per_compute, width: 8}
   - {name: pooling_mode, width: 1}
   - {name: gemm_mode, width: 1}
@@ -86,23 +89,23 @@ registers:
   - {name: iact_read_limit_2, width: 8}
   - {name: iact_read_limit_3, width: 8}
   - {name: iact_read_limit_4, width: 8}
-  - {name: iact_read_inc_0, width: 13}
-  - {name: iact_read_inc_1, width: 13}
-  - {name: iact_read_inc_2, width: 13}
-  - {name: iact_read_inc_3, width: 13}
+  - {name: iact_read_inc_0, width: int(IACT_BUFFER_ADDR_WIDTH)}
+  - {name: iact_read_inc_1, width: int(IACT_BUFFER_ADDR_WIDTH)}
+  - {name: iact_read_inc_2, width: int(IACT_BUFFER_ADDR_WIDTH)}
+  - {name: iact_read_inc_3, width: int(IACT_BUFFER_ADDR_WIDTH)}
   - {name: act_keep_table, width: 1}    # activation table mode: keep the previous layer's table (in a gap)
   # Formats per layer on hardware built with SPARSITY_RUNTIME_EN = 1 (doc/experiments/2026-12-05_runtime_sparsity.md):
   # 1 runs the layer with dense activations / dense 8-bit weights although the build can read the sparse format;
   # ignored otherwise. In a gap of every configuration (status word count unchanged).
   - {name: layer_iact_dense, width: 1}
   - {name: layer_wght_dense, width: 1}
-  - {name: iact_read_inc_4, width: 13}
-  - {name: iact_write_limit_0, width: 13}
+  - {name: iact_read_inc_4, width: int(IACT_BUFFER_ADDR_WIDTH)}
+  - {name: iact_write_limit_0, width: int(IACT_BUFFER_ADDR_WIDTH)}
   - {name: iact_write_limit_1, width: 8}
   - {name: iact_write_limit_2, width: 8}
-  - {name: iact_write_inc_0, width: 13}
-  - {name: iact_write_inc_1, width: 13}
-  - {name: iact_write_inc_2, width: 13}
+  - {name: iact_write_inc_0, width: int(IACT_BUFFER_ADDR_WIDTH)}
+  - {name: iact_write_inc_1, width: int(IACT_BUFFER_ADDR_WIDTH)}
+  - {name: iact_write_inc_2, width: int(IACT_BUFFER_ADDR_WIDTH)}
   - {name: pagu_wght_limit, width: 10}
   - {name: psum_pagu_cs_limit_0, width: 4}
   - {name: psum_pagu_cs_limit_1, width: 4}

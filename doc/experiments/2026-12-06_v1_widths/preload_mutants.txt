@@ -1,0 +1,14 @@
+Preload mutants of rtl_test_utils.preload_iact_storage (2026-12-06; the file was restored after the runs).
+Command: OPENEYE_SIM=verilator pytest test/cocotb_fpga/test_layer_only.py -k 'conv_pool_conv_layer1 or conv_pool_conv_layer2 or conv_dense_layer1'
+mutant a: every preloaded word written as 0; mutant b: the low bit of every word flipped. Mutated lines and results:
+
+    for index, word in items:
+        _ = dut.BUFFER_A[index % oep.IACT_RAM_CELLS].iact_layer_buffer.impl.mem[
+            half_offset + index // oep.IACT_RAM_CELLS].value = dut.BUFFER_A[0].iact_layer_buffer.impl.mem[0].value if False else None or 0
+    logger.info("Isolated layer: %d words of the %s input written into BUFFER_A (half offset %d)",
+mutant a: ======================= 3 failed, 3 deselected in 23.53s =======================
+    for index, word in items:
+        dut.BUFFER_A[index % oep.IACT_RAM_CELLS].iact_layer_buffer.impl.mem[
+            half_offset + index // oep.IACT_RAM_CELLS].value = int(word) ^ 1
+    logger.info("Isolated layer: %d words of the %s input written into BUFFER_A (half offset %d)",
+mutant b: ======================= 3 failed, 3 deselected in 23.91s =======================

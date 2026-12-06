@@ -1,0 +1,14 @@
+2026-12-06 16:55:20 start at 0c9c0cb VGG16-CIFAR blockers B1-B6 (B3 confirmed by simulation) and upstream 0c5c303..1df5577 review + working tree
+2026-12-06 17:03:06 P1_default: exit 0 (12 PASS, 0 FAIL)
+2026-12-06 17:03:06 P1 cases with a cycle change: 1
+2026-12-06 17:15:03 P2_fixed10: exit 0 (12 PASS, 0 FAIL)
+2026-12-06 17:15:03 P2 cases with a cycle change: 1
+2026-12-06 18:16:27 verify2 (T1, G1 after the guard fix) at 0c9c0cb + working tree
+2026-12-06 18:50:03 T1 Table 3 default: 16 PASS; vs S2.5 pe_b: identical 16, different 0, missing 0 (of 16); vs 2026-11-18: identical 14, different 2, missing 0 (of 16)
+2026-12-06 22:11:33 G1 regression default: 274 run, 268 passed, 6 other
+2026-12-06 22:11:33 verify2 done (Vivado: vivado_v1.sh, alone)
+2026-12-06 22:26:16 G1b test_dense_input after the Dense guard fix: 6 run, 6 passed, 0 other
+2026-12-06 22:26:39 vivado_v1 at 0c9c0cb + working tree
+2026-12-06 22:49:40 V v1_2026-12-06: exit 0, 23 min, 1 critical, 0 errors; OPENEYE_RESULT post-synthesis part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.209 ns  fmax~263.8 MHz OPENEYE_RESULT post-route part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.002 ns  fmax~250.1 MHz 
+2026-12-06 23:13:31 V v1ia14_2026-12-06: exit 0, 23 min, 1 critical, 0 errors; OPENEYE_RESULT post-synthesis part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.237 ns  fmax~265.7 MHz OPENEYE_RESULT post-route part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.042 ns  fmax~252.7 MHz 
+2026-12-06 23:13:31 vivado done (compare: vivado_compare.md)

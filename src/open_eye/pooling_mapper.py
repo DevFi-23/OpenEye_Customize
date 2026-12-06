@@ -120,7 +120,7 @@ class PoolingMapper(LayerMapper):
         from open_eye.generator import pack_registers
         from open_eye.layer_parameters import check_iact_buffer, check_pooling_geometry
         check_pooling_geometry(layer_params)   # 2 x 2 windows, stride 2, no padding, input wider than 4 (bug #27)
-        check_iact_buffer(layer_params)   # a pass must fit the iact buffer (bug #37)
+        check_iact_buffer(layer_params, params)   # a pass must fit the iact buffer (bug #37)
         words = pack_registers({
         "wght_cycles_reg": layer_params.needed_wght_transmissions,
         "stride_x": layer_params.strideX,

@@ -76,8 +76,7 @@ MNIST_LAYERS = {
 
 def _sim_dir(request):
     """Simulation directory _run_conv_const uses for this test."""
-    nodeid = request.node.nodeid.replace("::", "_").replace("/", "_").replace("[", "_").replace("]", "_")
-    return os.path.join(test_dir, ".temp", nodeid)
+    return conv.sim_dir(request.node.nodeid)
 
 
 def _verify_independently(request):

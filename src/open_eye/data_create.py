@@ -158,6 +158,13 @@ def create_layer(layer_mode, filters, kernelsize_x, kernelsize_y, inputsize_x, i
             model.add(tf.keras.layers.Conv2D(filters, (kernelsize_x, kernelsize_y), padding="same", input_shape=(inputsize_x, inputsize_y, channels), strides = strides))
             model.add(tf.keras.layers.MaxPooling2D(pool_size = (2, 2), strides=(2, 2), padding="valid"))
             model.add(tf.keras.layers.Conv2D(filters, (kernelsize_x, kernelsize_y), padding="same", input_shape=(math.ceil(inputsize_x/2), math.ceil(inputsize_y/2), filters), strides = strides))
+        case "Conv_Pool_Conv_Out":
+            # As Conv_Pool_Conv, the last convolution with outputsize filters (OUTPUT_SIZE): many channels through the
+            # pooling (e.g. 256, CHANNEL_CYCLE_WIDTH, doc/experiments/2026-12-06_vgg16_blockers.md B3 / B4) without the
+            # weights of a wide second layer (bug #29)
+            model.add(tf.keras.layers.Conv2D(filters, (kernelsize_x, kernelsize_y), padding="same", input_shape=(inputsize_x, inputsize_y, channels), strides = strides))
+            model.add(tf.keras.layers.MaxPooling2D(pool_size = (2, 2), strides=(2, 2), padding="valid"))
+            model.add(tf.keras.layers.Conv2D(outputsize, (kernelsize_x, kernelsize_y), padding="same", input_shape=(math.ceil(inputsize_x/2), math.ceil(inputsize_y/2), filters), strides = strides))
         case "Conv_Dense":
             # Conv, flatten, Dense (OUTPUT_SIZE outputs): the convolution's output is written back in the flat layout
             # of a Dense input. Added 2026-11-08 to check that write-back after a strided convolution (bug #41c).

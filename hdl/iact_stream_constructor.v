@@ -66,6 +66,7 @@ module iact_stream_constructor #(
     parameter  RAM_CELLS_WORDWIDTH = 64,   // Buffer word width
     parameter  WORD_BITWIDTH       = 72,   // Total word width
     parameter  ADDRWIDTH           = 13,   // Address width
+    parameter  CHANNEL_CYCLE_WIDTH = 10,   // Width of needed_iact_channel_cycles_i (OpenEye_FPGA.v; unused here)
     localparam CLUSTERS            = CLUSTER_ROWS * CLUSTER_COLUMNS,
     localparam PES                 = PE_X * PE_Y,
     localparam IACT_WORDS_IN_RAM   = RAM_CELLS_WORDWIDTH / DATA_IACT_BITWIDTH,
@@ -93,7 +94,7 @@ module iact_stream_constructor #(
     output reg [                       NUM_GLB_IACT-1:0] iact_enable_o,
     output reg [       (PES*$clog2(NUM_GLB_IACT+1))-1:0] iact_choose_o,
     input      [             $clog2(CLUSTER_ROWS+1)-1:0] needed_y_cls_i,
-    input      [                                  8-1:0] needed_iact_channel_cycles_i,
+    input      [                CHANNEL_CYCLE_WIDTH-1:0] needed_iact_channel_cycles_i,
     input      [                                 12-1:0] iact_x_add_up,
     input      [                                  4-1:0] iact_channels_per_pe_i,
     input      [                                    1:0] channel_div_trans,

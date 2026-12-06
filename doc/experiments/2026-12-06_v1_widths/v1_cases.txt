@@ -1,0 +1,9 @@
+RESULT v1_c128 Convolution_Single 8x4x128 -> 4 (out 1) [OPENEYE_SIM=verilator]: PASS
+RESULT v1_c256 Convolution_Single 8x4x256 -> 4 (out 1) [OPENEYE_SIM=verilator]: PASS
+RESULT v1_c512 Convolution_Single 8x4x512 -> 4 (out 1) [OPENEYE_SIM=verilator]: FAIL SystemExit: FAILED 1 tests.
+RESULT v1_c512_ia14 Convolution_Single 8x4x512 -> 4 (out 1) [IACT_BUFFER_ADDR_WIDTH=14, OPENEYE_SIM=verilator]: PASS
+RESULT v1_pool256 Conv_Pool_Conv_Out 8x4x4 -> 256 (out 4) [OPENEYE_SIM=verilator]: PASS
+RESULT v1_pool256_ccw8 Conv_Pool_Conv_Out 8x4x4 -> 256 (out 4) [CHANNEL_CYCLE_WIDTH=8, OPENEYE_SIM=verilator]: FAIL SystemExit: FAILED 1 tests.
+RESULT v1_iact13_32x32x64 Convolution_Single 32x32x64 -> 4 (out 1) [OPENEYE_SIM=verilator]: FAIL SystemExit: FAILED 1 tests.
+RESULT v1_iact14_32x32x64 Convolution_Single 32x32x64 -> 4 (out 1) [IACT_BUFFER_ADDR_WIDTH=14, OPENEYE_SIM=verilator]: PASS
+RESULT v1_cpc32 Conv_Pool_Conv 32x32x4 -> 8 (out 1) [OPENEYE_SIM=verilator]: PASS

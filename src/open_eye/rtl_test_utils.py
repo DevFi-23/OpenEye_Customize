@@ -1639,6 +1639,41 @@ def pooling_input_bytes(iact_ref):
     return out
 
 
+def preload_iact_storage(dut, oep, layer_params, iact_ref):
+    """Isolated layer run (OPENEYE_LAYER_ONLY, tools/run_layers.py): write the input of the layer that layer_params
+    describes into BUFFER_A as the layer before would have left it, i.e. the image the iact buffer check of the full
+    run expects there: a convolution or Dense input is the stream mapper's buffer image (_iact_buffer_words, the same
+    one compare_iact_storage uses), a pooling input the convolution output in the write-back layout
+    (pooling_input_bytes). The half is the one the layer reads (choose_iact_storage_input, GET_QUANTIZE of
+    OpenEye_FPGA.v). Returns the number of words written."""
+    name = str(getattr(layer_params, "layer_name", ""))
+    if "Pool" in name:
+        positions = pooling_input_bytes(iact_ref)
+        if positions is None:
+            raise NotImplementedError("isolated pooling layer: input of shape %s has no known buffer layout "
+                                      "(channels not a multiple of 4)" % (np.array(iact_ref).shape,))
+        image = {}
+        for word, byte, value, c, x, y in positions:
+            image[word] = image.get(word, 0) | ((value & 0xFF) << (8 * byte))
+        items = sorted(image.items())
+    else:
+        expected = _to_ram_format(_iact_buffer_words(oep, layer_params, iact_ref), oep, layer_params)
+        if expected is None:
+            raise NotImplementedError("isolated layer %s: no iact buffer layout known" % name)
+        items = list(enumerate(expected))
+    branches = getattr(oep, "BRANCHES", 1)
+    half_offset = 0
+    if branches > 1:
+        half = int(getattr(layer_params, "choose_iact_storage_input", 0))
+        half_offset = half << (oep.BUFFER_WIDTH - math.ceil(math.log2(branches)))
+    for index, word in items:
+        dut.BUFFER_A[index % oep.IACT_RAM_CELLS].iact_layer_buffer.impl.mem[
+            half_offset + index // oep.IACT_RAM_CELLS].value = int(word)
+    logger.info("Isolated layer: %d words of the %s input written into BUFFER_A (half offset %d)",
+                len(items), name, half_offset)
+    return len(items)
+
+
 def compare_pooling_input(dut, oep, iact_ref):
     """Check the iact buffer that a pooling layer is about to read (the previous convolution's output) against the
     reference, value by value (pooling_input_bytes). Returns True when every value matches or the layout is not
