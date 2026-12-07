@@ -1,0 +1,16 @@
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_pool_conv_w6] ============================== 1 passed in 21.16s ==============================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_pool_conv_w8] ============================== 1 passed in 22.24s ==============================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_pool_conv_x2] ============================== 1 passed in 35.40s ==============================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_pool_conv_x2_w8] ============================== 1 passed in 24.15s ==============================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_single] ============================== 1 passed in 17.14s ==============================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_stack] ============================== 1 passed in 21.09s ==============================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_stack_c16] ========================= 1 passed in 68.96s (0:01:08) =========================
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_stack_w14] ============================== 1 passed in 31.85s ==============================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[2-2] ======================== 1 passed in 260.07s (0:04:20) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[2-4] ======================== 1 passed in 259.16s (0:04:19) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[2-6] ======================== 1 passed in 260.42s (0:04:20) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[2-8] ======================== 1 passed in 260.47s (0:04:20) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[4-2] ======================== 1 passed in 194.39s (0:03:14) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[4-4] ======================== 1 passed in 194.67s (0:03:14) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[4-6] ======================== 1 passed in 263.44s (0:04:23) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[4-8] ======================== 1 passed in 263.20s (0:04:23) =========================

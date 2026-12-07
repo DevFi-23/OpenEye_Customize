@@ -1,0 +1,8 @@
+2026-12-07 09:25:12 start at e4f4675 + working tree
+2026-12-07 09:38:09 P1_default: exit 0 (12 PASS, 0 FAIL); cases with a cycle change: 1
+2026-12-07 10:44:22 T1 Table 3 default: 16 PASS; vs V1: identical 16, different 0, missing 0 (of 16)
+2026-12-07 14:18:41 G1 regression default: 287 run, 287 passed, 0 other
+2026-12-07 14:18:41 done (Vivado: vivado27.sh, alone)
+2026-12-07 14:18:51 vivado27 at e4f4675 + working tree
+2026-12-07 14:41:21 V bug27_2026-12-07: exit 0, 22 min, 1 critical, 0 errors; OPENEYE_RESULT post-synthesis part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.172 ns  fmax~261.2 MHz OPENEYE_RESULT post-route part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.152 ns  fmax~259.9 MHz 
+2026-12-07 14:41:21 vivado done (compare: vivado_compare.md)

@@ -14,13 +14,15 @@ import pytest
 import test_conv_const as tc
 
 
-@pytest.mark.parametrize("width", [8, 6])
+@pytest.mark.parametrize("width", [8, 6, 4, 2])
 @pytest.mark.parametrize("height", [2, 4])
 def test_conv_maxpool_conv(width, height, request, monkeypatch):
     """Ramp input distinguishes pixels, so a misplaced or wrong pooled pixel fails.
 
     Width 6 pools to an odd width of 3, so a pooled row fills only half of its
-    last two-pixel word (the MNIST net pools 14x14 down to 7x7).
+    last two-pixel word (the MNIST net pools 14x14 down to 7x7). Widths 4 and 2
+    pool rows of 2 and 1 pixels: the running-max ring buffer then has 2 and 1
+    entries and bypasses its RAM (bug #27, wrong before 2026-12-07).
     """
     monkeypatch.setattr(tc, "INPUT_SIZE_X", width)
     real_run = tc.cocotb_test.simulator.run

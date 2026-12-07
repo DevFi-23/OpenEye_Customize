@@ -1,0 +1,5 @@
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_pool_conv_x2_w8] ============================== 1 failed in 13.12s ==============================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[2-2] ======================== 1 failed in 208.74s (0:03:28) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[2-4] ======================== 1 failed in 211.04s (0:03:31) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[4-2] ======================== 1 failed in 211.48s (0:03:31) =========================
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[4-4] ======================== 1 failed in 211.79s (0:03:31) =========================

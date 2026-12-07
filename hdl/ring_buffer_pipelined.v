@@ -96,6 +96,33 @@ module ring_buffer_pipelined #(
     end
 
     // -------------------------------------------------------------------
+    // Rings of 1 and 2 entries (bug #27)
+    // -------------------------------------------------------------------
+    // With pushes on consecutive cycles the ring is a delay loop of
+    // N = limit_i + 1 pushes: a word written at push k is on data_o right
+    // after push k + N - 2, and the max-pooling FSM folds it into the word it
+    // writes at push k + N (same pixel, next row). The RAM read (rd_ptr two
+    // entries ahead of wr_ptr, one cycle of read latency) gives that for
+    // N >= 3. For N = 2 the word must be on data_o right after its own push,
+    // for N = 1 one push before it is written (the RAM would read the address
+    // being written, and rd_ptr = 2 lies outside a ring of 1 or 2 entries, so
+    // data_o stayed at the stale -128: pooling inputs 2 and 4 pixels wide came
+    // out wrong). These two rings bypass the RAM: last_wr holds the word of the
+    // latest push (N = 2), and with N = 1 data_o is the word being pushed. The
+    // RAM read is switched off for them (no read of the address being written).
+    reg [DATA_WIDTH-1:0] last_wr;
+    wire [DATA_WIDTH-1:0] ram_q;
+
+    always @(posedge clk_i) begin
+        if (ready_i) begin
+            last_wr <= data_i;
+        end
+    end
+
+    assign data_o = (limit_i == 0) ? (ready_i ? data_i : last_wr) :
+                    (limit_i == 1) ? last_wr : ram_q;
+
+    // -------------------------------------------------------------------
     // Dual-Port RAM IP Instantiation
     // -------------------------------------------------------------------
     RAM_DP #(
@@ -104,12 +131,12 @@ module ring_buffer_pipelined #(
         .Pipelined (0)               // 1 = Registered read output (2 cycles read latency)
     ) ram_inst (
         .clk_i    (clk_i),
-        .rd_en_i  (1'd1),
+        .rd_en_i  (limit_i > 1),
         .wr_en_i  (ready_i),
         .addr_r_i (rd_ptr),
         .addr_w_i (wr_ptr),
         .data_i   (data_i),
-        .data_o   (data_o)
+        .data_o   (ram_q)
     );
 
 endmodule

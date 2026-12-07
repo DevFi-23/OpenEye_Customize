@@ -4,7 +4,8 @@
 
 Before 2026-11-07 each of these ran to the end and gave wrong outputs without any sign: stride above 1 on an RTL built
 with STRIDE_ENABLED=0 (bug #41), a padding other than kernel // 2 (#42), unsupported ONNX nodes, branches, grouped /
-dilated convolutions (#43), an odd input channel count above 1 (#7), pooling inputs 4 or fewer pixels wide (#27).
+dilated convolutions (#43), an odd input channel count above 1 (#7), pooling inputs of odd width (#57) or wider than
+64 pixels (inputs 4 or fewer pixels wide, #27, are allowed again since the fix of 2026-12-07).
 doc/experiments/2026-11-07_bug41_stride.md has the measurements. The refusal of a last Dense layer with more than one
 psum pass (#21) went on 2026-11-21: the testbench decoder was wrong, not the RTL (doc/experiments/2026-11-21_test_dense_output.md).
 From 2026-11-10 to 2026-12-05 also an odd number of filters per PE on dense hardware (#48,
@@ -192,7 +193,7 @@ def test_odd_channel_counts(channels, refused, monkeypatch):
         assert lp.check_conv_geometry(p, params) is p
 
 
-# --- pooling (#27 and the 2 x 2 window) --------------------------------------------------------------------------------
+# --- pooling (#27 fixed, #57, the 32-entry ring, the 2 x 2 window) ----------------------------------------------------
 
 def conv_pool_conv(width, height=None, pool=(2, 2), strides=None):
     height = height or width
@@ -201,15 +202,21 @@ def conv_pool_conv(width, height=None, pool=(2, 2), strides=None):
                  tf.keras.layers.Conv2D(4, (3, 3), padding="same"))
 
 
-@pytest.mark.parametrize("width,height,refused", [(8, 8, False), (6, 6, False), (8, 4, False), (28, 28, False),
-                                                  (14, 14, False), (4, 4, True), (4, 8, True), (2, 2, True)])
+@pytest.mark.parametrize("width,height,refused", [
+    (8, 8, None), (6, 6, None), (8, 4, None), (28, 28, None), (14, 14, None), (8, 5, None), (8, 3, None),
+    # bug #27 fixed 2026-12-07 (ring buffer of 1 / 2 entries): refused from 2026-11-07 to 2026-12-07
+    (4, 4, None), (4, 8, None), (2, 2, None), (2, 6, None),
+    # bug #57 (2026-12-07): odd input widths 3, 5, 7, 9 wrong, odd heights right
+    (3, 4, "bug #57"), (5, 4, "bug #57"), (7, 7, "bug #57"), (9, 4, "bug #57"),
+    # running-max ring of 32 entries: 64 right, 66 wrong
+    (64, 2, None), (66, 2, "at most 32 pixels"), (128, 2, "at most 32 pixels")])
 def test_pooling_width(width, height, refused, monkeypatch):
-    # Bug #27, measured 2026-11-07 (Conv_Pool_Conv, CR 2 x CC 2): widths 2 and 4 wrong at every height, 6 and 8 right
+    # measured on Conv_Pool_Conv, CR 2 x CC 2 (doc/experiments/2026-12-07_bug27.md)
     params = platform(monkeypatch)
     pool = build(conv_pool_conv(width, height), params)[1]
     assert pool.layer_name == "Pooling" and pool.pool_size == (2, 2)
     if refused:
-        with pytest.raises(NotImplementedError, match="bug #27"):
+        with pytest.raises(NotImplementedError, match=refused):
             lp.check_pooling_geometry(pool)
     else:
         assert lp.check_pooling_geometry(pool) is pool

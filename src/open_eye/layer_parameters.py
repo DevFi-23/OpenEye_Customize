@@ -292,15 +292,21 @@ def check_conv_geometry(layer_params, params):
     return layer_params
 
 
+# ring_buffer_pipelined_inst of OpenEye_FPGA.v (ADDR_WIDTH 5): one pooled row of the running max
+POOL_RING_ENTRIES = 32
+
+
 def check_pooling_geometry(layer_params):
     """Stop a pooling layer the RTL does not compute as the model does. Returns layer_params.
 
     * Window, stride and padding: the on-chip pooling is 2 x 2 with stride 2 and no padding (MAXPOOLING_READ reads a
       2 x 2 region, doc/OpenEye_FPGA_documentation.md 5.13); LayerParameters takes the window from the strides alone, so
       a 3 x 3 / stride 2 pooling became a 2 x 2 one.
-    * Input width of 4 or less (bug #27): the result written back into the iact buffer is wrong (2026-11-07,
-      Conv_Pool_Conv on CR 2 x CC 2: widths 2 and 4 wrong at every height, 6 and 8 right; found with the second pooling
-      of Conv_Pool_Conv_Pool_Conv on 8 x 8, NUM_GLB_PSUM 4 and 2)."""
+    * Odd input width (bug #57, 2026-12-07): the pooled feature map is wrong (Conv_Pool_Conv on CR 2 x CC 2: widths
+      3, 5, 7, 9 wrong; odd heights right). Inputs 2 and 4 pixels wide (bug #27) are right since the ring buffer fix
+      of 2026-12-07 (doc/experiments/2026-12-07_bug27.md).
+    * Input wider than 64 pixels: the running-max ring buffer holds one pooled row, at most 32 entries (limit_i of
+      ring_buffer_pipelined is psum_size_x - 1 in 5 bits); width 64 right, 66 wrong (2026-12-07)."""
     name = layer_params.layer_name
     stride = (layer_params.strideX, layer_params.strideY)
     window = tuple(getattr(layer_params, "pool_size", None) or stride)
@@ -309,10 +315,14 @@ def check_pooling_geometry(layer_params):
         refuse(
             f"{name}: window {window}, stride {stride}, padding {padding}; the RTL pools 2 x 2 windows with stride 2 "
             f"and no padding")
-    if layer_params.iact_size_x <= 4:
+    if layer_params.iact_size_x % 2:
         refuse(
-            f"{name}: input {layer_params.iact_size_x} pixels wide; pooling inputs 4 or fewer pixels wide come out "
-            f"wrong (bug #27)")
+            f"{name}: input {layer_params.iact_size_x} pixels wide; pooling inputs of odd width come out wrong "
+            f"(bug #57)")
+    if layer_params.iact_size_x > 2 * POOL_RING_ENTRIES:
+        refuse(
+            f"{name}: input {layer_params.iact_size_x} pixels wide; the pooling ring buffer holds a pooled row of at "
+            f"most {POOL_RING_ENTRIES} pixels (input width {2 * POOL_RING_ENTRIES})")
     return layer_params
 
 

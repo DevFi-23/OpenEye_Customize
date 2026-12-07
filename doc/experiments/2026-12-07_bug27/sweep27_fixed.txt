@@ -1,0 +1,22 @@
+RESULT s_w10h4 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w16h16_p2 Conv_Pool_Conv_Pool_Conv: PASS; buffer checks: 2 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w2h2 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w2h2_cr1 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w2h2_g2 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w2h4 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w2h4_nf16 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w2h6 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w2h8 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w3h4 Conv_Pool_Conv: FAIL (SystemExit); buffer checks: 1 done, 0 skipped, failed after layers ['1']; result differ: True
+RESULT s_w4h2 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w4h4 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w4h4_cr1 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w4h4_cr4 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w4h4_g2 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w4h4_nf16 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w4h4_p2 Conv_Pool_Conv_Pool_Conv: PASS; buffer checks: 2 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w4h6 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w4h8 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w4h8_nf8 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT s_w5h4 Conv_Pool_Conv: FAIL (SystemExit); buffer checks: 1 done, 0 skipped, failed after layers ['1']; result differ: True
+RESULT s_w8h4 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False

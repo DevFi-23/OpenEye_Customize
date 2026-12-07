@@ -1,0 +1,5 @@
+RESULT x_w32h2 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT x_w36h2 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT x_w40h4 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT x_w64h2 Conv_Pool_Conv: PASS; buffer checks: 1 done, 0 skipped, failed after layers []; result differ: False
+RESULT x_w66h2 Conv_Pool_Conv: FAIL (SystemExit); buffer checks: 1 done, 0 skipped, failed after layers ['1']; result differ: True

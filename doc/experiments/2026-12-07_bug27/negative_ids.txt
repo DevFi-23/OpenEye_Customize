@@ -1,0 +1,5 @@
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[2-4]
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[2-2]
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[4-4]
+test/cocotb_fpga/test_pooling.py::test_conv_maxpool_conv[4-2]
+test/cocotb_fpga/test_glb_psum2.py::test_glb_psum2[conv_pool_conv_x2_w8]

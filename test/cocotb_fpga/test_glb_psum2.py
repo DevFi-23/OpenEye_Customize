@@ -23,8 +23,9 @@ CASES = {
     "conv_stack_w14":     ("Convolution_Stack", 2, 14, 4, 4, 8, False),     # row read as 16 pixels: padding dropped
     "conv_pool_conv_w8":  ("Conv_Pool_Conv", 3, 8, 4, 2, 8, True),
     "conv_pool_conv_w6":  ("Conv_Pool_Conv", 3, 6, 4, 2, 8, True),          # odd pooled width
-    # 16 x 16: an 8 x 8 input pools 4 x 4 -> 2 x 2 in the second pooling layer, which fails with 4 GLBs as well (bug #27)
     "conv_pool_conv_x2":  ("Conv_Pool_Conv_Pool_Conv", 5, 16, 16, 2, 8, True),
+    # 8 x 8: the second pooling layer pools 4 x 4 -> 2 x 2 (bug #27, wrong with 2 and 4 GLBs before 2026-12-07)
+    "conv_pool_conv_x2_w8": ("Conv_Pool_Conv_Pool_Conv", 5, 8, 8, 2, 8, True),
 }
 
 
