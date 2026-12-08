@@ -23,6 +23,7 @@ Usage (from the repository root, with the project venv):
   venv/bin/python tools/run_profile.py --mem typical --mem-set latency=60 --mem-set outstanding=1
   venv/bin/python tools/run_profile.py -k "not model"     # single layers only (the 3 models take ~4, ~11, ~11 min)
   venv/bin/python tools/run_profile.py -k model --compare doc/perf/baseline_2026-10-24 --clock-mhz 250
+  OPENEYE_SIM=verilator venv/bin/python tools/run_profile.py -k vgg16   # VGG16-narrow, random weights (7-25 min)
 
 --mem selects a memory model preset (open_eye.memory_model.PRESETS: ideal,
 typical, slow) and --mem-set overrides single parameters (latency,
@@ -71,12 +72,14 @@ def memory_env(preset, settings):
 
 
 def collect(keyword):
-    # The Table 3 cases (16 configurations, about an hour, known failures) are
-    # not part of the baseline: only an expression that names them selects them.
+    # The Table 3 cases (16 configurations, about an hour, known failures) and
+    # VGG16-narrow (17 layers, about 1,000,000 cycles: 7-25 minutes on Verilator with the profiler)
+    # are not part of the baseline: only an expression that names them selects them.
+    excluded = " and ".join(f"not {name}" for name in ("paper", "vgg16") if name not in (keyword or ""))
     if not keyword:
-        keyword = "not paper"
-    elif "paper" not in keyword:
-        keyword = f"({keyword}) and not paper"
+        keyword = excluded
+    elif excluded:
+        keyword = f"({keyword}) and {excluded}"
     cmd = [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", TEST_FILE, "-k", keyword]
     out = subprocess.run(cmd, cwd=TEST_DIR, env=ENV, capture_output=True, text=True).stdout
     ids = [line.strip() for line in out.splitlines() if "::" in line]

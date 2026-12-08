@@ -67,7 +67,8 @@ def test_profile_conv(case, request, monkeypatch):
                          dma_bitwidth=dma_bitwidth)
 
 
-# Whole models: id -> (LAYER of data_create.create_layer, input channels, QUANT_AMOUNT).
+# Whole models: id -> (LAYER of data_create.create_layer, input channels, QUANT_AMOUNT[, input size, layers]);
+# input size 28 and 6 layers (the MNIST nets) when left out.
 # The 64-filter layers of MNIST_REAL need QUANT_AMOUNT >= 64. _c1 is the real
 # one-channel model: until the RTL fix of bug #17 (2026-11-04) the testbench padded
 # it to 2 channels, the second with zero activations (open_eye.channel_pad).
@@ -78,19 +79,26 @@ MODEL_CASES = {
     "model_mnist_real_c2": ("MNIST_REAL", 2, 64),
     #   the same with its real one-channel input (padded to 2 channels before the #17 fix) (about 11 min)
     "model_mnist_real_c1": ("MNIST_REAL", 1, 64),
+    #   models/cifar_vgg.py vgg16_narrow on 32x32x3 (padded to 4 channels): 13 Conv 32/64, 3 MaxPool, Dense 1024->10,
+    #   17 layers (doc/experiments/2026-12-08_vgg16_narrow.md; Verilator: OPENEYE_SIM=verilator)
+    "model_vgg16_narrow_c3": ("VGG16_NARROW", 3, 64, 32, 17),
 }
 
 
 @pytest.mark.parametrize("case", list(MODEL_CASES))
 def test_profile_model(case, request, monkeypatch):
-    layer, channels, quant_amount = MODEL_CASES[case]
+    layer, channels, quant_amount, *rest = MODEL_CASES[case]
+    size, layers = rest if rest else (28, 6)
     monkeypatch.setenv("OPENEYE_PROFILE", "1")
     monkeypatch.setenv("OPENEYE_SEED", "1")
-    # A 64-filter layer computes for about 90,000 cycles in one main FSM state.
-    monkeypatch.setenv("OPENEYE_FAIL_ON_STALL", "400000")
+    # A 64-filter layer computes for about 90,000 cycles in one main FSM state (MNIST); the 32 x 32 convolutions of
+    # VGG16-narrow for a few 100,000.
+    monkeypatch.setenv("OPENEYE_FAIL_ON_STALL", "400000" if size == 28 else "2000000")
+    if size != 28:
+        monkeypatch.setattr(conv, "INPUT_SIZE_X", size)
     conv._run_conv_const(layer, 8, 2, num_glb_iact=1, input_channels=channels, request=request,
-                         input_height=28, quant_amount=quant_amount, dma_bitwidth=64,
-                         random_data=True, expect_layers=6)
+                         input_height=size, quant_amount=quant_amount, dma_bitwidth=64,
+                         random_data=True, expect_layers=layers)
 
 
 # Table 3 of the OpenEye paper (arXiv 2606.01450): the network of its Table 2

@@ -217,19 +217,23 @@ async def single_layer_test(dut):
         from mnist_conv_net import SimpleMNISTConvNet
         model = SimpleMNISTConvNet()
         calibration = None
+        dataset = "mnist"
         if os.environ.get("OPENEYE_MODEL_WEIGHTS"):
-            # A trained checkpoint (e.g. doc/demo_notebooks/mnist_unquantized_model.pth): onnx2model quantizes it
-            # statically for the hardware, calibrated on MNIST training images preprocessed as in training. A
-            # checkpoint of models/train_mnist.py names its activation (Leaky ReLU, SiLU, hard-swish); the
-            # original one is ReLU.
-            from train_mnist import load_activation_model
-            model, checkpoint = load_activation_model(os.environ["OPENEYE_MODEL_WEIGHTS"])
-            logger.info("OPENEYE_MODEL_WEIGHTS: activation %s", checkpoint.get("activation", "relu"))
-            calibration, _ = data_create.mnist_images(
-                "train", range(int(os.environ.get("OPENEYE_CALIBRATION_IMAGES", "200"))))
+            # A trained checkpoint: onnx2model quantizes it statically for the hardware, calibrated on training
+            # images of its dataset preprocessed as in training. models/trained_models.load_trained picks the network:
+            # doc/demo_notebooks/mnist_unquantized_model.pth and models/train_mnist.py checkpoints (activation ReLU,
+            # Leaky ReLU, SiLU or hard-swish) on MNIST, models/train_cifar.py checkpoints (cifar_vgg, e.g.
+            # vgg16_narrow, batch normalization folded) on CIFAR-10.
+            from trained_models import load_trained
+            model, checkpoint, dataset = load_trained(os.environ["OPENEYE_MODEL_WEIGHTS"])
+            logger.info("OPENEYE_MODEL_WEIGHTS: %s, activation %s, dataset %s", checkpoint.get("arch", "mnist_conv_net"),
+                        checkpoint.get("activation", "relu"), dataset)
+            calibration, _ = data_create.dataset_images(
+                dataset, "train", range(int(os.environ.get("OPENEYE_CALIBRATION_IMAGES", "200"))))
             logger.info("OPENEYE_MODEL_WEIGHTS: %s, static quantization calibrated on %d training images",
                         os.environ["OPENEYE_MODEL_WEIGHTS"], len(calibration))
         model = o2m.get_model(model, calibration)
+        model[0].dataset = dataset          # the images of OPENEYE_INPUT_IMAGE
         trunc_model = truncate_model(model)
     if os.environ.get("OPENEYE_EXPECT_LAYERS"):
         expected_layers = int(os.environ["OPENEYE_EXPECT_LAYERS"])
@@ -508,11 +512,15 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
         zeros = dram.load_conv_weights_tflite(0, tflite_path, tensor_name)
         logger.info("OPENEYE_TFLITE_CONV: layer-0 weights from %s (%d zero weights)", tensor_name, zeros)
     if os.environ.get("OPENEYE_INPUT_IMAGE"):
-        # MNIST test image <index> as the model's input: preprocessed as in training and quantized with the model's
-        # input scale (onnx2model static quantization, zero point 0), fmap[0][0][row][column]
-        image, label = data_create.mnist_images("test", [int(os.environ["OPENEYE_INPUT_IMAGE"])])
-        dram.fmap[0][0] = o2m.quantize_input(model, image[0, 0]).tolist()
-        logger.info("OPENEYE_INPUT_IMAGE: MNIST test image %s (label %d), input scale %g",
+        # Test image <index> of the trained model's dataset (MNIST, CIFAR-10) as the model's input: preprocessed as in
+        # training and quantized with the model's input scale (onnx2model static quantization, zero point 0),
+        # fmap[0][channel][row][column] for each of its channels (a padding channel after them stays for
+        # fill_padding_channels)
+        dataset = getattr(model[0], "dataset", "mnist")
+        image, label = data_create.dataset_images(dataset, "test", [int(os.environ["OPENEYE_INPUT_IMAGE"])])
+        for c in range(image.shape[1]):
+            dram.fmap[0][c] = o2m.quantize_input(model, image[0, c]).tolist()
+        logger.info("OPENEYE_INPUT_IMAGE: %s test image %s (label %d), input scale %g", dataset,
                     os.environ["OPENEYE_INPUT_IMAGE"], int(label[0]), model[0].input_scale)
     if os.environ.get("OPENEYE_ZERO_BLOCK"):
         # A block of zero activations in the layer-0 input, so a pass can have no non-zero activation while others

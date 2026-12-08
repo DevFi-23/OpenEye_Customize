@@ -491,7 +491,9 @@ Không có bước "dạy" (huấn luyện) nào trong mô phỏng: OpenEye ch�
 tạo; hoặc weight Conv của model MNIST int8 đã huấn luyện có sẵn trong repo (`OPENEYE_TFLITE_CONV`, từ 2026-10-24); hoặc, từ 2026-10-30, **cả model PyTorch
 MNIST đã huấn luyện sẵn** (`doc/demo_notebooks/mnist_unquantized_model.pth`) đi qua đường toolchain (`USE_RANDOM_VALUES=0`, `OPENEYE_MODEL_WEIGHTS`), với
 input là ảnh test MNIST thật (`OPENEYE_INPUT_IMAGE`, mục 8d); từ 2026-11-02 cả các biến thể Leaky ReLU / SiLU / hard-swish
-(`doc/demo_notebooks/mnist_<hàm>_model.pth`, tạo bằng `models/train_mnist.py`, mục 6.15).
+(`doc/demo_notebooks/mnist_<hàm>_model.pth`, tạo bằng `models/train_mnist.py`, mục 6.15); từ 2026-12-08 **VGG16-narrow
+CIFAR-10 đã huấn luyện** (`doc/demo_notebooks/cifar10_vgg16_narrow_model.pth`, tạo bằng `models/train_cifar.py`, 13 Conv,
+17 layer trên chip, input là ảnh test CIFAR-10 thật; `doc/experiments/2026-12-08_vgg16_narrow.md`).
 
 ```
 A. Trước khi chạy simulator (pytest, Python thuần)
@@ -538,7 +540,7 @@ Một test cocotb là một tiến trình; máy 12 nhân / 7 GB RAM chạy song 
 venv/bin/python -m pytest -q test/test_*.py
 ```
 
-Hiện tại (2026-12-07, D1): **804 pass, 0 fail** (2026-12-07 D1: `test_fc_activation_ram.py` 52 test, bộ kiểm tra RAM Dense theo phía đọc của lỗi #5; 2026-12-07: `test_model_guards.py::test_pooling_width` 8 → 18 ca (#27 bỏ chặn, #57 rộng lẻ, rộng > 64); 2026-12-06: `test_channel_widths.py` 72 test của bước V1 (tham số `CHANNEL_CYCLE_WIDTH` / `IACT_BUFFER_ADDR_WIDTH`, độ rộng trường, phép kiểm tra tràn của `pack_registers`); 2026-12-05: `test_sparsity_params.py` 9 → 14 (cả 4 cặp, `SPARSITY_RUNTIME_EN`, `layer_formats`, `model_layer_kind`), #48 trong `test_model_guards.py` và `test_conv_wght_encoding.py` (M0 lẻ); 2026-12-02, bước D: 2 test `OPENEYE_PE` thay bằng 1 test phép chặn; S3: `test_sparsity_params.py` vẫn 9 test, nay nhận (1,0); 2026-12-01: 2 test `OPENEYE_PE` trong `test_sim_backend.py`; 2026-11-30: 9 test `test_sparsity_params.py` của bước S1, 5 test `test_sim_backend.py`; 2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
+Hiện tại (2026-12-08, VGG16-narrow): **813 pass, 0 fail** (2026-12-08: `test_cifar_vgg.py` 9 test (gộp BatchNorm, `trained_models.load_trained`, `dataset_images`, `onnx2model` trên VGG16-narrow 17 layer); 2026-12-07 D1: `test_fc_activation_ram.py` 52 test, bộ kiểm tra RAM Dense theo phía đọc của lỗi #5; 2026-12-07: `test_model_guards.py::test_pooling_width` 8 → 18 ca (#27 bỏ chặn, #57 rộng lẻ, rộng > 64); 2026-12-06: `test_channel_widths.py` 72 test của bước V1 (tham số `CHANNEL_CYCLE_WIDTH` / `IACT_BUFFER_ADDR_WIDTH`, độ rộng trường, phép kiểm tra tràn của `pack_registers`); 2026-12-05: `test_sparsity_params.py` 9 → 14 (cả 4 cặp, `SPARSITY_RUNTIME_EN`, `layer_formats`, `model_layer_kind`), #48 trong `test_model_guards.py` và `test_conv_wght_encoding.py` (M0 lẻ); 2026-12-02, bước D: 2 test `OPENEYE_PE` thay bằng 1 test phép chặn; S3: `test_sparsity_params.py` vẫn 9 test, nay nhận (1,0); 2026-12-01: 2 test `OPENEYE_PE` trong `test_sim_backend.py`; 2026-11-30: 9 test `test_sparsity_params.py` của bước S1, 5 test `test_sim_backend.py`; 2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
 fixture `SimpleNamespace` của test (viết ở upstream `08c90ae`) thiếu `output_cycles` (8 test) và `needed_psum_transmissions` (3 test), hai trường
 upstream `23be043` (01/10, trước nền `c4bd562` của `dev`) thêm vào `compare_stream_Dense` / `make_ref`. **Sửa 2026-11-21** (được bạn đồng ý,
 `doc/experiments/2026-11-21_test_dense_output.md`): thêm hai trường; bộ giải mã Dense của testbench sai khi nhiều lượt psum = **#21** (mục 8b), cũng đã sửa. Các file của fork: `test_profile_report.py`, `test_profile_phases.py`, `test_channel_pad.py`, `test_conv_wght_encoding.py`, `test_paper_table3.py`,
@@ -566,7 +568,7 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ../../venv/bin/python -m pytest -q -p no:cachep
 | `test_dense_input.py` | (cả file) | Dense có **từ 4096 input** (#50, sửa bằng Python 2026-11-22: kẹp `iact_x_add_up`): K 4096 / 6001 / 8136 (giới hạn ở 2 × 2 cluster) ở CR 2, K 4096 ở CR 1 và CR 4, Conv 8 × 8 × 4 → 64 rồi flatten, Dense 4096 → 10 | 3–6 phút | 6 PASS (trước bản sửa: mọi K ≥ 4096 sai 10/10) |
 | `test_glb_psum2.py` | (cả file) | 7 mô hình nối layer với `NUM_GLB_PSUM=2` (lỗi #25): Conv đơn, Conv → Conv (4/16 channel, hàng 14 pixel), Conv → Pool → Conv (rộng 8, 6), Conv → Pool → Conv → Pool → Conv | 15–50 s | 7 PASS |
 | `test_int8_clamp.py` | (cả file) | 9 mô hình kiểm kẹp int8 và ReLU gộp (#30): tràn (`OPENEYE_QUANT_SHIFT`), ReLU (hậu tố `_RELU`), cả hai; Conv → Conv, Conv → Pool → Conv, chuỗi Dense, MLP, `NUM_GLB_PSUM=2`, mạng paper có ReLU | 15 s – 3 phút | 9 PASS |
-| `test_real_model.py` | (cả file) | Model PyTorch MNIST đã huấn luyện đi trọn đường toolchain (`onnx2model` lượng tử tĩnh → `LayerParameters` → `DRAMContents` → RTL), ảnh test 0 và 1 (mục 8d) | ~11 phút (~36 phút khi chạy 6 song song) | 2 PASS (trọn model khớp từng bit, lớp 7 và 2 = nhãn); `test_real_model_activation`: 3 biến thể Leaky ReLU / SiLU / hard-swish × ảnh 0, 1, 6 PASS (cần checkpoint của `models/train_mnist.py`) |
+| `test_real_model.py` | (cả file) | Model PyTorch MNIST đã huấn luyện đi trọn đường toolchain (`onnx2model` lượng tử tĩnh → `LayerParameters` → `DRAMContents` → RTL), ảnh test 0 và 1 (mục 8d) | ~11 phút (~36 phút khi chạy 6 song song) | 2 PASS (trọn model khớp từng bit, lớp 7 và 2 = nhãn); `test_real_model_activation`: 3 biến thể Leaky ReLU / SiLU / hard-swish × ảnh 0, 1, 6 PASS (cần checkpoint của `models/train_mnist.py`); `test_real_vgg16_narrow`: VGG16-narrow CIFAR-10 đã huấn luyện (cần checkpoint của `models/train_cifar.py`), ảnh 0 và 1, **chỉ chạy với `OPENEYE_SIM=verilator`** (~5,5 phút mỗi ảnh; Icarus bỏ qua trừ khi `OPENEYE_LONG_ICARUS=1`, ~40 phút mỗi ảnh): 2 PASS (17 layer khớp từng bit, lớp 3 và 8 = nhãn, 2026-12-08) |
 | `test_pooling.py` | (cả file) | Conv → max-pool 2×2 → Conv, input rộng 8 / 6, cao 2 / 4 (dốc) | ~6 phút | 4 PASS |
 | `test_nets.py` | (cả file) | Model MNIST nhỏ (Keras ngẫu nhiên) qua `data_create` | ~40 s | 1 PASS |
 | `test_stride.py` | (cả file) | Conv stride 2 với RTL dựng `STRIDE_ENABLED=1` (#41b–#41d): 6 layer đơn (rộng 4, 7, 8, 12, 24; `NUM_GLB_PSUM` 2), 2 Conv nối tiếp (8×8, 14×8, 16×14), Conv → Pool → Conv 28×28, Conv → Dense (8×8, 16×14) | 17–45 s | 12 PASS (trên `69320ba`: 10 FAIL) |
@@ -701,6 +703,7 @@ Kết quả với MNIST thật: 6/6 PASS. Chu kỳ của mỗi layer bằng lầ
 | `OPENEYE_PE` | Từ bước D (2026-12-02) `pe_b.v` là PE duy nhất (`PE.v` đã xoá), nên không còn gì để chọn: không đặt, `b` hoặc `pe_b` chạy như nhau (các script của S2.5 vẫn chạy); giá trị khác, ví dụ `pe`, dừng lần chạy (`sim_backend.check_pe_variant`, `doc/experiments/2026-12-02_pe_b_default.md`) | không đặt |
 | `IACT_SPARSITY_EN`, `WGHT_SPARSITY_EN` | Tham số dựng: nén số 0 của activation (tag vị trí 4 bit) / của weight (cột CSC), tách từ `SPARSITY_EN` ở bước S1 (`doc/experiments/2026-11-30_s1_split.md`). Cặp dựng được: (1,1), (0,0) và, từ bước S3, **(1,0)**: activation sparse + weight dense 8 bit (`doc/experiments/2026-12-02_s3_mixed.md`; ví dụ `WGHT_SPARSITY_EN=0` với `SPARSITY_EN` mặc định). (0,1) bị từ chối (Python `ValueError`, `PE_cluster.v` / `pe_b.v` dừng lúc elaboration) | bằng `SPARSITY_EN` |
 | `OPENEYE_PROFILE=1` | Bật profiler, ghi `profile.json` | tắt (`test_profile.py` tự bật) |
+| `OPENEYE_LONG_ICARUS=1` | Cho `test_real_vgg16_narrow` chạy cả với Icarus (khoảng 930.000 chu kỳ, 40 phút mỗi ảnh trên Icarus so với 5,5 phút trên Verilator; không có biến này thì test bỏ qua trên Icarus, nên hồi quy Icarus không dài thêm) | không đặt |
 | `OPENEYE_SEED=<n>` | Cố định model Keras và dữ liệu ngẫu nhiên (`tf.keras.utils.set_random_seed`) | không cố định |
 | `OPENEYE_IACT_ZERO_FRACTION=<0..1>` | Đặt đúng tỉ lệ này của input layer đầu về 0 (vị trí ngẫu nhiên theo `OPENEYE_SEED` + 4049; `DRAM.py`, `apply_iact_zero_fraction`), để đo theo tỉ lệ số 0 (bước 1b của kế hoạch theo layer, 2026-11-18) | không đặt: dữ liệu như cũ |
 | `OPENEYE_WGHT_LAYOUT=dense` | Phần cứng sparse: weight Conv gửi theo layout dense (mọi weight một ô overhead 0, kể cả weight 0; `conv_wght_encoding.encode_dense`); mapper từ chối khối PE có word toàn 0 nếu không đặt `OPENEYE_FORCE_RAW_WGHT=1`; `dense_nocheck` gửi luôn (đối chứng âm). Bước 2 của P1, 2026-11-18 | không đặt: CSC như cũ |
@@ -711,8 +714,8 @@ Kết quả với MNIST thật: 6/6 PASS. Chu kỳ của mỗi layer bằng lầ
 | `OPENEYE_PAD_CHANNELS=1` | Bật lại đệm channel (workaround cũ của lỗi #17, để so với số đo trước bản sửa RTL 2026-11-04) | tắt (bật đến 2026-11-04) |
 | `OPENEYE_TFLITE_CONV=<file>:<tensor>` | Weight Conv layer 0 lấy từ model TFLite int8 | tắt |
 | `USE_RANDOM_VALUES=0` | Đường model thật của toolchain: `models/mnist_conv_net.SimpleMNISTConvNet` (PyTorch) → `onnx2model` → `LayerParameters` → `DRAMContents` | 1 (model Keras ngẫu nhiên của `data_create`) |
-| `OPENEYE_MODEL_WEIGHTS=<file .pth>` | Với `USE_RANDOM_VALUES=0`: nạp trọng số đã huấn luyện và lượng tử tĩnh cho phần cứng (zero point 0, một scale weight mỗi layer); `OPENEYE_CALIBRATION_IMAGES=<n>` ảnh train để hiệu chỉnh | tắt (model chưa huấn luyện, lượng tử động); 200 |
-| `OPENEYE_INPUT_IMAGE=<i>` | Input layer 0 = ảnh test MNIST i, chuẩn hoá như lúc huấn luyện, lượng tử bằng scale input của model; log lớp mà DUT dự đoán | tắt (input ngẫu nhiên) |
+| `OPENEYE_MODEL_WEIGHTS=<file .pth>` | Với `USE_RANDOM_VALUES=0`: nạp trọng số đã huấn luyện và lượng tử tĩnh cho phần cứng (zero point 0, một scale weight mỗi layer); `OPENEYE_CALIBRATION_IMAGES=<n>` ảnh train để hiệu chỉnh. Từ 2026-12-08 `models/trained_models.load_trained` chọn model theo checkpoint: không có trường `arch` = MNIST (như trước), `arch` của `models/cifar_vgg.py` (ví dụ `vgg16_narrow`) = VGG CIFAR-10; hiệu chuẩn và `OPENEYE_INPUT_IMAGE` dùng dataset của checkpoint | tắt (model chưa huấn luyện, lượng tử động); 200 |
+| `OPENEYE_INPUT_IMAGE=<i>` | Input layer 0 = ảnh test i của dataset của model (MNIST; từ 2026-12-08 CIFAR-10 cho VGG, cả 3 kênh), chuẩn hoá như lúc huấn luyện, lượng tử bằng scale input của model; log lớp mà DUT dự đoán | tắt (input ngẫu nhiên) |
 | `OPENEYE_ACTIVATION=<spec>` | Hàm kích hoạt trên mọi Conv/Dense trừ layer cuối của model ngẫu nhiên (bước B, mục 9): `leaky:<mant>:<shift>`, `table:random`, `table:<silu\|hardswish\|leaky_relu>:<s_in>:<s_out>`, thêm `:round` (làm tròn gần nhất), `:keep` (layer sau giữ bảng) | tắt |
 | `OPENEYE_QUANT_SHIFT=<n>` | Ép shift của bộ lượng tử để kết quả tràn int8 (test kẹp, #30) | tắt |
 | `OPENEYE_QUANT_MANT=<m>` | Cùng `OPENEYE_QUANT_SHIFT`: hệ số `[m, shift]` thay vì `[1, shift]` (mantissa rộng hơn 8 bit, #38) | 1 |
@@ -781,7 +784,9 @@ OpenEye_orig/
 │   ├── hdl/open_eye_axi_v1_0.v   Wrapper AXI (AXI-Lite + AXI4-Stream) cho Vivado IP; hiện không biên dịch được (lỗi #16)
 │   └── sw/                       Phần mềm chạy trên ARM: runtime AXI DMA (hal_xaxidma.c, openeye_runtime.c)
 ├── models/                       Model PyTorch: mnist_conv_net.py (★ tham số activation: relu, leaky_relu, silu, hardswish),
-│                                 ★ train_mnist.py (huấn luyện các biến thể như notebook, checkpoint vào doc/demo_notebooks/, bị .gitignore bỏ qua)
+│                                 ★ train_mnist.py (huấn luyện các biến thể như notebook, checkpoint vào doc/demo_notebooks/, bị .gitignore bỏ qua),
+│                                 ★ cifar_vgg.py (VGG16-narrow CIFAR-10, gộp BatchNorm), ★ train_cifar.py (huấn luyện CIFAR-10, 2026-12-08),
+│                                 ★ trained_models.py (testbench chọn model + dataset theo checkpoint)
 ├── src/open_eye/                 Thư viện Python (cài kiểu editable vào venv)
 │   ├── open_eye_parameters.py    Cấu hình phần cứng (đọc từ biến môi trường: CLUSTER_ROWS, IACT_RAM_CELLS, ...)
 │   ├── layer_parameters.py    ★  Tính tham số của từng layer (số chu kỳ, giới hạn vòng lặp, ...) (★ ghi ngược #25, #26; act_min #30; model thật;
@@ -823,7 +828,7 @@ OpenEye_orig/
 │   │   ├── test_dense_input.py ★ Dense từ 4096 input (#50, kẹp `iact_x_add_up`): 6 test
 │   │   ├── test_glb_psum2.py  ★  7 mô hình nối layer với NUM_GLB_PSUM=2 (ghi ngược Conv, lỗi #25)
 │   │   ├── test_int8_clamp.py ★  9 mô hình kiểm kẹp int8 và ReLU gộp (#30)
-│   │   ├── test_real_model.py ★  Model PyTorch MNIST đã huấn luyện qua đường toolchain trên RTL (ReLU và 3 biến thể hàm kích hoạt)
+│   │   ├── test_real_model.py ★  Model PyTorch đã huấn luyện qua đường toolchain trên RTL (MNIST: ReLU và 3 biến thể hàm kích hoạt; VGG16-narrow CIFAR-10, Verilator)
 │   │   ├── test_activation_rtl.py ★ Hàm kích hoạt trên RTL với model ngẫu nhiên (móc OPENEYE_ACTIVATION): 12 test
 │   │   ├── test_empty_pass.py ★  Lượt không có activation khác 0 (lỗi #31): 3 test
 │   │   ├── test_cluster_rows1.py ★ CLUSTER_ROWS=1: lỗi #28, #29, #36 (Dense, mạng paper CR 1 X 2 Y 3), #37 (Conv 14×14×32): 5 test
@@ -850,6 +855,7 @@ OpenEye_orig/
 │   ├── test_conv_writeback.py ★  Mô hình chu kỳ của pha ghi ngược Conv với 2/4 lane (lỗi #25): 12 test
 │   ├── test_int8_clamp.py     ★  Unit test kẹp int8 / ReLU phía Python (#30): 11 test
 │   ├── test_onnx_model_flow.py ★ Đường model thật của toolchain so với ONNX Runtime từng layer, không RTL: 6 test
+│   ├── test_cifar_vgg.py  ★  VGG16-narrow CIFAR-10 (models/cifar_vgg.py): gộp BatchNorm, load_trained, dataset_images, onnx2model 17 layer: 9 test
 │   ├── test_psum_bias_order.py ★ Thứ tự stream bias Conv so với mô hình nạp bias của RTL (lỗi #32): 22 test
 │   ├── test_wght_buffer.py    ★  Số hàng bộ đệm weight và phép kiểm tra của #29, phép kiểm tra bộ đệm iact của #37: 5 test
 │   ├── test_activation.py     ★  Hàm kích hoạt Leaky ReLU / SiLU / hard-swish trong toolchain và tham chiếu, so với ONNX Runtime (bước A), trường và word bảng gửi cho RTL (bước B): 31 test
@@ -1143,6 +1149,10 @@ OPENEYE_SIM=verilator venv/bin/python tools/run_profile.py --jobs 4 --compare do
 
 # Chỉ in bảng, không so sánh:
 venv/bin/python tools/run_profile.py -k "8x1_f4_q32"
+
+# VGG16-narrow với weight ngẫu nhiên (17 layer, khoảng 1 triệu chu kỳ; không nằm trong mốc, chỉ chạy khi -k nêu tên;
+# 7–25 phút trên Verilator với profiler, 2026-12-08):
+OPENEYE_SIM=verilator venv/bin/python tools/run_profile.py -k vgg16
 ```
 
 Output gồm: dòng PASS/FAIL của từng case (kèm thời gian chạy), rồi bảng của từng case, rồi bảng tổng hợp (mục 6.5).
@@ -1208,6 +1218,8 @@ Model nhiều layer có thêm **bảng theo layer** (mục 6.13) và, từ 2026-
 
 **9 case một layer** (`test_profile_conv`): một layer `Convolution_Single`, kernel 3×3, ramp activation, 2×2 cluster, `NUM_GLB_IACT=1`, psum 20 bit.
 Thêm 3 case cả model (bên dưới) và 16 case Bảng 3 của paper (`test_profile_paper`, mục 6.14, không nằm trong mốc).
+Case `model_vgg16_narrow_c3` (2026-12-08, VGG16-narrow CIFAR 32 × 32 × 3, weight ngẫu nhiên, 17 layer) cũng không nằm
+trong mốc: `tools/run_profile.py` chỉ chọn nó khi `-k` nêu `vgg16` (`doc/experiments/2026-12-08_vgg16_narrow.md`).
 
 | Case | Input (X×Y×C) | Filter | QUANT_AMOUNT | DMA | Thời gian chạy | Nhóm |
 |---|---|---:|---:|---:|---:|---|
@@ -5368,3 +5380,32 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
     6144 / 8192 hàng), **không cần V3**. LeNet-5 gốc bị chặn (padding "valid" #42, AveragePool, tanh). Bản 5 × 5
     "same" 6 / 16 filter qua phép chặn nhưng 6 filter rơi vào #45 (sai âm thầm), kernel 5 × 5 chưa có test RTL nào.
     Bản 3 × 3 8 / 16 filter chạy được nhưng gần như là model MNIST đang có.
+- **2026-12-08: VGG16-narrow trên CIFAR-10, từ huấn luyện tới RTL** (bạn yêu cầu "tiến hành VGG16-narrow", thay V3;
+  **Python, testbench, script huấn luyện; không đổi RTL**; `doc/experiments/2026-12-08_vgg16_narrow.md`):
+  - **Thay đổi:**
+    - `models/cifar_vgg.py` (VGG16-narrow: 13 Conv 3 × 3 rộng 32 / 64 + ReLU, MaxPool ở 32 / 16 / 8, Dense 1024 → 10;
+      `fold_batchnorm` gộp BN vào Conv), `models/train_cifar.py` (huấn luyện CIFAR-10, lưu mỗi epoch để `--resume`),
+      `models/trained_models.py` (`load_trained`: checkpoint không có `arch` = MNIST như cũ, có `arch` = VGG CIFAR-10);
+    - `data_create`: `cifar10_images`, `dataset_images`, LAYER `VGG16_NARROW` (cùng kiến trúc, weight ngẫu nhiên);
+    - testbench: model, hiệu chuẩn và `OPENEYE_INPUT_IMAGE` theo dataset của checkpoint (cả 3 kênh, kênh đệm thứ 4 như cũ);
+    - `test_real_model.py::test_real_vgg16_narrow[0, 1]` (chỉ Verilator; Icarus khi `OPENEYE_LONG_ICARUS=1`, để hồi quy
+      Icarus không dài thêm); `test_profile.py` case `model_vgg16_narrow_c3`, `tools/run_profile.py` không chọn nó mặc
+      định (như `paper`); `onnx2model` đoạn debug cũ dùng kích thước export (hết dòng lỗi thừa với CIFAR);
+      `test_onnx_model_flow.reference` nhận ảnh nhiều kênh; `test/test_cifar_vgg.py` 9 unit test.
+  - **Huấn luyện:** CIFAR-10 tải về cache `tf.keras` (163 MB); 40 epoch trên CPU khoảng 67 phút; **90,72 %** trên 10.000
+    ảnh test, gộp BN vẫn 90,72 %. Checkpoint `doc/demo_notebooks/cifar10_vgg16_narrow_model.pth` (git bỏ qua `*.pth`).
+  - **Số học phần cứng** (`eval_int8.py`, 10.000 ảnh, mô hình numpy khớp tham chiếu testbench 17 layer): ORT int8
+    90,67 %, **phần cứng 90,44 %**. **Psum 20 bit đủ**: |psum| lớn nhất 240.891 (Dense, 0,46 × 2^19), Conv ≤ 0,23 ×;
+    không ảnh nào tràn. Ghi chú: tham chiếu testbench không quay vòng 20 bit và không có phép chặn phạm vi psum, nên
+    model khác phải đo lại (model chưa huấn luyện có tràn ở layer 10).
+  - **RTL (Verilator, mặc định (1,1)):** weight ngẫu nhiên 17 layer PASS, 1.009.257 chu kỳ; **model đã huấn luyện, ảnh
+    test 0 và 1: PASS khớp từng bit, chip trả lớp 3 (mèo) và 8 (tàu thuỷ) = nhãn**, 931.234 / 930.876 chu kỳ (−7,7 %
+    so với ngẫu nhiên, toàn bộ ở pha tính nhờ số 0 sau ReLU), 5,5 phút mỗi ảnh.
+  - **Chế độ (1,0)** (weight dense 8 bit, tham số dựng sẵn có): ảnh 0 PASS, cùng lớp, **867.860 chu kỳ (−6,8 %)**: nạp
+    weight −40 % (weight đã huấn luyện chỉ 1,6–3,6 % số 0), Conv 4 × 4 −16 %, Dense −23 %.
+  - **Icarus, ảnh 0** (`OPENEYE_LONG_ICARUS=1`): PASS trong 40 phút, 931.234 chu kỳ = Verilator, lớp 3; bộ kiểm tra
+    RAM Dense D1 pass (K 1024, 15 K tile).
+  - Unit test **813 pass**; `test_onnx_model_flow`, `test_activation`, `test_model_guards` 123 pass; MNIST đã huấn
+    luyện trên Verilator vẫn PASS (lớp 7) sau khi sửa testbench.
+  - **Việc tiếp theo** (bạn chọn, `doc/experiments/2026-12-08_vgg16_narrow.md` mục 7): mặc định (1,0)?; thêm ảnh trên
+    RTL; nạp trước weight / batch (RTL, cần duyệt). Chờ "commit và push".

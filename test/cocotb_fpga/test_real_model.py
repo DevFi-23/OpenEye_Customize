@@ -20,32 +20,46 @@ doc/demo_notebooks/mnist_<activation>_model.pth, skipped when missing) the same 
 (doc/experiments/2026-11-02_activation_rtl_design.md) computes them, Leaky ReLU as a second slope, SiLU and hard-swish
 as a 256-entry table loaded per layer, all rounded to nearest; every buffer check and the Dense psums bit-exact.
 
-Usage (from the repository root; about 11 minutes per image):
+test_real_vgg16_narrow runs the CIFAR-10 VGG16-narrow of models/train_cifar.py (checkpoint
+doc/demo_notebooks/cifar10_vgg16_narrow_model.pth, skipped when missing; models/cifar_vgg.py: 13 Conv 3 x 3 with 32 / 64
+filters and ReLU, MaxPool at 32, 16 and 8 pixels, Dense 1024 -> 10, batch normalization folded) the same way:
+models/trained_models.load_trained picks the network and CIFAR-10 for the calibration and OPENEYE_INPUT_IMAGE (3 input
+channels, padded to 4 by open_eye.channel_pad), 17 layers on chip (doc/experiments/2026-12-08_vgg16_narrow.md).
+
+Usage (from the repository root; about 11 minutes per MNIST image on Icarus; VGG16-narrow about 5.5 minutes per image on
+Verilator, 40 on Icarus, where it is skipped unless OPENEYE_LONG_ICARUS=1):
   venv/bin/python -m pytest -q test/cocotb_fpga/test_real_model.py
+  OPENEYE_SIM=verilator venv/bin/python -m pytest -q test/cocotb_fpga/test_real_model.py -k vgg16
 """
 import os
 
 import pytest
 
+import sim_backend
 import test_conv_const as conv
 from open_eye import open_eye_dir
 
 DEMO = os.path.abspath(os.path.join(open_eye_dir, os.pardir, os.pardir, "doc", "demo_notebooks"))
 CHECKPOINT = os.path.join(DEMO, "mnist_unquantized_model.pth")
+VGG16_NARROW = os.path.join(DEMO, "cifar10_vgg16_narrow_model.pth")
 
 
-def run_trained(checkpoint, image, request, monkeypatch):
+def run_trained(checkpoint, image, request, monkeypatch, layer="MNIST_REAL", input_channels=1, input_height=28,
+                expect_layers=6, fail_on_stall="400000"):
+    """The trained checkpoint on the RTL with test image <image> of its dataset. layer only names the run (the
+    testbench builds the network from the checkpoint); input_channels / input_height describe the input."""
     if not os.path.exists(checkpoint):
         pytest.skip(f"trained checkpoint {checkpoint} not available")
     real_run = conv.cocotb_test.simulator.run
 
     def run(**kw):
         kw["extra_env"] = dict(kw["extra_env"], USE_RANDOM_VALUES="0", OPENEYE_MODEL_WEIGHTS=checkpoint,
-                               OPENEYE_INPUT_IMAGE=str(image), OPENEYE_FAIL_ON_STALL="400000")
+                               OPENEYE_INPUT_IMAGE=str(image), OPENEYE_FAIL_ON_STALL=fail_on_stall)
         return real_run(**kw)
     monkeypatch.setattr(conv.cocotb_test.simulator, "run", run)
-    conv._run_conv_const("MNIST_REAL", 8, 2, num_glb_iact=1, input_channels=1, request=request, input_height=28,
-                         quant_amount=64, dma_bitwidth=64, random_data=True, expect_layers=6)
+    conv._run_conv_const(layer, 8, 2, num_glb_iact=1, input_channels=input_channels, request=request,
+                         input_height=input_height, quant_amount=64, dma_bitwidth=64, random_data=True,
+                         expect_layers=expect_layers)
 
 
 @pytest.mark.parametrize("image", [0, 1])
@@ -57,3 +71,13 @@ def test_real_model(image, request, monkeypatch):
 @pytest.mark.parametrize("activation", ["leaky_relu", "silu", "hardswish"])
 def test_real_model_activation(activation, image, request, monkeypatch):
     run_trained(os.path.join(DEMO, f"mnist_{activation}_model.pth"), image, request, monkeypatch)
+
+
+@pytest.mark.parametrize("image", [0, 1])
+def test_real_vgg16_narrow(image, request, monkeypatch):
+    # About 930,000 cycles: 5.5 minutes per image on Verilator, 40 on Icarus (kept out of the Icarus regression)
+    if sim_backend.selected() == "icarus" and os.environ.get("OPENEYE_LONG_ICARUS") != "1":
+        pytest.skip("VGG16-narrow runs with OPENEYE_SIM=verilator (on Icarus only with OPENEYE_LONG_ICARUS=1)")
+    # The 32 x 32 convolutions compute for a few 100,000 cycles in one main FSM state
+    run_trained(VGG16_NARROW, image, request, monkeypatch, layer="VGG16_NARROW", input_channels=3, input_height=32,
+                expect_layers=17, fail_on_stall="2000000")

@@ -639,7 +639,7 @@ def get_model(torch_model, calibration_data=None):
             onnx.save(raw_fp32_model, debug_model_path)
             
             session_fp32 = ort.InferenceSession(debug_model_path)
-            test_image_fp32 = np.zeros((1, 1, 28, 28), dtype=np.float32)
+            test_image_fp32 = np.zeros(shape, dtype=np.float32)           # the export's input shape
             test_image_fp32[0, 0, 5, 5] = 1.0
             input_name_fp32 = session_fp32.get_inputs()[0].name
             

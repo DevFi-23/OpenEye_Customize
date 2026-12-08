@@ -54,10 +54,13 @@ def build_layers(model, params):
 
 
 def reference(model, layer_parameters, params, image):
-    """DRAMContents with the model's data and one input image, and the testbench reference of every layer."""
+    """DRAMContents with the model's data and one input image ([row][column], or [channel][row][column] for several
+    channels), and the testbench reference of every layer."""
     dram = DRAM.DRAMContents(model, layer_parameters)
     dram.write_initial_data_to_dram(model, layer_parameters, 0, 0)
-    dram.fmap[0][0] = o2m.quantize_input(model, image).tolist()          # as OPENEYE_INPUT_IMAGE
+    image = np.asarray(image)
+    for c, plane in enumerate(image if image.ndim == 3 else image[None]):
+        dram.fmap[0][c] = o2m.quantize_input(model, plane).tolist()       # as OPENEYE_INPUT_IMAGE
     channel_pad.fill_padding_channels(model, dram)
     out = {}
     for n in range(len(model)):

@@ -27,6 +27,35 @@ def mnist_images(split, indices):
     idx = list(indices)
     return ((x[idx].astype(np.float32) / 255.0 - MNIST_MEAN) / MNIST_STD)[:, None], y[idx]
 
+
+# Per-channel input transform of the CIFAR-10 models (models/train_cifar.py): the usual CIFAR-10 mean and standard
+# deviation of the training images, pixel / 255 first
+CIFAR10_MEAN = (0.4914, 0.4822, 0.4465)
+CIFAR10_STD = (0.2470, 0.2435, 0.2616)
+
+
+def cifar10_images(split, indices):
+    """CIFAR-10 images preprocessed as the models of models/train_cifar.py are trained: (pixel / 255 - mean) / std per
+    channel, float32 [N, 3, 32, 32] (NCHW, channels R, G, B), and their labels (int, [N]). split: "train" or "test"
+    (tf.keras.datasets cache, ~/.keras/datasets)."""
+    import numpy as np
+    (x_train, y_train), (x_test, y_test) = tf.keras.datasets.cifar10.load_data()
+    x, y = (x_train, y_train) if split == "train" else (x_test, y_test)
+    idx = list(indices)
+    mean = np.asarray(CIFAR10_MEAN, dtype=np.float32)
+    std = np.asarray(CIFAR10_STD, dtype=np.float32)
+    images = (x[idx].astype(np.float32) / 255.0 - mean) / std                   # NHWC
+    return np.ascontiguousarray(images.transpose(0, 3, 1, 2)), y[idx].reshape(-1)
+
+
+def dataset_images(dataset, split, indices):
+    """Preprocessed images and labels of a trained model's dataset: "mnist" (mnist_images) or "cifar10"
+    (cifar10_images), float32 NCHW."""
+    loaders = {"mnist": mnist_images, "cifar10": cifar10_images}
+    if dataset not in loaders:
+        raise ValueError(f"dataset {dataset!r} is not one of {sorted(loaders)}")
+    return loaders[dataset](split, indices)
+
 def set_test_activation(layers, spec):
     """The test hook OPENEYE_ACTIVATION (create_layer): activation settings on Keras layers, read by
     LayerParameters through openeye_activation / activation_negative_factor / activation_table / activation_round /
@@ -77,6 +106,8 @@ def create_layer(layer_mode, filters, kernelsize_x, kernelsize_y, inputsize_x, i
             - "MNIST": Conv-MaxPool-Conv-MaxPool-Conv-Dense net on 28x28x2 (16 filters)
             - "MNIST_REAL": the architecture of models/mnist_conv_net.py (32/64/64
               filters, FC 3136 -> 10); `channels` = input depth (2 pads the real 1)
+            - "VGG16_NARROW": the architecture of models/cifar_vgg.py vgg16_narrow on
+              32x32x`channels` (13 Conv 32/64, MaxPool at 32/16/8, Dense 1024 -> 10)
             - "PAPER_MNIST": the network of Table 2 of the OpenEye paper (arXiv
               2606.01450): Conv 16, MaxPool, Conv 32, MaxPool, Conv 32, Dense 32, Dense 10
             - "MLP": Dense 6 -> 32 -> 16 -> 4
@@ -229,6 +260,23 @@ def create_layer(layer_mode, filters, kernelsize_x, kernelsize_y, inputsize_x, i
             model.add(tf.keras.layers.Conv2D(64, (3, 3), padding="same", input_shape=(14, 14, 32), strides=strides))
             model.add(tf.keras.layers.MaxPooling2D(pool_size=(2, 2), strides=(2, 2), padding="valid"))
             model.add(tf.keras.layers.Conv2D(64, (3, 3), padding="same", input_shape=(7, 7, 64), strides=strides))
+            model.add(tf.keras.layers.Flatten())
+            model.add(tf.keras.layers.Dense(units=10, use_bias=True))
+
+        case "VGG16_NARROW":
+            # The architecture of models/cifar_vgg.py "vgg16_narrow" (doc/experiments/2026-12-08_vgg16_narrow.md)
+            # with random weights: 32 x 32 x `channels` (3 is the real CIFAR-10 input, padded to 4 by channel_pad),
+            # 13 Conv 3 x 3 "same" (32, 32, 64 x 11 filters) with MaxPool after conv 2, 4 and 7 (32, 16 and 8 pixels
+            # wide), Dense 4 x 4 x 64 = 1024 -> 10. Needs QUANT_AMOUNT >= 64.
+            size, depth = 32, channels
+            for item in [32, 32, "M", 64, 64, "M", 64, 64, 64, "M", 64, 64, 64, 64, 64, 64]:
+                if item == "M":
+                    model.add(tf.keras.layers.MaxPooling2D(pool_size=(2, 2), strides=(2, 2), padding="valid"))
+                    size //= 2
+                    continue
+                model.add(tf.keras.layers.Conv2D(item, (3, 3), padding="same", input_shape=(size, size, depth),
+                                                 strides=strides))
+                depth = item
             model.add(tf.keras.layers.Flatten())
             model.add(tf.keras.layers.Dense(units=10, use_bias=True))
 
