@@ -1,0 +1,18 @@
+test/cocotb_fpga/test_layer_only.py::test_layer_only[conv_pool_conv_layer1] ======================== 1 passed in 261.15s (0:04:21) =========================
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[fixed10_single_c4_f6] ======================== 1 passed in 265.58s (0:04:25) =========================
+test/cocotb_fpga/test_layer_only.py::test_layer_only[conv_pool_conv_layer0] ======================== 1 passed in 267.44s (0:04:27) =========================
+test/cocotb_fpga/test_runtime_formats.py::test_runtime_formats[fixed01_cpc_c2_f8] ======================== 1 passed in 283.16s (0:04:43) =========================
+test/cocotb_fpga/test_channel_widths_rtl.py::test_conv_256_channels ======================== 1 passed in 437.28s (0:07:17) =========================
+test/cocotb_ring_buffer/test_ring_buffer.py::test_ring_buffer[1] ============================== 1 passed in 0.44s ===============================
+test/cocotb_ring_buffer/test_ring_buffer.py::test_ring_buffer[2] ============================== 1 passed in 0.30s ===============================
+test/cocotb_ring_buffer/test_ring_buffer.py::test_ring_buffer[3] ============================== 1 passed in 0.28s ===============================
+test/cocotb_ring_buffer/test_ring_buffer.py::test_ring_buffer[4] ============================== 1 passed in 0.30s ===============================
+test/cocotb_ring_buffer/test_ring_buffer.py::test_ring_buffer[5] ============================== 1 passed in 0.31s ===============================
+test/cocotb_ring_buffer/test_ring_buffer.py::test_ring_buffer[7] ============================== 1 passed in 0.32s ===============================
+test/cocotb_ring_buffer/test_ring_buffer.py::test_ring_buffer[14] ============================== 1 passed in 0.30s ===============================
+test/cocotb_ring_buffer/test_ring_buffer.py::test_ring_buffer[32] ============================== 1 passed in 0.32s ===============================
+test/cocotb_fpga/test_layer_only.py::test_layer_only[conv_pool_conv_layer2] ======================== 1 passed in 240.57s (0:04:00) =========================
+test/cocotb_fpga/test_layer_only.py::test_layer_only[conv_dense_layer0] ======================== 1 passed in 239.84s (0:03:59) =========================
+test/cocotb_fpga/test_layer_only.py::test_layer_only[conv_dense_layer1] ======================== 1 passed in 241.54s (0:04:01) =========================
+test/cocotb_fpga/test_layer_only.py::test_layer_count_only ======================== 1 passed in 226.36s (0:03:46) =========================
+test/cocotb_fpga/test_channel_widths_rtl.py::test_pool_256_channels ======================== 1 passed in 1703.99s (0:28:23) ========================

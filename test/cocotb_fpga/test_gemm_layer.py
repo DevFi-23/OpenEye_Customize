@@ -24,6 +24,9 @@ Every run checks random operands against the exact integer Dense reference
 routing mode end to end:
 DMA words -> dma_storage.gemm_mode -> OpenEye_Parallel -> OpenEye_Cluster
 -> PE_cluster row/bank binding -> PE MAC/accumulate -> psum readout.
+Under Icarus the testbench also checks the converter RAMs of every Dense layer, read side
+(rtl_test_utils.check_fc_activation_ram, bug #5 rewritten 2026-12-07; it was opt-in here with
+OPENEYE_CHECK_FC_WRITES=1 and failed 23 of the 63 tests on its own errors).
 
 Usage:
     pytest test_gemm_layer.py -v
@@ -153,7 +156,6 @@ def test_dense_ten_outputs(columns, parallel_macs, request, monkeypatch):
     """Pin the one-column capture bug and retain two-column coverage."""
     monkeypatch.setenv("OPENEYE_PROBE_FSM", "1")
     monkeypatch.setenv("OPENEYE_FAIL_ON_STALL", "5000")
-    monkeypatch.setenv("OPENEYE_CHECK_FC_WRITES", "1")
     test_gemm_layer(
         INPUT_SIZE=32, OUTPUT_SIZE=10,
         CLUSTER_ROWS=2, NUM_GLB_IACT=3, NUM_GLB_PSUM=4, NUM_GLB_WGHT=3,
@@ -167,7 +169,6 @@ def test_dense_36_activations(rows, columns, request, monkeypatch):
     """Check 36 input activations, including an actual one-cluster array."""
     monkeypatch.setenv("OPENEYE_PROBE_FSM", "1")
     monkeypatch.setenv("OPENEYE_FAIL_ON_STALL", "5000")
-    monkeypatch.setenv("OPENEYE_CHECK_FC_WRITES", "1")
     test_gemm_layer(
         INPUT_SIZE=36, OUTPUT_SIZE=10,
         CLUSTER_ROWS=rows, NUM_GLB_IACT=3, NUM_GLB_PSUM=4, NUM_GLB_WGHT=3,
@@ -185,7 +186,6 @@ def test_dense_unequal_activation_banks(
     """Check FC routing when activation and weight bank counts differ."""
     monkeypatch.setenv("OPENEYE_PROBE_FSM", "1")
     monkeypatch.setenv("OPENEYE_FAIL_ON_STALL", "5000")
-    monkeypatch.setenv("OPENEYE_CHECK_FC_WRITES", "1")
     test_gemm_layer(
         INPUT_SIZE=36, OUTPUT_SIZE=10,
         CLUSTER_ROWS=cluster_rows, NUM_GLB_IACT=activation_banks,
@@ -200,7 +200,6 @@ def test_dense_unequal_k_tiles(activation_banks, request, monkeypatch):
     """Read both FC K tiles through a reused activation bank."""
     monkeypatch.setenv("OPENEYE_PROBE_FSM", "1")
     monkeypatch.setenv("OPENEYE_FAIL_ON_STALL", "5000")
-    monkeypatch.setenv("OPENEYE_CHECK_FC_WRITES", "1")
     test_gemm_layer(
         INPUT_SIZE=63, OUTPUT_SIZE=8,
         CLUSTER_ROWS=1, NUM_GLB_IACT=activation_banks,
@@ -227,7 +226,6 @@ def test_dense_unequal_pe_rows(
     """Check both sides of a bank mismatch when the PE-row count changes."""
     monkeypatch.setenv("OPENEYE_PROBE_FSM", "1")
     monkeypatch.setenv("OPENEYE_FAIL_ON_STALL", "5000")
-    monkeypatch.setenv("OPENEYE_CHECK_FC_WRITES", "1")
     test_gemm_layer(
         INPUT_SIZE=input_size, OUTPUT_SIZE=10,
         CLUSTER_ROWS=cluster_rows, NUM_GLB_IACT=activation_banks,
@@ -245,7 +243,6 @@ def test_dense_equal_banks_multirow(banks, input_size, request, monkeypatch):
     """Separate PE-row scaling from activation-bank sharing in a 2x2 array."""
     monkeypatch.setenv("OPENEYE_PROBE_FSM", "1")
     monkeypatch.setenv("OPENEYE_FAIL_ON_STALL", "5000")
-    monkeypatch.setenv("OPENEYE_CHECK_FC_WRITES", "1")
     test_gemm_layer(
         INPUT_SIZE=input_size, OUTPUT_SIZE=10,
         CLUSTER_ROWS=2, NUM_GLB_IACT=banks,
@@ -263,7 +260,6 @@ def test_dense_one_pe_row_multirow_single_tile(
     """Distinguish one-PE-row multirow routing from K-tile reuse."""
     monkeypatch.setenv("OPENEYE_PROBE_FSM", "1")
     monkeypatch.setenv("OPENEYE_FAIL_ON_STALL", "5000")
-    monkeypatch.setenv("OPENEYE_CHECK_FC_WRITES", "1")
     test_gemm_layer(
         INPUT_SIZE=24, OUTPUT_SIZE=10,
         CLUSTER_ROWS=2, NUM_GLB_IACT=activation_banks,
@@ -278,7 +274,6 @@ def test_dense_four_pe_rows_shared_bank_multirow(input_size, request, monkeypatc
     """Check whether row serialization depends on FC slice length."""
     monkeypatch.setenv("OPENEYE_PROBE_FSM", "1")
     monkeypatch.setenv("OPENEYE_FAIL_ON_STALL", "5000")
-    monkeypatch.setenv("OPENEYE_CHECK_FC_WRITES", "1")
     test_gemm_layer(
         INPUT_SIZE=input_size, OUTPUT_SIZE=10,
         CLUSTER_ROWS=2, NUM_GLB_IACT=1,

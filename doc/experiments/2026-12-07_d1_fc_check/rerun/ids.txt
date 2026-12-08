@@ -1,0 +1,4 @@
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[mlp_cr4]
+test/cocotb_fpga/test_dense_input.py::test_dense_input[k6001_cr2]
+test/cocotb_fpga/test_dense_input.py::test_dense_input[k4096_cr4]
+test/cocotb_fpga/test_dense_input.py::test_dense_input[conv_flatten4096]

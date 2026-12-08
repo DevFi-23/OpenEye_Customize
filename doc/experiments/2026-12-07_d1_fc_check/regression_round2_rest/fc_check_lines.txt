@@ -1,0 +1,1 @@
+FC activation RAM check (Dense, K 256, 4 K tile(s), 1 psum pass(es)): pass: 256 layout addresses (+ 32 padding), writes 288 (per layout address {1: 256}, outside 0), reads in the layout 536, of padding 64 (X 0), outside 8 (X 8)

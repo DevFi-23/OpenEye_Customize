@@ -1,0 +1,13 @@
+## lenet5_classic (32x32, 5x5 valid, avgpool, tanh, 6/16): QUANT_AMOUNT 120
+  layer 0 Convolution2D 32x32x1->6: conv_geometry: NotImplementedError: Convolution2D: the model pads [0, 0, 0, 0] ([top, left, bottom, right]), the RTL always pads kernel // 2 = [2, 2, 2, 2]; the toolchain would compute a different convolution (bug #42)
+  layer 2 Convolution2D 14x14x6->16: conv_geometry: NotImplementedError: Convolution2D: the model pads [0, 0, 0, 0] ([top, left, bottom, right]), the RTL always pads kernel // 2 = [2, 2, 2, 2]; the toolchain would compute a different convolution (bug #42)
+  blocked layers: 2 of 7; max weight rows 2304
+## lenet5_same (28x28, 5x5 same, maxpool, relu, 6/16): QUANT_AMOUNT 120
+  blocked layers: 0 of 7; max weight rows 4224
+## lenet5_3x3 (28x28, 3x3 same, maxpool, relu, 8/16): QUANT_AMOUNT 120
+  blocked layers: 0 of 7; max weight rows 4224
+## lenet5_3x3_16_32 (28x28, 3x3 same, maxpool, relu, 16/32): QUANT_AMOUNT 120
+  layer 4 Dense 1568x1x1->120: wght_buffer (#29): NotImplementedError: Dense weights need 8448 rows of the weight buffer (25344 DMA words), it has 8192 (BUFFER_WIDTH_WGHT=13); raise BUFFER_WIDTH_WGHT or split the layer
+  blocked layers: 1 of 7; max weight rows 8448
+## vgg16_cifar_narrow: QUANT_AMOUNT 64
+  blocked layers: 0 of 17; max weight rows 6144

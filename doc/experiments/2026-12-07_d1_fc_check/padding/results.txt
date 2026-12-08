@@ -1,0 +1,9 @@
+pad test_dense_chain.py::test_dense_chain[mlp_cr4] ============================== 1 passed in 36.50s ==============================
+plain test/cocotb_fpga/test_dense_chain.py::test_dense_chain[mlp_cr4] ============================== 1 passed in 36.53s ==============================
+plain test/cocotb_fpga/test_dense_input.py::test_dense_input[k6001_cr2] ======================== 1 passed in 482.40s (0:08:02) =========================
+pad test_dense_input.py::test_dense_input[k6001_cr2] ======================== 1 passed in 484.08s (0:08:04) =========================
+plain test/cocotb_fpga/test_dense_input.py::test_dense_input[k4096_cr4] ======================== 1 passed in 505.44s (0:08:25) =========================
+pad test_dense_input.py::test_dense_input[k4096_cr4] ======================== 1 passed in 497.46s (0:08:17) =========================
+plain test/cocotb_fpga/test_dense_input.py::test_dense_input[conv_flatten4096] ======================== 1 passed in 568.10s (0:09:28) =========================
+pad test_dense_input.py::test_dense_input[conv_flatten4096] ======================== 1 passed in 540.98s (0:09:00) =========================
+pad test_gemm_layer.py::test_gemm_split_k_padding[31] ======================== 1 passed in 189.15s (0:03:09) =========================

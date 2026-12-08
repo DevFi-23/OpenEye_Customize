@@ -30,7 +30,7 @@ import sys
 import logging
 from pathlib import Path
 from cocotb.utils import get_sim_time
-from cocotb.triggers import FallingEdge, RisingEdge, Timer, with_timeout, SimTimeoutError
+from cocotb.triggers import Event, FallingEdge, RisingEdge, Timer, with_timeout, SimTimeoutError
 
 class CustomSimTimeFormatter(logging.Formatter):
     """Custom logging formatter that adds simulation time to log messages.
@@ -538,6 +538,10 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
     # logged and the model runs on, so the profiler times every layer (the
     # later layers then compute on wrong inputs); the test still fails at the end.
     failed_iact_checks = []
+    # Converter RAM checks of the Dense layers (bug #5 rewritten 2026-12-07), stopped when their layer has finished
+    # and awaited after the last layer: awaiting one at the end of its layer would take clock cycles from the
+    # output capture (compare_stream_Dense must start at the enable) and the start of the next stream.
+    fc_ram_checks = []
     test_amount = 1
     for _ in range(test_amount) :
         for layer_number, layer in enumerate(model):
@@ -590,19 +594,21 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
                     gtu.create_stream_file(stream[layer_repetition],layer_number,layer_repetition)
                     if (only_files == 0) :
                         logger.info("Send stream No. " + str(layer_number+1))
-                        fc_write_check = None
-                        if (os.environ.get("OPENEYE_CHECK_FC_WRITES") and
-                                not os.environ.get("OPENEYE_SKIP_FC_WRITE_CHECK") and
-                                "Dense" in str(layer_parameters[layer_number].layer_name)):
-                            fc_write_check = cocotb.start_soon(rtl_test_utils.check_fc_activation_writes(
-                                dut, openeye_parameter, layer_parameters[layer_number], dram.fmap[layer_number]))
+                        # Converter RAMs of a Dense layer, read side (bug #5, rewritten 2026-12-07): runs until the
+                        # layer has finished (fc_ram_stop), then raises on a wrong or missing activation
+                        fc_ram_check = None
+                        if rtl_test_utils.fc_activation_ram_check_enabled(layer_parameters[layer_number]):
+                            fc_ram_stop = Event()
+                            fc_ram_check = cocotb.start_soon(rtl_test_utils.check_fc_activation_ram(
+                                dut, openeye_parameter, layer_parameters[layer_number], dram.fmap[layer_number],
+                                fc_ram_stop))
                         await cocotb.start_soon(rtl_test_utils.send_stream(ptp, dut, stream[layer_repetition], openeye_parameter, layer_parameters[layer_number], layer_repetition))
                         logger.info("Stream is sent.")
                         if (layer_number == max_layers - 1) :
                             await cocotb.start_soon(rtl_test_utils.await_enable_signal(ptp, dut))
-                            if fc_write_check is not None:
-                                assert fc_write_check.done(), "FC activation RAM writes incomplete"
-                                await fc_write_check
+                            if fc_ram_check is not None:
+                                fc_ram_stop.set()
+                                fc_ram_checks.append(fc_ram_check)
                             if("Depthwise" in str(layer_parameters[layer_number].layer_name)):
                                 await cocotb.start_soon(rtl_test_utils.compare_stream_Dw(ptp, dut, layer_number, layer_repetition, layer_parameters[layer_number], openeye_parameter, layer_es, dram, log_level))
                             elif("Conv" in str(layer_parameters[layer_number].layer_name)):
@@ -638,6 +644,9 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
                                 "ok" if dram_ok else "differ", "ok" if file_ok else "differs")
                         else :
                             await cocotb.start_soon(rtl_test_utils.await_ready_signal(ptp, dut))
+                            if fc_ram_check is not None:
+                                fc_ram_stop.set()
+                                fc_ram_checks.append(fc_ram_check)
                             time_printer.timestamp("Ready signal detected. Start new stream " , logger)
                             dram.fmap[1 + layer_number] = tum.fill_dram_with_ref(calculated_results, dram.fmap[1 + layer_number], layer_parameters[layer_number], layer_parameters[layer_number+1])
                         if (layer_parameters[layer_number].layer_name != "Pooling") :
@@ -671,6 +680,8 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
                         if (layer_parameters[layer_number].layer_name != "Pooling") :
                             slo.batchnorm_output(layer_parameters[layer_number], 1, layer_number, dram)
 
+    for fc_ram_check in fc_ram_checks:
+        await fc_ram_check      # raises AssertionError on a wrong or missing activation
     assert not failed_iact_checks, "iact buffer check failed after layer(s) %s" % failed_iact_checks
     if (only_files == 0) :
         assert dut.rst_ni.value == 1, "rst_ni is not 1!"

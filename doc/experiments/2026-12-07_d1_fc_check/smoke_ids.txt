@@ -1,0 +1,3 @@
+test/cocotb_fpga/test_gemm_layer.py::test_dense_ten_outputs[1-1]
+test/cocotb_fpga/test_dense_readout.py::test_dense_readout_gemm[cx1_k64_n40]
+test/cocotb_fpga/test_dense_chain.py::test_dense_chain[k64_n8_n10_iact3]

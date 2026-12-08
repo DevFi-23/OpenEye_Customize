@@ -1,0 +1,5 @@
+test_dense_chain.py::test_dense_chain[mlp_cr4]
+test_dense_input.py::test_dense_input[k6001_cr2]
+test_dense_input.py::test_dense_input[k4096_cr4]
+test_dense_input.py::test_dense_input[conv_flatten4096]
+test_gemm_layer.py::test_gemm_split_k_padding[31]

@@ -19,6 +19,7 @@ architecture and supports both parallel and serial modes of operation.
 """
 
 import os
+import collections
 import json
 import pickle
 import logging
@@ -26,7 +27,7 @@ import math
 import cocotb
 import numpy as np
 import open_eye.iact_stream_mapper as iact_stream_mapper
-from cocotb.triggers import FallingEdge, RisingEdge, Timer
+from cocotb.triggers import FallingEdge, ReadOnly, RisingEdge, Timer
 import open_eye.stream_dicts as strdic
 import open_eye.memory_model as memory_model
 import random
@@ -3439,71 +3440,195 @@ def dump_psum_buffers(dut, oep, max_addr=None):
                             hi_half)
 
 
-async def check_fc_activation_writes(dut, params, layer, activations):
-    """Check the FPGA's actual converter RAM writes against the input vector.
+def fc_activation_layout(banks, pe_rows, rows, cols, channels, tiles, activations, iact_bits):
+    """Expected content of the converter RAMs of a Dense layer (IACT_CONVERTER_X[c].IACT_CONVERTER_Y[r]
+    .iact_stream_constructor.BUFFER[bank].iact_buffer_SP), as {(column, row, bank, address): [value, value]}: the pair
+    of input activations each PE row reads.
 
-    FC input order is K tile, cluster row, pair, PE bank, pair slot. Derive
-    each expected source position independently from the observed RAM address.
-    """
-    channels = layer.used_iact_per_PE
-    banks = params.NUM_GLB_IACT
-    pe_rows = params.PEs_Y
-    rows = params.Clusters_Y
-    mask = (1 << params.IACT_Bitwidth) - 1
-    writes_per_run = pe_rows * channels // 2
-    expected_count = writes_per_run * layer.needed_wght_transmissions
-    converters = []
-    for column in range(params.Clusters_X):
+    K tile t, cluster row r, input pair p (channels / 2 of them per PE row), virtual PE row v: bank v % banks, address
+    t * (channels / 2) * S + p * S + v // banks with one address stride S = ceil(pe_rows / banks) for every bank (the
+    converter drives one address counter for all banks; a bank with fewer PE rows keeps a copy of another row in its
+    spare slot, which is not part of the layout); the pair input[s], input[s + 1] with s = (t * rows + r) * pe_rows *
+    channels + p * pe_rows * 2 + v * 2. Every cluster column holds the same vector.
+    A position past the end of the input (s or s + 1 >= K) is None, "don't care": it carries no activation, and the
+    RTL writes 0, X or nothing there (nothing: cluster rows without input, e.g. K 6 on 4 rows; X: the tail of the
+    last K tile of a long input, e.g. K 6001 / 4096); its weight does not exist, and the PEs' results do not depend on
+    it (doc/experiments/2026-12-07_d1_fc_check.md, section 5: random values written there leave every output
+    bit-exact).
+    tiles: the K tiles only (needed_wght_transmissions / needed_psum_transmissions); the RAM holds each K tile once and
+    every psum pass reads it again. The live checker before 2026-12-07 gave every bank its own stride
+    ceil((pe_rows - bank) / banks), equal to S only when pe_rows is a multiple of banks, and counted a tile per psum
+    pass (bug #5)."""
+    mask = (1 << iact_bits) - 1
+    stride = -(-pe_rows // banks)
+    layout = {}
+    for tile in range(tiles):
         for row in range(rows):
+            for pair in range(channels // 2):
+                for virtual_row in range(pe_rows):
+                    address = tile * (channels // 2) * stride + pair * stride + virtual_row // banks
+                    source = (tile * rows + row) * pe_rows * channels + pair * pe_rows * 2 + virtual_row * 2
+                    values = [int(activations[i]) & mask if i < len(activations) else None
+                              for i in (source, source + 1)]
+                    for column in range(cols):
+                        layout[(column, row, virtual_row % banks, address)] = values
+    return layout
+
+
+def _fc_pair_matches(values, expected):
+    """values (None = X) against an expected pair whose None slots are don't care."""
+    return all(e is None or v == e for v, e in zip(values, expected))
+
+
+class FcActivationRamCheck:
+    """Read-side check of the converter RAMs of one Dense layer (bug #5, rewritten 2026-12-07, D1 of
+    doc/experiments/2026-12-07_v3_dense.md). It follows the RAM image (the last value written to each address) and
+    every read, and judges what the PEs consume, not how the converter fills the RAM:
+      R1 every read of an address of the layout returns the expected activations;
+      R2 every address of the layout that holds an activation is read at least once (no activation skipped);
+      R3 the RAM image at the first read holds every activation (all in place before the computation starts).
+    Positions past the end of the input are don't care (fc_activation_layout); an address holding only such positions
+    is a padding address: its reads are counted (and how many were X), not judged. The converter writes all banks every
+    cycle while it fills them one after the other, so an address is written up to `banks` times and only the last
+    write counts (the live checker before counted every write as a new word: the 23 false alarms of bug #5). Reads
+    outside the layout (the prefetch one address past the end, X in simulation, and the copies in spare slots) are
+    counted, not judged.
+
+    write(key, values) / read(key, values) with key (column, row, bank, address) and values the pair of the word
+    (None for X), errors() the list of failures, summary() one line for the log."""
+
+    MAX_LISTED = 4
+
+    def __init__(self, layout):
+        self.layout = layout
+        self.padding = {key for key, value in layout.items() if all(v is None for v in value)}
+        self.image = {}
+        self.writes = collections.Counter()
+        self.first_read_image = None
+        self.reads_in = 0
+        self.reads_pad = 0
+        self.reads_pad_x = 0
+        self.reads_out = 0
+        self.reads_out_x = 0
+        self.read_keys = set()
+        self.bad_reads = []
+
+    def write(self, key, values):
+        self.image[key] = list(values)
+        self.writes[key] += 1
+
+    def read(self, key, values):
+        if self.first_read_image is None:
+            self.first_read_image = dict(self.image)
+        expected = self.layout.get(key)
+        if expected is None:
+            self.reads_out += 1
+            self.reads_out_x += any(v is None for v in values)
+            return
+        if key in self.padding:
+            self.reads_pad += 1
+            self.reads_pad_x += any(v is None for v in values)
+            return
+        self.reads_in += 1
+        self.read_keys.add(key)
+        if not _fc_pair_matches(values, expected):
+            self.bad_reads.append((key, list(values), expected))
+
+    def errors(self):
+        errors = []
+        listed = self.MAX_LISTED
+        if self.bad_reads:
+            errors.append("R1: %d of %d reads wrong (column, row, bank, address: read, expected): %s" % (
+                len(self.bad_reads), self.reads_in, self.bad_reads[:listed]))
+        needed = set(self.layout) - self.padding
+        unread = sorted(needed - self.read_keys)
+        if unread:
+            errors.append("R2: %d of %d layout addresses never read: %s" % (len(unread), len(needed),
+                                                                           unread[:listed]))
+        image = self.first_read_image if self.first_read_image is not None else self.image
+        wrong = [(key, image.get(key), value) for key, value in sorted(self.layout.items())
+                 if key in needed and not _fc_pair_matches(image.get(key, [None, None]), value)]
+        if wrong:
+            errors.append("R3: %d of %d layout addresses wrong at the first read (key, RAM, expected): %s" % (
+                len(wrong), len(needed), wrong[:listed]))
+        return errors
+
+    def summary(self):
+        per_address = collections.Counter(self.writes[key] for key in self.layout if key not in self.padding)
+        return ("%d layout addresses (+ %d padding), writes %d (per layout address %s, outside %d), reads in the "
+                "layout %d, of padding %d (X %d), outside %d (X %d)" % (
+                    len(self.layout) - len(self.padding), len(self.padding), sum(self.writes.values()),
+                    dict(sorted(per_address.items())),
+                    sum(n for key, n in self.writes.items() if key not in self.layout),
+                    self.reads_in, self.reads_pad, self.reads_pad_x, self.reads_out, self.reads_out_x))
+
+
+def fc_activation_ram_check_enabled(layer_params):
+    """Whether the testbench runs check_fc_activation_ram for a layer: every Dense layer under Icarus (the default
+    since 2026-12-07, D1); OPENEYE_CHECK_FC_WRITES=1 also under another simulator (the converter RAMs must be
+    visible: Verilator builds keep internal signals only when made public), OPENEYE_CHECK_FC_WRITES=0 or
+    OPENEYE_SKIP_FC_WRITE_CHECK=1 never."""
+    if "Dense" not in str(layer_params.layer_name):
+        return False
+    flag = os.environ.get("OPENEYE_CHECK_FC_WRITES", "")
+    if os.environ.get("OPENEYE_SKIP_FC_WRITE_CHECK") or flag == "0":
+        return False
+    return flag == "1" or "icarus" in str(cocotb.SIM_NAME).lower()
+
+
+async def check_fc_activation_ram(dut, params, layer, activations, stop_event):
+    """Watch the converter RAMs of a Dense layer (IACT_CONVERTER_X[c].IACT_CONVERTER_Y[r].iact_stream_constructor
+    .BUFFER[bank].iact_buffer_SP) from the start of its stream until stop_event is set (the testbench sets it when
+    the layer has finished), and raise AssertionError when FcActivationRamCheck finds a failure (R1 to R3).
+    activations: the layer's input vector (dram.fmap[layer], from the host or the write-back of the layer before).
+    The RAM is RAM_SP with Pipelined=1: a read's data is on data_o two clocks after rd_en. Each RAM word holds the
+    pair in sub-words of IACT_WOH_Bitwidth bits (the activation in the low IACT_Bitwidth bits)."""
+    # needed_wght_transmissions counts (K tile, psum pass); the RAM holds every K tile once and each psum pass reads
+    # it again
+    tiles = layer.needed_wght_transmissions // max(1, layer.needed_psum_transmissions)
+    layout = fc_activation_layout(params.NUM_GLB_IACT, params.PEs_Y, params.Clusters_Y, params.Clusters_X,
+                                  layer.used_iact_per_PE, tiles, activations, params.IACT_Bitwidth)
+    check = FcActivationRamCheck(layout)
+    mask = (1 << params.IACT_Bitwidth) - 1
+    woh = params.IACT_WOH_Bitwidth
+    rams = []
+    for column in range(params.Clusters_X):
+        for row in range(params.Clusters_Y):
             converter = dut.IACT_CONVERTER_X[column].IACT_CONVERTER_Y[row].iact_stream_constructor
-            converters.append((column, row, converter))
-    counts = {(column, row): 0 for column, row, _ in converters}
-    previous = {}
+            for bank in range(params.NUM_GLB_IACT):
+                rams.append(((column, row, bank), converter.BUFFER[bank].iact_buffer_SP))
+
+    def value(signal):
+        try:
+            return int(signal.value)
+        except ValueError:      # X or Z
+            return None
+
+    def pair(signal):
+        data = value(signal)
+        return [None, None] if data is None else [(data >> (slot * woh)) & mask for slot in range(2)]
+
+    pending = collections.deque()   # reads waiting for data_o: (due cycle, key, RAM)
     cycle = 0
-    while any(count < expected_count for count in counts.values()):
+    while not stop_event.is_set() or pending:
         await RisingEdge(dut.clk_i)
+        await ReadOnly()
         cycle += 1
-        for column, row, converter in converters:
-            key = (column, row)
-            for bank in range(banks):
-                buffer = converter.BUFFER[bank]
-                if hasattr(buffer, "SUBWORD"):
-                    memories = [buffer.SUBWORD[slot].iact_buffer_SP for slot in range(2)]
-                    if not int(memories[0].wr_en_i.value):
-                        continue
-                    assert int(memories[1].wr_en_i.value), "FC partial pair write"
-                    address = int(memories[0].addr_i.value)
-                    assert address == int(memories[1].addr_i.value)
-                    values = [int(mem.data_i.value) & mask for mem in memories]
-                else:
-                    memory = buffer.iact_buffer_SP
-                    if not int(memory.wr_en_i.value):
-                        continue
-                    address = int(memory.addr_i.value)
-                    data = int(memory.data_i.value)
-                    values = [(data >> (slot * params.IACT_WOH_Bitwidth)) & mask for slot in range(2)]
-                index = counts[key]
-                assert index < expected_count, f"Extra FC write in {key}"
-                tile, within_tile = divmod(index, writes_per_run)
-                pair, virtual_row = divmod(within_tile, pe_rows)
-                expected_bank = virtual_row % banks
-                rows_in_bank = (pe_rows + banks - 1 - expected_bank) // banks
-                expected_addr = (tile * (channels // 2) * rows_in_bank
-                                 + pair * rows_in_bank + virtual_row // banks)
-                assert (bank, address) == (expected_bank, expected_addr), (
-                    f"FC write destination {key}: bank/address {(bank, address)}, word {index}")
-                source = ((tile * rows + row) * pe_rows * channels
-                          + pair * pe_rows * 2 + virtual_row * 2)
-                expected = [int(activations[i]) & mask if i < len(activations) else 0
-                            for i in (source, source + 1)]
-                assert values == expected, (
-                    f"FC activation write {key} bank={bank} addr={address}: "
-                    f"{values} != input[{source}:{source + 2}]={expected}")
-                if index % writes_per_run:
-                    assert cycle == previous[key] + 1, f"FC write bubble in {key}"
-                previous[key] = cycle
-                counts[key] += 1
-    logger.info("FC activation RAM writes checked: %s", counts)
+        while pending and pending[0][0] <= cycle:
+            _, key, ram = pending.popleft()
+            check.read(key, pair(ram.data_o))
+        if stop_event.is_set():
+            continue
+        for key, ram in rams:
+            if value(ram.wr_en_i):
+                check.write(key + (value(ram.addr_i),), pair(ram.data_i))
+            elif value(ram.rd_en_i):
+                pending.append((cycle + 2, key + (value(ram.addr_i),), ram))
+    errors = check.errors()
+    logger.info("FC activation RAM check (%s, K %d, %d K tile(s), %d psum pass(es)): %s: %s", layer.layer_name,
+                len(activations), tiles, max(1, layer.needed_psum_transmissions), "FAIL" if errors else "pass",
+                check.summary())
+    assert not errors, "FC activation RAM check (bug #5 rewrite): " + "; ".join(errors)
 
 
 async def compare_stream_Dense(ptp, dut, layer_number, layer_repetition, layer_parameters, oep, les, dram, login_level):

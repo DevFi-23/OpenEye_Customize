@@ -1,0 +1,17 @@
+# Negative control (run_neg.py, 2026-12-07): forcer lines, check summary, result; extracted from the raw runner logs
+== none
+RESULT none (none bank 0 cycle 0): PASS
+INFO     cocotb               FC activation RAM check (Dense, K 32, 1 K tile(s), 1 psum pass(es)): pass: 18 layout addresses, writes 54 (per layout address {3: 18}, outside 0), reads in the layout 36, outside 12 (X 12)
+== intermediate
+NEG cycle 809: bank 0 wr_en 1 addr 0000000000001 word 0xf40f2
+NEG cycle 810: bank 0 wr_en 1 addr 0000000000001 word 0xf40f3 (forced, was 0xf40f2)
+RESULT intermediate (force bank 0 cycle 810): PASS
+INFO     cocotb               FC activation RAM check (Dense, K 32, 1 K tile(s), 1 psum pass(es)): pass: 18 layout addresses, writes 54 (per layout address {3: 18}, outside 0), reads in the layout 36, outside 12 (X 12)
+== last
+NEG cycle 810: bank 0 wr_en 1 addr 0000000000001 word 0xf40f2
+NEG cycle 811: bank 0 wr_en 1 addr 0000000000001 word 0xf40f3 (forced, was 0xf40f2)
+RESULT last (force bank 0 cycle 811): FAIL (SystemExit)
+INFO     cocotb               FC activation RAM check (Dense, K 32, 1 K tile(s), 1 psum pass(es)): FAIL: 18 layout addresses, writes 54 (per layout address {3: 18}, outside 0), reads in the layout 36, outside 12 (X 12)
+WARNING  cocotb.Task 15.check_fc_activation_ram FC activation RAM check (bug #5 rewrite): R1: 2 of 36 reads wrong (column, row, bank, address: read, expected): [((0, 0, 0, 1), [243, 244], [242, 244]), ((0, 0, 0, 1), [243, 244], [242, 244])]; R3: 1 of 18 layout addresses wrong at the first read (key, RAM, expected): [((0, 0, 0, 1), [243, 244], [242, 244])]
+    assert not errors, "FC activation RAM check (bug #5 rewrite): " + "; ".join(errors)
+AssertionError: FC activation RAM check (bug #5 rewrite): R1: 2 of 36 reads wrong (column, row, bank, address: read, expected): [((0, 0, 0, 1), [243, 244], [242, 244]), ((0, 0, 0, 1), [243, 244], [242, 244])]; R3: 1 of 18 layout addresses wrong at the first read (key, RAM, expected): [((0, 0, 0, 1), [243, 244], [242, 244])]

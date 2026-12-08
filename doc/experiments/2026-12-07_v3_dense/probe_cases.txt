@@ -1,0 +1,63 @@
+RESULT ktiles_i2: FAIL (SystemExit); trace test/.temp/fcprobe_ktiles_i2/fc_trace.jsonl
+RESULT one_pe_row_i4_os: FAIL (SystemExit); trace test/.temp/fcprobe_one_pe_row_i4_os/fc_trace.jsonl
+RESULT pe_rows_i4w1_os: FAIL (SystemExit); trace test/.temp/fcprobe_pe_rows_i4w1_os/fc_trace.jsonl
+RESULT equal_i4w4: FAIL (SystemExit); trace test/.temp/fcprobe_equal_i4w4/fc_trace.jsonl
+RESULT banks1_cr1: FAIL (SystemExit); trace test/.temp/fcprobe_banks1_cr1/fc_trace.jsonl
+RESULT k1568_i3: FAIL (SystemExit); trace test/.temp/fcprobe_k1568_i3/fc_trace.jsonl
+test/.temp/fcprobe_banks1_cr1/fc_trace.jsonl
+  layout 18 addresses (banks 1, PE rows 3, cluster rows 1, columns 1, channels/PE 12, K tiles 1)
+  writes 18 (by main FSM state {8: 15, 9: 3}), per layout address {1: 18}, outside the layout 0
+  R1 reads in layout 36, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 2 (X data: 2)
+  old live checker: would PASS
+test/.temp/fcprobe_equal_i4w4/fc_trace.jsonl
+  layout 48 addresses (banks 4, PE rows 4, cluster rows 2, columns 2, channels/PE 6, K tiles 1)
+  writes 192 (by main FSM state {8: 168, 9: 24}), per layout address {4: 48}, outside the layout 0
+  R1 reads in layout 96, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 32 (X data: 32)
+  old live checker: FAILS (more than one write per address)
+test/.temp/fcprobe_k1568_i3/fc_trace.jsonl
+  layout 1584 addresses (banks 3, PE rows 3, cluster rows 2, columns 2, channels/PE 12, K tiles 22)
+  writes 4752 (by main FSM state {8: 4734, 9: 18}), per layout address {3: 1584}, outside the layout 0
+  R1 reads in layout 3672, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 24 (X data: 24)
+  old live checker: FAILS (more than one write per address)
+test/.temp/fcprobe_ktiles_i2/fc_trace.jsonl
+  layout 36 addresses (banks 2, PE rows 3, cluster rows 1, columns 1, channels/PE 12, K tiles 2)
+  writes 72 (by main FSM state {8: 66, 9: 6}), per layout address {2: 18, 1: 18}, outside the layout 18
+  R1 reads in layout 74, wrong 22: first [(982, (0, 0, 1, 1), [9, 248], [254, 250]), (983, (0, 0, 1, 1), [9, 248], [254, 250]), (984, (0, 0, 1, 2), [254, 250], [240, 7])]
+  R2 layout addresses never read 0
+  R3 image at first read wrong 11: [((0, 0, 1, 1), [9, 248], [254, 250]), ((0, 0, 1, 2), [254, 250], [240, 7]), ((0, 0, 1, 3), [254, 250], [2, 245])]
+  reads outside the layout 30 (X data: 4)
+  old live checker: FAILS (more than one write per address)
+test/.temp/fcprobe_one_pe_row_i4_os/fc_trace.jsonl
+  layout 24 addresses (banks 4, PE rows 1, cluster rows 2, columns 2, channels/PE 12, K tiles 1)
+  writes 96 (by main FSM state {8: 72, 9: 24}), per layout address {1: 24}, outside the layout 72
+  R1 reads in layout 48, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 176 (X data: 32)
+  old live checker: would PASS
+test/.temp/fcprobe_pe_rows_i4w1_os/fc_trace.jsonl
+  layout 40 addresses (banks 4, PE rows 1, cluster rows 2, columns 2, channels/PE 10, K tiles 2)
+  writes 160 (by main FSM state {8: 136, 9: 24}), per layout address {1: 40}, outside the layout 120
+  R1 reads in layout 88, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 296 (X data: 32)
+  old live checker: would PASS
+test/.temp/fcprobe_ten_1_1/fc_trace.jsonl
+  layout 18 addresses (banks 3, PE rows 3, cluster rows 2, columns 1, channels/PE 6, K tiles 1)
+  writes 54 (by main FSM state {8: 45, 9: 9}), per layout address {3: 18}, outside the layout 0
+  R1 reads in layout 36, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 12 (X data: 12)
+  old live checker: FAILS (more than one write per address)
+SOME WRONG

@@ -58,6 +58,5 @@ GEMM = {
 def test_dense_readout_gemm(case, request, monkeypatch):
     monkeypatch.setenv("OPENEYE_SEED", "1")
     monkeypatch.setenv("OPENEYE_LAYER_SEED", "1")
-    monkeypatch.setenv("OPENEYE_SKIP_FC_WRITE_CHECK", "1")    # bug #5: false alarm of the live FC write checker
     gemm.test_gemm_layer(INPUT_SIZE=64, OUTPUT_SIZE=40, CLUSTER_ROWS=2, NUM_GLB_IACT=1, NUM_GLB_PSUM=4,
                          NUM_GLB_WGHT=3, request=request, **GEMM[case])

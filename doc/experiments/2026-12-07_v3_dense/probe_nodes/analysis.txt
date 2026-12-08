@@ -1,0 +1,76 @@
+# analyse_fc.py on the 9 Dense layers of probe_node.py (2026-12-07): 5 tests, test/.temp/<node>_fcprobe/fc_trace*.jsonl
+# (test_dense_readout_gemm[cx1_k64_n40]: test/.temp/<node>/, test_gemm_layer ignores OPENEYE_RUN_TAG); results of the runs: FAIL by design
+# (the recorder never ended before D1: 'FC activation RAM writes incomplete' after the last layer, traces complete)
+test/.temp/test_cocotb_fpga_test_dense_readout.py_test_dense_readout_gemm_cx1_k64_n40_/fc_trace.jsonl
+  layout 36 addresses (banks 1, PE rows 3, cluster rows 2, columns 1, channels/PE 12, K tiles 1, psum passes 3)
+  writes 36 (by main FSM state {8: 33, 9: 3}), per layout address {1: 36}, outside the layout (spare slots) 0
+  R1 reads in layout 216, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 12 (X data: 12)
+  old live checker: would PASS
+test/.temp/test_cocotb_fpga_test_dense_chain.py_test_dense_chain_k64_n8_n10_iact3__fcprobe/fc_trace.jsonl
+  layout 72 addresses (banks 3, PE rows 3, cluster rows 2, columns 2, channels/PE 12, K tiles 1, psum passes 1)
+  writes 216 (by main FSM state {8: 198, 9: 18}), per layout address {3: 72}, outside the layout (spare slots) 0
+  R1 reads in layout 144, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 24 (X data: 24)
+  old live checker: FAILS (more than one write per address)
+test/.temp/test_cocotb_fpga_test_dense_chain.py_test_dense_chain_k64_n8_n10_iact3__fcprobe/fc_trace_1.jsonl
+  layout 12 addresses (banks 3, PE rows 3, cluster rows 2, columns 2, channels/PE 2, K tiles 1, psum passes 1)
+  writes 36 (by main FSM state {8: 18, 9: 18}), per layout address {3: 12}, outside the layout (spare slots) 0
+  R1 reads in layout 24, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 24 (X data: 0)
+  old live checker: FAILS (more than one write per address)
+test/.temp/test_cocotb_fpga_test_dense_chain.py_test_dense_chain_mlp__fcprobe/fc_trace.jsonl
+  layout 12 addresses (banks 1, PE rows 3, cluster rows 2, columns 2, channels/PE 2, K tiles 1, psum passes 1)
+  writes 12 (by main FSM state {8: 6, 9: 6}), per layout address {1: 12}, outside the layout (spare slots) 0
+  R1 reads in layout 24, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 8 (X data: 8)
+  old live checker: would PASS
+test/.temp/test_cocotb_fpga_test_dense_chain.py_test_dense_chain_mlp__fcprobe/fc_trace_1.jsonl
+  layout 36 addresses (banks 1, PE rows 3, cluster rows 2, columns 2, channels/PE 6, K tiles 1, psum passes 1)
+  writes 36 (by main FSM state {8: 30, 9: 6}), per layout address {1: 36}, outside the layout (spare slots) 0
+  R1 reads in layout 72, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 8 (X data: 8)
+  old live checker: would PASS
+test/.temp/test_cocotb_fpga_test_dense_chain.py_test_dense_chain_mlp__fcprobe/fc_trace_2.jsonl
+  layout 24 addresses (banks 1, PE rows 3, cluster rows 2, columns 2, channels/PE 4, K tiles 1, psum passes 1)
+  writes 24 (by main FSM state {8: 18, 9: 6}), per layout address {1: 24}, outside the layout (spare slots) 0
+  R1 reads in layout 48, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 8 (X data: 0)
+  old live checker: would PASS
+test/.temp/test_cocotb_fpga_test_dense_readout.py_test_dense_readout_k64_n40_iact3__fcprobe/fc_trace.jsonl
+  layout 72 addresses (banks 3, PE rows 3, cluster rows 2, columns 2, channels/PE 12, K tiles 1, psum passes 2)
+  writes 216 (by main FSM state {8: 198, 9: 18}), per layout address {3: 72}, outside the layout (spare slots) 0
+  R1 reads in layout 288, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 48 (X data: 48)
+  old live checker: FAILS (more than one write per address)
+test/.temp/test_cocotb_fpga_test_dense_readout.py_test_dense_readout_k64_n64_n40__fcprobe/fc_trace.jsonl
+  layout 72 addresses (banks 1, PE rows 3, cluster rows 2, columns 2, channels/PE 12, K tiles 1, psum passes 2)
+  writes 72 (by main FSM state {8: 66, 9: 6}), per layout address {1: 72}, outside the layout (spare slots) 0
+  R1 reads in layout 288, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 16 (X data: 16)
+  old live checker: would PASS
+test/.temp/test_cocotb_fpga_test_dense_readout.py_test_dense_readout_k64_n64_n40__fcprobe/fc_trace_1.jsonl
+  layout 72 addresses (banks 1, PE rows 3, cluster rows 2, columns 2, channels/PE 12, K tiles 1, psum passes 2)
+  writes 72 (by main FSM state {8: 66, 9: 6}), per layout address {1: 72}, outside the layout (spare slots) 0
+  R1 reads in layout 288, wrong 0
+  R2 layout addresses never read 0
+  R3 image at first read wrong 0
+  reads outside the layout 16 (X data: 16)
+  old live checker: would PASS
+ALL OK
