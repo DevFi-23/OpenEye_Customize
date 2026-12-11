@@ -34,12 +34,33 @@ CIFAR10_MEAN = (0.4914, 0.4822, 0.4465)
 CIFAR10_STD = (0.2470, 0.2435, 0.2616)
 
 
+_CIFAR10 = None
+
+
+def _cifar10_arrays():
+    """tf.keras.datasets.cifar10.load_data(), once per process and under a file lock: Keras extracts the whole archive
+    again into ~/.keras/datasets on every call, so two processes loading at the same time (a training queue and an
+    evaluation, 2026-12-10) read half-written batch files ("pickle data was truncated")."""
+    global _CIFAR10
+    if _CIFAR10 is None:
+        import fcntl
+        lock_dir = os.path.join(os.path.expanduser("~"), ".keras", "datasets")
+        os.makedirs(lock_dir, exist_ok=True)
+        with open(os.path.join(lock_dir, "cifar10.lock"), "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            try:
+                _CIFAR10 = tf.keras.datasets.cifar10.load_data()
+            finally:
+                fcntl.flock(lock, fcntl.LOCK_UN)
+    return _CIFAR10
+
+
 def cifar10_images(split, indices):
     """CIFAR-10 images preprocessed as the models of models/train_cifar.py are trained: (pixel / 255 - mean) / std per
     channel, float32 [N, 3, 32, 32] (NCHW, channels R, G, B), and their labels (int, [N]). split: "train" or "test"
-    (tf.keras.datasets cache, ~/.keras/datasets)."""
+    (tf.keras.datasets cache, ~/.keras/datasets; loaded once per process, under a file lock)."""
     import numpy as np
-    (x_train, y_train), (x_test, y_test) = tf.keras.datasets.cifar10.load_data()
+    (x_train, y_train), (x_test, y_test) = _cifar10_arrays()
     x, y = (x_train, y_train) if split == "train" else (x_test, y_test)
     idx = list(indices)
     mean = np.asarray(CIFAR10_MEAN, dtype=np.float32)

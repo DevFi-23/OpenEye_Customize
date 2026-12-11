@@ -1,0 +1,1628 @@
+{
+ "config": {
+  "LAYER": "VGG16_NARROW",
+  "NUM_FILTERS": "4",
+  "KERNEL_SIZE_X": "3",
+  "KERNEL_SIZE_Y": "3",
+  "INPUT_SIZE_X": "8",
+  "INPUT_SIZE_Y": "32",
+  "INPUT_CHANNELS": "3",
+  "STRIDE": "1",
+  "OPENEYE_SEED": null,
+  "DMA_BITWIDTH": 64,
+  "DATA_PSUM_BITWIDTH": 20,
+  "CLUSTER_ROWS": 2,
+  "CLUSTER_COLUMNS": 2,
+  "NUM_GLB_IACT": 1,
+  "NUM_GLB_WGHT": 3,
+  "NUM_GLB_PSUM": 4,
+  "QUANT_AMOUNT": "64",
+  "CLOCK_NS": 10,
+  "MEMORY": {
+   "name": "ideal (legacy driver)"
+  }
+ },
+ "total_cycles": 730298,
+ "layer_starts": [
+  0,
+  28285,
+  191959,
+  198676,
+  289841,
+  462899,
+  466544,
+  518499,
+  569707,
+  620890,
+  621975,
+  639168,
+  656298,
+  673442,
+  690700,
+  708078,
+  725526
+ ],
+ "phases": {
+  "load_config": {
+   "cycles": 354,
+   "in_offered": 306,
+   "in_accepted": 306,
+   "out_words": 0,
+   "in_stall": 32,
+   "out_stall": 0
+  },
+  "load_iact": {
+   "cycles": 512,
+   "in_offered": 512,
+   "in_accepted": 512,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "load_wght": {
+   "cycles": 149580,
+   "in_offered": 149580,
+   "in_accepted": 149580,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "load_bias": {
+   "cycles": 396,
+   "in_offered": 396,
+   "in_accepted": 396,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "load_quant": {
+   "cycles": 680,
+   "in_offered": 680,
+   "in_accepted": 560,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "convert_iact": {
+   "cycles": 54406,
+   "in_offered": 14,
+   "in_accepted": 0,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "writeback": {
+   "cycles": 30692,
+   "in_offered": 0,
+   "in_accepted": 0,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "compute": {
+   "cycles": 482400,
+   "in_offered": 0,
+   "in_accepted": 0,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "pooling": {
+   "cycles": 11264,
+   "in_offered": 3,
+   "in_accepted": 0,
+   "out_words": 0,
+   "in_stall": 0,
+   "out_stall": 0
+  },
+  "readout": {
+   "cycles": 14,
+   "in_offered": 0,
+   "in_accepted": 0,
+   "out_words": 12,
+   "in_stall": 0,
+   "out_stall": 0
+  }
+ },
+ "layers": [
+  {
+   "index": 0,
+   "start_cycle": 0,
+   "phases": {
+    "load_config": {
+     "cycles": 18,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_iact": {
+     "cycles": 512,
+     "in_offered": 512,
+     "in_accepted": 512,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 960,
+     "in_offered": 960,
+     "in_accepted": 960,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 16,
+     "in_offered": 16,
+     "in_accepted": 16,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 2383,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 8308,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 16048,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 28285,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 32,
+    "iact_size_y": 32,
+    "channels": 4,
+    "filters": 32,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 0,
+    "send_values_out": 0,
+    "pad_channels": 1,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "input": {
+     "values": 4096,
+     "zeros": 1042,
+     "negatives": 1913
+    },
+    "weights": {
+     "values": 1152,
+     "zeros": 778,
+     "layout": "csc"
+    }
+   },
+   "activation_cycles": 8198
+  },
+  {
+   "index": 1,
+   "start_cycle": 28285,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 7680,
+     "in_offered": 7680,
+     "in_accepted": 7680,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 16,
+     "in_offered": 16,
+     "in_accepted": 16,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 18567,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 8308,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 129042,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 163674,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 32,
+    "iact_size_y": 32,
+    "channels": 32,
+    "filters": 32,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 9216,
+     "zeros": 8297,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 32768,
+     "zeros": 15735,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 8198
+  },
+  {
+   "index": 2,
+   "start_cycle": 191959,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "pooling": {
+     "cycles": 6656,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 6717,
+   "info": {
+    "name": "Pooling",
+    "iact_size_x": 32,
+    "iact_size_y": 32,
+    "channels": 32,
+    "filters": 1,
+    "kernel": [],
+    "stride": 2,
+    "skip_iact": 1,
+    "send_values_out": 1,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "none",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "input": {
+     "values": 32768,
+     "zeros": 19155,
+     "negatives": 0
+    }
+   }
+  },
+  {
+   "index": 3,
+   "start_cycle": 198676,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 15360,
+     "in_offered": 15360,
+     "in_accepted": 15360,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 32,
+     "in_offered": 32,
+     "in_accepted": 32,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 5255,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 4212,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 66245,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 91165,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 16,
+    "iact_size_y": 16,
+    "channels": 32,
+    "filters": 64,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 18432,
+     "zeros": 16590,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 8192,
+     "zeros": 2321,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 4102
+  },
+  {
+   "index": 4,
+   "start_cycle": 289841,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 30720,
+     "in_offered": 30720,
+     "in_accepted": 30720,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 32,
+     "in_offered": 32,
+     "in_accepted": 32,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 10439,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 4212,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 127594,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 173058,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 16,
+    "iact_size_y": 16,
+    "channels": 64,
+    "filters": 64,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 36864,
+     "zeros": 33178,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 16384,
+     "zeros": 9475,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 4102
+  },
+  {
+   "index": 5,
+   "start_cycle": 462899,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "pooling": {
+     "cycles": 3584,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 3645,
+   "info": {
+    "name": "Pooling",
+    "iact_size_x": 16,
+    "iact_size_y": 16,
+    "channels": 64,
+    "filters": 1,
+    "kernel": [],
+    "stride": 2,
+    "skip_iact": 1,
+    "send_values_out": 1,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "none",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "input": {
+     "values": 16384,
+     "zeros": 11651,
+     "negatives": 0
+    }
+   }
+  },
+  {
+   "index": 6,
+   "start_cycle": 466544,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 15360,
+     "in_offered": 15360,
+     "in_accepted": 15360,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 32,
+     "in_offered": 32,
+     "in_accepted": 32,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 3271,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 1140,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 32091,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 51955,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 8,
+    "iact_size_y": 8,
+    "channels": 64,
+    "filters": 64,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 36864,
+     "zeros": 33178,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 4096,
+     "zeros": 1783,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 1030
+  },
+  {
+   "index": 7,
+   "start_cycle": 518499,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 15360,
+     "in_offered": 15360,
+     "in_accepted": 15360,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 32,
+     "in_offered": 32,
+     "in_accepted": 32,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 3271,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 1140,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 31344,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 51208,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 8,
+    "iact_size_y": 8,
+    "channels": 64,
+    "filters": 64,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 36864,
+     "zeros": 33178,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 4096,
+     "zeros": 2601,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 1030
+  },
+  {
+   "index": 8,
+   "start_cycle": 569707,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 15360,
+     "in_offered": 15360,
+     "in_accepted": 15360,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 32,
+     "in_offered": 32,
+     "in_accepted": 32,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 3271,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 1140,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 31319,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 51183,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 8,
+    "iact_size_y": 8,
+    "channels": 64,
+    "filters": 64,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 36864,
+     "zeros": 33178,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 4096,
+     "zeros": 2655,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 1030
+  },
+  {
+   "index": 9,
+   "start_cycle": 620890,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "pooling": {
+     "cycles": 1024,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 1085,
+   "info": {
+    "name": "Pooling",
+    "iact_size_x": 8,
+    "iact_size_y": 8,
+    "channels": 64,
+    "filters": 1,
+    "kernel": [],
+    "stride": 2,
+    "skip_iact": 1,
+    "send_values_out": 1,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "none",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "input": {
+     "values": 4096,
+     "zeros": 2981,
+     "negatives": 0
+    }
+   }
+  },
+  {
+   "index": 10,
+   "start_cycle": 621975,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 7680,
+     "in_offered": 7680,
+     "in_accepted": 7680,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 32,
+     "in_offered": 32,
+     "in_accepted": 32,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 1223,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 372,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 7825,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 17193,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 4,
+    "iact_size_y": 4,
+    "channels": 64,
+    "filters": 64,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 36864,
+     "zeros": 33178,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 1024,
+     "zeros": 471,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 262
+  },
+  {
+   "index": 11,
+   "start_cycle": 639168,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 7680,
+     "in_offered": 7680,
+     "in_accepted": 7680,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 32,
+     "in_offered": 32,
+     "in_accepted": 32,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 1223,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 372,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 7762,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 17130,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 4,
+    "iact_size_y": 4,
+    "channels": 64,
+    "filters": 64,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 36864,
+     "zeros": 33179,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 1024,
+     "zeros": 656,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 262
+  },
+  {
+   "index": 12,
+   "start_cycle": 656298,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 7680,
+     "in_offered": 7680,
+     "in_accepted": 7680,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 32,
+     "in_offered": 32,
+     "in_accepted": 32,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 1223,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 372,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 7776,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 17144,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 4,
+    "iact_size_y": 4,
+    "channels": 64,
+    "filters": 64,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 36864,
+     "zeros": 33178,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 1024,
+     "zeros": 665,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 262
+  },
+  {
+   "index": 13,
+   "start_cycle": 673442,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 7680,
+     "in_offered": 7680,
+     "in_accepted": 7680,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 32,
+     "in_offered": 32,
+     "in_accepted": 32,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 1223,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 372,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 7890,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 17258,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 4,
+    "iact_size_y": 4,
+    "channels": 64,
+    "filters": 64,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 36864,
+     "zeros": 33178,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 1024,
+     "zeros": 583,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 262
+  },
+  {
+   "index": 14,
+   "start_cycle": 690700,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 7680,
+     "in_offered": 7680,
+     "in_accepted": 7680,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 32,
+     "in_offered": 32,
+     "in_accepted": 32,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 1223,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 372,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 8010,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 17378,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 4,
+    "iact_size_y": 4,
+    "channels": 64,
+    "filters": 64,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 36864,
+     "zeros": 33179,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 1024,
+     "zeros": 472,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 262
+  },
+  {
+   "index": 15,
+   "start_cycle": 708078,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 7680,
+     "in_offered": 7680,
+     "in_accepted": 7680,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 32,
+     "in_offered": 32,
+     "in_accepted": 32,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 1223,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "writeback": {
+     "cycles": 372,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 8080,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 17448,
+   "info": {
+    "name": "Convolution2D",
+    "iact_size_x": 4,
+    "iact_size_y": 4,
+    "channels": 64,
+    "filters": 64,
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 0,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "relu",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 36864,
+     "zeros": 33179,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 1024,
+     "zeros": 441,
+     "negatives": 0
+    }
+   },
+   "activation_cycles": 262
+  },
+  {
+   "index": 16,
+   "start_cycle": 725526,
+   "phases": {
+    "load_config": {
+     "cycles": 21,
+     "in_offered": 18,
+     "in_accepted": 18,
+     "out_words": 0,
+     "in_stall": 2,
+     "out_stall": 0
+    },
+    "load_wght": {
+     "cycles": 2700,
+     "in_offered": 2700,
+     "in_accepted": 2700,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_bias": {
+     "cycles": 12,
+     "in_offered": 12,
+     "in_accepted": 12,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "load_quant": {
+     "cycles": 40,
+     "in_offered": 40,
+     "in_accepted": 40,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "convert_iact": {
+     "cycles": 611,
+     "in_offered": 1,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "compute": {
+     "cycles": 1374,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 0,
+     "in_stall": 0,
+     "out_stall": 0
+    },
+    "readout": {
+     "cycles": 14,
+     "in_offered": 0,
+     "in_accepted": 0,
+     "out_words": 12,
+     "in_stall": 0,
+     "out_stall": 0
+    }
+   },
+   "total_cycles": 4772,
+   "info": {
+    "name": "Dense",
+    "iact_size_x": 1024,
+    "iact_size_y": 1,
+    "channels": 1,
+    "filters": 10,
+    "kernel": [
+     0
+    ],
+    "stride": 1,
+    "skip_iact": 1,
+    "send_values_out": 1,
+    "pad_channels": 0,
+    "activation": {
+     "mode": "none",
+     "round": false,
+     "keep_table": false
+    },
+    "format": "11",
+    "weights": {
+     "values": 10240,
+     "zeros": 9216,
+     "layout": "csc"
+    },
+    "input": {
+     "values": 1024,
+     "zeros": 457,
+     "negatives": 0
+    }
+   }
+  }
+ ],
+ "pending": {}
+}

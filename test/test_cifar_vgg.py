@@ -144,3 +144,60 @@ def test_onnx2model_vgg16_narrow(tmp_path, monkeypatch):
     assert model[0].pad_channels == 1 and lps[0].channels == 4
     assert [str(p.layer_name) for p in lps].count("Convolution2D") == 13
     assert [lps[n].act_min for n in range(16) if str(lps[n].layer_name) == "Convolution2D"] == [0] * 13
+
+
+# ---------------------------------------------------------------- sparse variants (models/train_cifar.py)
+def _train_cifar():
+    import importlib
+    return importlib.import_module("train_cifar")
+
+
+@pytest.mark.parametrize("fraction", [0.3, 0.9])
+def test_prune_masks(fraction):
+    tc = _train_cifar()
+    model = trained_like(5)
+    original = [m.weight.detach().clone() for m in tc.weighted_layers(model)]
+    masks = tc.prune_masks(model, fraction)
+    layers = tc.weighted_layers(model)
+    assert len(masks) == len(layers) == 14
+    for m, mask, w0 in zip(layers, masks, original):
+        zeros = int((m.weight == 0).sum())
+        assert zeros == int(round(fraction * m.weight.numel()))
+        assert torch.equal(m.weight == 0, mask == 0)
+        assert torch.equal(m.weight[mask == 1], w0[mask == 1])               # the kept weights are unchanged
+        assert float(w0[mask == 1].abs().min()) >= float(w0[mask == 0].abs().max())   # and the largest ones
+    assert abs(tc.zero_fraction(model) - fraction) < 0.01
+
+
+def test_activation_shifts_reach_the_target():
+    tc = _train_cifar()
+    model = trained_like(6)
+    images = torch.randn(40, 3, 32, 32)
+    shifts = tc.activation_shifts(model, images, 0.8, batch=20)
+    assert len(shifts) == 13 and all(bool((t >= 0).all()) for t in shifts)
+    tc.install_shifts(model, shifts)
+    outs = []
+    hooks = [r.register_forward_hook(lambda m, i, o: outs.append(o.detach())) for r in tc.relus(model)]
+    with torch.no_grad():
+        model(images)
+    for h in hooks:
+        h.remove()
+    for o in outs:
+        per_channel = (o == 0).float().mean(dim=(0, 2, 3))
+        assert float(per_channel.min()) >= 0.8 - 1e-6
+
+
+def test_fold_with_shifts_computes_the_same():
+    tc = _train_cifar()
+    model = trained_like(7)
+    images = torch.randn(8, 3, 32, 32)
+    shifts = tc.activation_shifts(model, images, 0.7)
+    tc.install_shifts(model, shifts)
+    folded = tc.fold_with_shifts(model, shifts)
+    x = torch.randn(4, 3, 32, 32)
+    with torch.no_grad():
+        assert torch.allclose(model(x), folded(x), atol=1e-4, rtol=1e-4)
+    # without thresholds it is fold_batchnorm
+    plain = trained_like(8)
+    with torch.no_grad():
+        assert torch.equal(tc.fold_with_shifts(plain, [])(x), fold_batchnorm(plain)(x))

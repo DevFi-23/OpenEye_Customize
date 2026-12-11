@@ -1,0 +1,124 @@
+== w30_os: --prune 0.30 --epochs 0
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.30, act sparsity 0.00: test accuracy before training 89.85 %
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w30_os.pth (test accuracy 89.85 %, batch normalization folded 89.85 %, weights 0: 30.0 %)
+== w50_os: --prune 0.50 --epochs 0
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.50, act sparsity 0.00: test accuracy before training 86.40 %
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w50_os.pth (test accuracy 86.40 %, batch normalization folded 86.40 %, weights 0: 50.0 %)
+== w70_os: --prune 0.70 --epochs 0
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.70, act sparsity 0.00: test accuracy before training 46.26 %
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w70_os.pth (test accuracy 46.26 %, batch normalization folded 46.26 %, weights 0: 70.0 %)
+== w80_os: --prune 0.80 --epochs 0
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.80, act sparsity 0.00: test accuracy before training 17.34 %
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w80_os.pth (test accuracy 17.34 %, batch normalization folded 17.34 %, weights 0: 80.0 %)
+== w90_os: --prune 0.90 --epochs 0
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.90, act sparsity 0.00: test accuracy before training 11.76 %
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w90_os.pth (test accuracy 11.76 %, batch normalization folded 11.76 %, weights 0: 90.0 %)
+== w95_os: --prune 0.95 --epochs 0
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.95, act sparsity 0.00: test accuracy before training 10.00 %
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w95_os.pth (test accuracy 10.00 %, batch normalization folded 10.00 %, weights 0: 95.0 %)
+== a60_os: --act-sparsity 0.60 --epochs 0
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, act sparsity 0.60: test accuracy before training 83.00 %
+saved doc/demo_notebooks/vgg16_narrow_sparsity/a60_os.pth (test accuracy 83.00 %, batch normalization folded 83.00 %, weights 0: 0.0 %)
+== a70_os: --act-sparsity 0.70 --epochs 0
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, act sparsity 0.70: test accuracy before training 14.90 %
+saved doc/demo_notebooks/vgg16_narrow_sparsity/a70_os.pth (test accuracy 14.90 %, batch normalization folded 14.90 %, weights 0: 0.0 %)
+== a80_os: --act-sparsity 0.80 --epochs 0
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, act sparsity 0.80: test accuracy before training 10.33 %
+saved doc/demo_notebooks/vgg16_narrow_sparsity/a80_os.pth (test accuracy 10.33 %, batch normalization folded 10.33 %, weights 0: 0.0 %)
+== a85_os: --act-sparsity 0.85 --epochs 0
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, act sparsity 0.85: test accuracy before training 10.08 %
+saved doc/demo_notebooks/vgg16_narrow_sparsity/a85_os.pth (test accuracy 10.08 %, batch normalization folded 10.08 %, weights 0: 0.0 %)
+== a90_os: --act-sparsity 0.90 --epochs 0
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, act sparsity 0.90: test accuracy before training 10.01 %
+saved doc/demo_notebooks/vgg16_narrow_sparsity/a90_os.pth (test accuracy 10.01 %, batch normalization folded 10.01 %, weights 0: 0.0 %)
+== w30_ft: --prune 0.30 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.30, act sparsity 0.00: test accuracy before training 89.85 %
+vgg16_narrow: epoch 1, loss 0.1586, test accuracy 90.11 %, 93 s
+vgg16_narrow: epoch 2, loss 0.1607, test accuracy 90.48 %, 101 s
+vgg16_narrow: epoch 3, loss 0.1450, test accuracy 90.73 %, 97 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w30_ft.pth (test accuracy 90.73 %, batch normalization folded 90.73 %, weights 0: 30.0 %)
+== w50_ft: --prune 0.50 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.50, act sparsity 0.00: test accuracy before training 86.40 %
+vgg16_narrow: epoch 1, loss 0.1815, test accuracy 89.92 %, 95 s
+vgg16_narrow: epoch 2, loss 0.1725, test accuracy 90.08 %, 100 s
+vgg16_narrow: epoch 3, loss 0.1551, test accuracy 90.68 %, 97 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w50_ft.pth (test accuracy 90.68 %, batch normalization folded 90.68 %, weights 0: 50.0 %)
+== w70_ft: --prune 0.70 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.70, act sparsity 0.00: test accuracy before training 46.26 %
+vgg16_narrow: epoch 1, loss 0.2865, test accuracy 88.23 %, 100 s
+vgg16_narrow: epoch 2, loss 0.2222, test accuracy 89.43 %, 109 s
+vgg16_narrow: epoch 3, loss 0.1978, test accuracy 89.76 %, 116 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w70_ft.pth (test accuracy 89.76 %, batch normalization folded 89.76 %, weights 0: 70.0 %)
+== w80_ft: --prune 0.80 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.80, act sparsity 0.00: test accuracy before training 17.34 %
+vgg16_narrow: epoch 1, loss 0.4365, test accuracy 86.70 %, 143 s
+vgg16_narrow: epoch 2, loss 0.2974, test accuracy 87.86 %, 179 s
+vgg16_narrow: epoch 3, loss 0.2579, test accuracy 88.21 %, 121 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w80_ft.pth (test accuracy 88.21 %, batch normalization folded 88.21 %, weights 0: 80.0 %)
+== w90_ft: --prune 0.90 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.90, act sparsity 0.00: test accuracy before training 11.76 %
+vgg16_narrow: epoch 1, loss 0.9353, test accuracy 80.14 %, 187 s
+vgg16_narrow: epoch 2, loss 0.5136, test accuracy 83.29 %, 149 s
+vgg16_narrow: epoch 3, loss 0.4431, test accuracy 84.35 %, 202 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w90_ft.pth (test accuracy 84.35 %, batch normalization folded 84.35 %, weights 0: 90.0 %)
+== w95_ft: --prune 0.95 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.95, act sparsity 0.00: test accuracy before training 10.00 %
+vgg16_narrow: epoch 1, loss 1.6742, test accuracy 60.73 %, 212 s
+vgg16_narrow: epoch 2, loss 0.9556, test accuracy 71.18 %, 176 s
+vgg16_narrow: epoch 3, loss 0.8106, test accuracy 73.69 %, 198 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w95_ft.pth (test accuracy 73.69 %, batch normalization folded 73.69 %, weights 0: 95.0 %)
+== a60_ft: --act-sparsity 0.60 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, act sparsity 0.60: test accuracy before training 83.00 %
+vgg16_narrow: epoch 1, loss 0.3454, test accuracy 87.80 %, 179 s
+vgg16_narrow: epoch 2, loss 0.2543, test accuracy 88.25 %, 239 s
+vgg16_narrow: epoch 3, loss 0.2143, test accuracy 89.37 %, 229 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/a60_ft.pth (test accuracy 89.37 %, batch normalization folded 89.37 %, weights 0: 0.0 %)
+== a70_ft: --act-sparsity 0.70 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, act sparsity 0.70: test accuracy before training 14.90 %
+vgg16_narrow: epoch 1, loss 0.6172, test accuracy 84.14 %, 205 s
+vgg16_narrow: epoch 2, loss 0.3362, test accuracy 86.70 %, 198 s
+vgg16_narrow: epoch 3, loss 0.2835, test accuracy 87.42 %, 197 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/a70_ft.pth (test accuracy 87.42 %, batch normalization folded 87.42 %, weights 0: 0.0 %)
+== a80_ft: --act-sparsity 0.80 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, act sparsity 0.80: test accuracy before training 10.33 %
+vgg16_narrow: epoch 1, loss 0.9069, test accuracy 82.35 %, 399 s
+vgg16_narrow: epoch 2, loss 0.4296, test accuracy 84.92 %, 217 s
+vgg16_narrow: epoch 3, loss 0.3577, test accuracy 86.09 %, 146 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/a80_ft.pth (test accuracy 86.09 %, batch normalization folded 86.09 %, weights 0: 0.0 %)
+== a85_ft: --act-sparsity 0.85 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, act sparsity 0.85: test accuracy before training 10.08 %
+vgg16_narrow: epoch 1, loss 1.1138, test accuracy 79.02 %, 300 s
+vgg16_narrow: epoch 2, loss 0.5121, test accuracy 82.78 %, 173 s
+vgg16_narrow: epoch 3, loss 0.4199, test accuracy 84.28 %, 294 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/a85_ft.pth (test accuracy 84.28 %, batch normalization folded 84.28 %, weights 0: 0.0 %)
+== a90_ft: --act-sparsity 0.90 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, act sparsity 0.90: test accuracy before training 10.01 %
+vgg16_narrow: epoch 1, loss 1.4317, test accuracy 73.10 %, 199 s
+vgg16_narrow: epoch 2, loss 0.6601, test accuracy 79.17 %, 242 s
+vgg16_narrow: epoch 3, loss 0.5331, test accuracy 81.43 %, 175 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/a90_ft.pth (test accuracy 81.43 %, batch normalization folded 81.43 %, weights 0: 0.0 %)
+== w70a70_ft: --prune 0.70 --act-sparsity 0.70 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.70, act sparsity 0.70: test accuracy before training 10.00 %
+vgg16_narrow: epoch 1, loss 1.2158, test accuracy 78.82 %, 289 s
+vgg16_narrow: epoch 2, loss 0.5335, test accuracy 83.19 %, 169 s
+vgg16_narrow: epoch 3, loss 0.4525, test accuracy 83.61 %, 177 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w70a70_ft.pth (test accuracy 83.61 %, batch normalization folded 83.61 %, weights 0: 70.0 %)
+== w70a85_ft: --prune 0.70 --act-sparsity 0.85 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.70, act sparsity 0.85: test accuracy before training 10.00 %
+vgg16_narrow: epoch 1, loss 1.7272, test accuracy 66.21 %, 185 s
+vgg16_narrow: epoch 2, loss 0.8094, test accuracy 76.11 %, 141 s
+vgg16_narrow: epoch 3, loss 0.6531, test accuracy 78.48 %, 208 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w70a85_ft.pth (test accuracy 78.48 %, batch normalization folded 78.48 %, weights 0: 70.0 %)
+== w90a70_ft: --prune 0.90 --act-sparsity 0.70 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.90, act sparsity 0.70: test accuracy before training 10.00 %
+vgg16_narrow: epoch 1, loss 2.2280, test accuracy 27.84 %, 130 s
+vgg16_narrow: epoch 2, loss 1.6796, test accuracy 52.14 %, 218 s
+vgg16_narrow: epoch 3, loss 1.2908, test accuracy 58.02 %, 165 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w90a70_ft.pth (test accuracy 58.02 %, batch normalization folded 58.02 %, weights 0: 90.0 %)
+== w90a85_ft: --prune 0.90 --act-sparsity 0.85 --epochs 3 --lr 0.01
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.90, act sparsity 0.85: test accuracy before training 10.00 %
+vgg16_narrow: epoch 1, loss 2.2986, test accuracy 19.19 %, 202 s
+vgg16_narrow: epoch 2, loss 2.0295, test accuracy 31.98 %, 177 s
+vgg16_narrow: epoch 3, loss 1.7821, test accuracy 38.82 %, 166 s
+saved doc/demo_notebooks/vgg16_narrow_sparsity/w90a85_ft.pth (test accuracy 38.82 %, batch normalization folded 38.82 %, weights 0: 90.0 %)
+== done

@@ -540,7 +540,7 @@ Một test cocotb là một tiến trình; máy 12 nhân / 7 GB RAM chạy song 
 venv/bin/python -m pytest -q test/test_*.py
 ```
 
-Hiện tại (2026-12-08, VGG16-narrow): **813 pass, 0 fail** (2026-12-08: `test_cifar_vgg.py` 9 test (gộp BatchNorm, `trained_models.load_trained`, `dataset_images`, `onnx2model` trên VGG16-narrow 17 layer); 2026-12-07 D1: `test_fc_activation_ram.py` 52 test, bộ kiểm tra RAM Dense theo phía đọc của lỗi #5; 2026-12-07: `test_model_guards.py::test_pooling_width` 8 → 18 ca (#27 bỏ chặn, #57 rộng lẻ, rộng > 64); 2026-12-06: `test_channel_widths.py` 72 test của bước V1 (tham số `CHANNEL_CYCLE_WIDTH` / `IACT_BUFFER_ADDR_WIDTH`, độ rộng trường, phép kiểm tra tràn của `pack_registers`); 2026-12-05: `test_sparsity_params.py` 9 → 14 (cả 4 cặp, `SPARSITY_RUNTIME_EN`, `layer_formats`, `model_layer_kind`), #48 trong `test_model_guards.py` và `test_conv_wght_encoding.py` (M0 lẻ); 2026-12-02, bước D: 2 test `OPENEYE_PE` thay bằng 1 test phép chặn; S3: `test_sparsity_params.py` vẫn 9 test, nay nhận (1,0); 2026-12-01: 2 test `OPENEYE_PE` trong `test_sim_backend.py`; 2026-11-30: 9 test `test_sparsity_params.py` của bước S1, 5 test `test_sim_backend.py`; 2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
+Hiện tại (2026-12-11, độ thưa VGG16-narrow): **817 pass, 0 fail** (2026-12-11: `test_cifar_vgg.py` 9 → 13 (prune theo độ lớn, ngưỡng activation, gộp ngưỡng vào bias của `models/train_cifar.py`); 2026-12-08: `test_cifar_vgg.py` 9 test (gộp BatchNorm, `trained_models.load_trained`, `dataset_images`, `onnx2model` trên VGG16-narrow 17 layer); 2026-12-07 D1: `test_fc_activation_ram.py` 52 test, bộ kiểm tra RAM Dense theo phía đọc của lỗi #5; 2026-12-07: `test_model_guards.py::test_pooling_width` 8 → 18 ca (#27 bỏ chặn, #57 rộng lẻ, rộng > 64); 2026-12-06: `test_channel_widths.py` 72 test của bước V1 (tham số `CHANNEL_CYCLE_WIDTH` / `IACT_BUFFER_ADDR_WIDTH`, độ rộng trường, phép kiểm tra tràn của `pack_registers`); 2026-12-05: `test_sparsity_params.py` 9 → 14 (cả 4 cặp, `SPARSITY_RUNTIME_EN`, `layer_formats`, `model_layer_kind`), #48 trong `test_model_guards.py` và `test_conv_wght_encoding.py` (M0 lẻ); 2026-12-02, bước D: 2 test `OPENEYE_PE` thay bằng 1 test phép chặn; S3: `test_sparsity_params.py` vẫn 9 test, nay nhận (1,0); 2026-12-01: 2 test `OPENEYE_PE` trong `test_sim_backend.py`; 2026-11-30: 9 test `test_sparsity_params.py` của bước S1, 5 test `test_sim_backend.py`; 2026-11-22 tối: `test_check_results.py` 6 (#9), `test_channel_pad.py` +12 (#7), các test #50 của `test_model_guards.py` 7 → 13 (kẹp và giới hạn); 2026-11-22 sáng: 7 test phép kiểm tra #50, `test_model_guards.py`; 2026-11-21: `test_dense_output.py` 11 → 31 test, sửa fixture và thêm test nhiều lượt psum / round trip của #21; `test_model_guards.py` 5 test phép kiểm tra #21 cũ → 4 test; `test_wght_zero_fraction.py` 8 test của 2026-11-20; 2026-11-18: 74 test layout dense / raw mode của bước 2 P1, `test_conv_wght_encoding.py`; 2026-11-17: 19 test bias theo filter, `test_bias_per_filter.py`; 2026-11-09: thêm 3 test luồng weight dense, `test_conv_wght_encoding.py`; 2026-11-10: 8 test phép kiểm tra #48, `test_model_guards.py`) (15 test tham số stride trong `test_stride_params.py` + 56 test phép kiểm tra nhóm A của mục 8e trong `test_model_guards.py` + 5 test bộ đệm weight / iact của #29 / #37, `test_wght_buffer.py` + 8 test số bộ weight và 32 test phép kiểm tra `check_wght_sets` của #39, 34 test phép kiểm tra `check_full_passes` của #40, `test_channel_pad.py` + 129 + 110 test mô hình ghi ngược FC của lỗi #26 + 12 test ghi ngược Conv của lỗi #25 + 11 test kẹp int8 + 6 test đường model thật so với ONNX Runtime + 22 test thứ tự stream bias của lỗi #32 + 31 test hàm kích hoạt, bước A và B + 3 test profiler hàm kích hoạt, bước C; 12 trong số đó cần checkpoint của `models/train_mnist.py`, không có thì skip). Đến 2026-11-20 có 11 fail cũ, đều ở `test/test_dense_output.py`, có từ trước fork:
 fixture `SimpleNamespace` của test (viết ở upstream `08c90ae`) thiếu `output_cycles` (8 test) và `needed_psum_transmissions` (3 test), hai trường
 upstream `23be043` (01/10, trước nền `c4bd562` của `dev`) thêm vào `compare_stream_Dense` / `make_ref`. **Sửa 2026-11-21** (được bạn đồng ý,
 `doc/experiments/2026-11-21_test_dense_output.md`): thêm hai trường; bộ giải mã Dense của testbench sai khi nhiều lượt psum = **#21** (mục 8b), cũng đã sửa. Các file của fork: `test_profile_report.py`, `test_profile_phases.py`, `test_channel_pad.py`, `test_conv_wght_encoding.py`, `test_paper_table3.py`,
@@ -704,6 +704,7 @@ Kết quả với MNIST thật: 6/6 PASS. Chu kỳ của mỗi layer bằng lầ
 | `IACT_SPARSITY_EN`, `WGHT_SPARSITY_EN` | Tham số dựng: nén số 0 của activation (tag vị trí 4 bit) / của weight (cột CSC), tách từ `SPARSITY_EN` ở bước S1 (`doc/experiments/2026-11-30_s1_split.md`). Cặp dựng được: (1,1), (0,0) và, từ bước S3, **(1,0)**: activation sparse + weight dense 8 bit (`doc/experiments/2026-12-02_s3_mixed.md`; ví dụ `WGHT_SPARSITY_EN=0` với `SPARSITY_EN` mặc định). (0,1) bị từ chối (Python `ValueError`, `PE_cluster.v` / `pe_b.v` dừng lúc elaboration) | bằng `SPARSITY_EN` |
 | `OPENEYE_PROFILE=1` | Bật profiler, ghi `profile.json` | tắt (`test_profile.py` tự bật) |
 | `OPENEYE_LONG_ICARUS=1` | Cho `test_real_vgg16_narrow` chạy cả với Icarus (khoảng 930.000 chu kỳ, 40 phút mỗi ảnh trên Icarus so với 5,5 phút trên Verilator; không có biến này thì test bỏ qua trên Icarus, nên hồi quy Icarus không dài thêm) | không đặt |
+| `OPENEYE_VGG16_CHECKPOINT=<file .pth>` | Checkpoint khác của `models/train_cifar.py` cho `test_real_vgg16_narrow` (ví dụ biến thể thưa trong `doc/demo_notebooks/vgg16_narrow_sparsity/`, 2026-12-10); dùng kèm `OPENEYE_RUN_TAG` riêng | checkpoint VGG16-narrow chính |
 | `OPENEYE_SEED=<n>` | Cố định model Keras và dữ liệu ngẫu nhiên (`tf.keras.utils.set_random_seed`) | không cố định |
 | `OPENEYE_IACT_ZERO_FRACTION=<0..1>` | Đặt đúng tỉ lệ này của input layer đầu về 0 (vị trí ngẫu nhiên theo `OPENEYE_SEED` + 4049; `DRAM.py`, `apply_iact_zero_fraction`), để đo theo tỉ lệ số 0 (bước 1b của kế hoạch theo layer, 2026-11-18) | không đặt: dữ liệu như cũ |
 | `OPENEYE_WGHT_LAYOUT=dense` | Phần cứng sparse: weight Conv gửi theo layout dense (mọi weight một ô overhead 0, kể cả weight 0; `conv_wght_encoding.encode_dense`); mapper từ chối khối PE có word toàn 0 nếu không đặt `OPENEYE_FORCE_RAW_WGHT=1`; `dense_nocheck` gửi luôn (đối chứng âm). Bước 2 của P1, 2026-11-18 | không đặt: CSC như cũ |
@@ -785,7 +786,8 @@ OpenEye_orig/
 │   └── sw/                       Phần mềm chạy trên ARM: runtime AXI DMA (hal_xaxidma.c, openeye_runtime.c)
 ├── models/                       Model PyTorch: mnist_conv_net.py (★ tham số activation: relu, leaky_relu, silu, hardswish),
 │                                 ★ train_mnist.py (huấn luyện các biến thể như notebook, checkpoint vào doc/demo_notebooks/, bị .gitignore bỏ qua),
-│                                 ★ cifar_vgg.py (VGG16-narrow CIFAR-10, gộp BatchNorm), ★ train_cifar.py (huấn luyện CIFAR-10, 2026-12-08),
+│                                 ★ cifar_vgg.py (VGG16-narrow CIFAR-10, gộp BatchNorm), ★ train_cifar.py (huấn luyện CIFAR-10, 2026-12-08;
+│                                 2026-12-10: --init / --prune / --act-sparsity, biến thể thưa),
 │                                 ★ trained_models.py (testbench chọn model + dataset theo checkpoint)
 ├── src/open_eye/                 Thư viện Python (cài kiểu editable vào venv)
 │   ├── open_eye_parameters.py    Cấu hình phần cứng (đọc từ biến môi trường: CLUSTER_ROWS, IACT_RAM_CELLS, ...)
@@ -855,7 +857,7 @@ OpenEye_orig/
 │   ├── test_conv_writeback.py ★  Mô hình chu kỳ của pha ghi ngược Conv với 2/4 lane (lỗi #25): 12 test
 │   ├── test_int8_clamp.py     ★  Unit test kẹp int8 / ReLU phía Python (#30): 11 test
 │   ├── test_onnx_model_flow.py ★ Đường model thật của toolchain so với ONNX Runtime từng layer, không RTL: 6 test
-│   ├── test_cifar_vgg.py  ★  VGG16-narrow CIFAR-10 (models/cifar_vgg.py): gộp BatchNorm, load_trained, dataset_images, onnx2model 17 layer: 9 test
+│   ├── test_cifar_vgg.py  ★  VGG16-narrow CIFAR-10 (models/cifar_vgg.py): gộp BatchNorm, load_trained, dataset_images, onnx2model 17 layer, prune / ngưỡng activation: 13 test
 │   ├── test_psum_bias_order.py ★ Thứ tự stream bias Conv so với mô hình nạp bias của RTL (lỗi #32): 22 test
 │   ├── test_wght_buffer.py    ★  Số hàng bộ đệm weight và phép kiểm tra của #29, phép kiểm tra bộ đệm iact của #37: 5 test
 │   ├── test_activation.py     ★  Hàm kích hoạt Leaky ReLU / SiLU / hard-swish trong toolchain và tham chiếu, so với ONNX Runtime (bước A), trường và word bảng gửi cho RTL (bước B): 31 test
@@ -887,7 +889,9 @@ OpenEye_orig/
 │   │                             2026-11-05_HamKichHoat/ (4 hình), 2026-11-10_TienDo/ (lần 5, hàm kích hoạt chi tiết, 5 hình),
 │   │                             2026-11-18_TienDo/ (lần 6, hằng tuần: sparse / dense theo layer theo 4 giai đoạn, 5 hình +
 │   │                             dataset_theo_layer_2026-11-18.csv), 2026-11-27_TienDo/ (lần 7: hàm kích hoạt theo layer, pha ghi
-│   │                             ngược, cách profiler đo, mức độ thưa, test Dense, số channel; 7 hình);
+│   │                             ngược, cách profiler đo, mức độ thưa, test Dense, số channel; 7 hình); 2026-12-04_TienDo/
+│   │                             (lần 8: tách độ thưa, pe_b, chế độ (1,0)); 2026-12-11_TienDo/ (lần 9: VGG16-narrow, độ
+│   │                             thưa act / weight với độ chính xác và chu kỳ, sơ đồ FSM đầu-cuối, chồng lấn; 7 hình);
 │   │                             sinh bằng tools/report/make_*.py (~/tools/docenv), mỗi script ghi vào thư mục của nó
 │   ├── OpenEye_FPGA_documentation.md, test_status_handover.md   Tài liệu của upstream
 │   └── demo_notebooks/           Notebook demo của upstream
@@ -5409,3 +5413,26 @@ python3 tools/lint_check.py --verilator ~/tools/verilator-5.020/bin/verilator --
     luyện trên Verilator vẫn PASS (lớp 7) sau khi sửa testbench.
   - **Việc tiếp theo** (bạn chọn, `doc/experiments/2026-12-08_vgg16_narrow.md` mục 7): mặc định (1,0)?; thêm ảnh trên
     RTL; nạp trước weight / batch (RTL, cần duyệt). Chờ "commit và push".
+- **2026-12-10 / 11: VGG16-narrow với các mức thưa của activation và weight; sơ đồ FSM; chồng lấn; báo cáo tuần 9**
+  (bạn yêu cầu; **Python, testbench, script; không đổi RTL**; `doc/experiments/2026-12-10_sparsity_sweep.md`,
+  `doc/experiments/2026-12-10_fsm_overlap.md`, báo cáo `doc/reports/2026-12-11_TienDo/BaoCao_TienDo_OpenEye_2026-12-11.docx`):
+  - **Biến thể thưa** (`models/train_cifar.py --init --prune / --act-sparsity`): prune weight theo độ lớn 30–95 %; ngưỡng
+    activation theo kênh trước ReLU (≥ 60–90 % số 0 mỗi kênh, gộp vào bias nên chip tính như bias, BatchNorm giữ cố định
+    khi fine-tune); mỗi mức có bản không huấn luyện lại và bản fine-tune 3 epoch, thêm 4 tổ hợp. 27 biến thể (kể cả gốc).
+  - **Độ chính xác chip** (10.000 ảnh): weight 50 % + fine-tune 90,57 % (gốc 90,44 %), 70 % 89,36 %, 90 % 83,77 %, 95 %
+    67,15 %; activation 67–80 % số 0 thực đo: 88,96–79,35 %; không huấn luyện lại thì sập từ 70 %.
+  - **Phát hiện: làm tròn.** Chip làm tròn xuống ở layer ReLU nên thấp hơn ONNX Runtime tới 10,9 điểm khi nhiều activation
+    sát 0. `act_round` (RTL có sẵn, `onnx2model` chỉ bật cho Leaky ReLU / SiLU / hard-swish) cho chip bằng ORT int8 ở cả
+    12 biến thể đo (gốc 90,67 %); RTL với act_round trên 13 layer ReLU (act ≥ 85 %): PASS khớp từng bit. Đề xuất bật cho
+    ReLU (chỉ Python, cần bạn duyệt, cần chạy lại hồi quy).
+  - **RTL** (Verilator, ảnh 0, 22 lần, tất cả PASS khớp từng bit): (1,1) giảm tới −23 % khi weight thưa (CSC bỏ qua weight
+    0), (1,0) gần như không đổi; activation thưa giảm −8 … −13 % ở cả hai; (1,0) nhanh hơn với weight dày (−6,8 %), từ
+    khoảng 50 % weight bằng 0 thì (1,1) nhanh hơn; (0,0) luôn 956.978 chu kỳ.
+  - **FSM và chồng lấn** (`probe_overlap.py`: 11 cờ bận mỗi chu kỳ, Icarus, 6 layer đại diện chạy riêng): giữa các phase
+    nối tiếp (một trạng thái mỗi chu kỳ; nạp DMA không chồng với tính); trong phase tính gửi weight (98 chu kỳ mỗi lượt)
+    ∥ gửi iact (72), đọc psum chồng lượt sau, nhưng MAC không bao giờ cùng lúc với nạp (MAC 26–45 % phase tính); ghi
+    ngược một lần cuối layer. Profiler theo phase không thấy chồng lấn; đo bằng O = ΣB_i − U.
+  - **Thay đổi phụ:** `data_create` nạp CIFAR-10 dưới khoá file (Keras giải nén lại mỗi lần, hai tiến trình cùng lúc đọc
+    phải file ghi dở); `eval_int8.py` `--check`, `--json`, `--round-relu`, độ thưa theo MAC, float32 khi chính xác;
+    `test_real_model.py` `OPENEYE_VGG16_CHECKPOINT`; `tools/report/make_progress_report_2026-12-11.py`.
+  - Unit test **817 pass**. Chờ "commit và push".

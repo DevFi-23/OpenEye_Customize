@@ -1,0 +1,53 @@
+cycles 251665
+
+compute: 175176 cycles, any unit busy 168651, overlap 84659 (48.3 %)
+  busy: gửi iact → PE 39.6 %, gửi weight → PE 53.8 %, PE nạp 2.6 %, PE nhân (MAC) 39.8 %, đọc psum từ PE 8.8 %
+  together: iact_send+wght_send 69363, iact_send+psum_read 15296, wght_send+psum_read 15296
+  units busy at once: 0: 6525, 1: 99288, 2: 54067, 3: 15296
+
+load_wght: 42060 cycles, any unit busy 42060, overlap 0 (0.0 %)
+  busy: DMA vào 100.0 %
+  units busy at once: 1: 42060
+
+writeback: 14032 cycles, any unit busy 14012, overlap 1980 (14.1 %)
+  busy: gửi iact → PE 2.1 %, gửi weight → PE 2.8 %, lượng tử 97.0 %, ghi bộ đệm iact 12.1 %
+  together: quantize+iact_write 1692, iact_send+wght_send 288
+  units busy at once: 0: 20, 1: 12032, 2: 1980
+
+convert_iact: 12743 cycles, any unit busy 12398, overlap 0 (0.0 %)
+  busy: bộ chuyển iact 97.3 %
+  units busy at once: 0: 345, 1: 12398
+
+pooling: 6656 cycles, any unit busy 6656, overlap 255 (3.8 %)
+  busy: ghi bộ đệm iact 3.8 %, pooling 100.0 %
+  together: iact_write+pool 255
+  units busy at once: 1: 6401, 2: 255
+
+load_iact: 512 cycles, any unit busy 512, overlap 127 (24.8 %)
+  busy: DMA vào 100.0 %, ghi bộ đệm iact 24.8 %
+  together: dma_in+iact_write 127
+  units busy at once: 1: 385, 2: 127
+
+load_quant: 240 cycles, any unit busy 200, overlap 0 (0.0 %)
+  busy: DMA vào 83.3 %
+  units busy at once: 0: 40, 1: 200
+
+load_bias: 124 cycles, any unit busy 124, overlap 0 (0.0 %)
+  busy: DMA vào 100.0 %
+  units busy at once: 1: 124
+
+load_config: 108 cycles, any unit busy 108, overlap 0 (0.0 %)
+  busy: DMA vào 100.0 %
+  units busy at once: 1: 108
+
+readout: 14 cycles, any unit busy 12, overlap 0 (0.0 %)
+  busy: DMA ra 85.7 %
+  units busy at once: 0: 2, 1: 12
+
+layer  cycles  passes  pass  wght  iact  mac  psum_read  MAC share  MAC during wght/iact send
+    0   35167     128   244    98    72   70        16      39.4 % 0 / 0
+    2    6714       0
+    3  125507     512   205    98    72   88        16      44.6 % 0 / 0
+    7   60775     256   164    98    72   51        16      31.9 % 0 / 0
+   11   18731      64   152    98    72   38        16      25.9 % 0 / 0
+   16    4771      15    93    38    36   26         6      28.6 % 0 / 0

@@ -79,5 +79,8 @@ def test_real_vgg16_narrow(image, request, monkeypatch):
     if sim_backend.selected() == "icarus" and os.environ.get("OPENEYE_LONG_ICARUS") != "1":
         pytest.skip("VGG16-narrow runs with OPENEYE_SIM=verilator (on Icarus only with OPENEYE_LONG_ICARUS=1)")
     # The 32 x 32 convolutions compute for a few 100,000 cycles in one main FSM state
-    run_trained(VGG16_NARROW, image, request, monkeypatch, layer="VGG16_NARROW", input_channels=3, input_height=32,
+    # OPENEYE_VGG16_CHECKPOINT=<file .pth>: another checkpoint of models/train_cifar.py, e.g. a sparse variant
+    # (doc/experiments/2026-12-10_sparsity_sweep.md); run it with its own OPENEYE_RUN_TAG
+    checkpoint = os.path.abspath(os.environ.get("OPENEYE_VGG16_CHECKPOINT") or VGG16_NARROW)   # the sim has its own cwd
+    run_trained(checkpoint, image, request, monkeypatch, layer="VGG16_NARROW", input_channels=3, input_height=32,
                 expect_layers=17, fail_on_stall="2000000")

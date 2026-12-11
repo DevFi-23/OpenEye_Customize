@@ -9,7 +9,7 @@ OPENEYE_CALIBRATION_IMAGES training images (default 200, as the testbench), Laye
 DRAMContents) on the MNIST / VGG16-narrow platform of the model runs (test_onnx_model_flow.PLATFORM: 2 x 2 clusters,
 QUANT_AMOUNT 64, DATA_PSUM_BITWIDTH 20) and runs test images 0..N-1 (default 10000) through a numpy model of the
 integer arithmetic for any chain of Conv 3 x 3 (padding 1) / 2 x 2 MaxPool / Dense layers: psum = bias + sum of the
-DRAM weights x activations (exact, in float64: |psum| < 2^53), floor(mant * psum / 2^shift), clamp [act_min, 127], max
+DRAM weights x activations (exact: float32 when every partial sum is at most 2^24, else float64), floor(mant * psum / 2^shift), clamp [act_min, 127], max
 pooling, Dense in the hardware's input order; the last layer gives its psums. The numpy model is first checked equal
 to the testbench reference (tum.collect_results, every layer's psums and outputs) on test images 0 and 1.
 
@@ -17,7 +17,9 @@ Reports: accuracy of the float model (batch normalization folded), ONNX Runtime'
 arithmetic with exact psums and with psums wrapped to DATA_PSUM_BITWIDTH bits (the RTL's accumulators wrap, nothing
 saturates); per compute layer the largest |psum| (with bias), the share of outputs and of images with a psum outside
 the 20-bit range, the zero fraction of the layer's input (what zero skipping uses). Writes eval_<N>.json next to this
-script. Run from the repository root:
+script (or --json PATH); --check K checks K images against the testbench reference (default 2). Also the weight zeros
+of the int8 model and the zeros of the compute layers' inputs after layer 0, MAC-weighted (2026-12-10, sparsity sweep).
+Run from the repository root:
   venv/bin/python doc/experiments/2026-12-08_vgg16_narrow/eval_int8.py doc/demo_notebooks/cifar10_vgg16_narrow_model.pth
 """
 import json
@@ -44,7 +46,7 @@ from trained_models import load_trained  # noqa: E402
 BATCH = 250
 
 
-def build(checkpoint):
+def build(checkpoint, round_relu=False):
     work = os.path.join(REPO, "test", ".temp", "eval_int8_" + os.path.splitext(os.path.basename(checkpoint))[0])
     os.makedirs(work, exist_ok=True)
     cwd = os.getcwd()
@@ -54,6 +56,12 @@ def build(checkpoint):
         calibration, _ = data_create.dataset_images(
             dataset, "train", range(int(os.environ.get("OPENEYE_CALIBRATION_IMAGES", "200"))))
         model = o2m.get_model(net, calibration)
+        if round_relu:
+            # requantize the ReLU layers to nearest (act_round: the quantizer adds 2^(shift-1) before the shift, in
+            # every activation mode of the RTL; onnx2model sets it only for Leaky ReLU, SiLU, hard-swish)
+            for layer in model:
+                if getattr(layer, "has_relu", False):
+                    layer.activation_round = True
         params = oep.get_oep(1)
         model, lps = flow.build_layers(model, params)
         graph = onnx.load("simple_mnist_convnet_int8.onnx")
@@ -73,6 +81,11 @@ class Hardware:
             if kind == "Pooling":
                 continue
             self.W[n] = np.array(dram.weights[n], dtype=np.float64)    # conv [c][f][a][b], Dense [f][k]
+            # float32 is exact when every partial sum is an integer of at most 2^24: terms x 128 x 128 (int8
+            # operands), so use it then (about twice as fast), float64 otherwise
+            terms = self.W[n].shape[0] * 9 if kind != "Dense" else self.W[n].shape[1]
+            if terms * 128 * 128 <= 1 << 24:
+                self.W[n] = self.W[n].astype(np.float32)
             self.B[n] = np.array(dram.bias[n], dtype=np.int64)
             if kind == "Dense":
                 self.order[n] = np.asarray(DRAM.DRAMContents.dense_input_order(lps, n, model[n]))
@@ -90,14 +103,15 @@ class Hardware:
         p = self.lps[n]
         mant, shift = p.quantize[0]
         assert all(list(q) == [mant, shift] for q in p.quantize[:p.filters]), "one quantizer per layer expected"
-        return np.clip((mant * psum) >> shift, p.act_min, 127)
+        half = (1 << (shift - 1)) if getattr(p, "act_round", False) and shift > 0 else 0
+        return np.clip((mant * psum + half) >> shift, p.act_min, 127)
 
     def conv(self, x, n):
         N, C, X, Y = x.shape
         w = self.W[n]
-        pad = np.zeros((N, C, X + 2, Y + 2), np.float64)
+        pad = np.zeros((N, C, X + 2, Y + 2), w.dtype)
         pad[:, :, 1:-1, 1:-1] = x
-        acc = np.zeros((N, X, Y, w.shape[1]), np.float64)
+        acc = np.zeros((N, X, Y, w.shape[1]), w.dtype)
         for i in range(3):
             for j in range(3):
                 acc += np.tensordot(pad[:, :, i:i + X, j:j + Y], w[:, :, j, i], axes=([1], [0]))
@@ -118,7 +132,7 @@ class Hardware:
                 continue
             if kind == "Dense":
                 flat = x.reshape(N, -1)[:, self.order[n]]
-                psum = np.rint(flat.astype(np.float64) @ self.W[n].T).astype(np.int64) + self.B[n][None]
+                psum = np.rint(flat.astype(self.W[n].dtype) @ self.W[n].T).astype(np.int64) + self.B[n][None]
             else:
                 psum = self.conv(x, n)
             wrapped = self.wrap(psum)
@@ -151,16 +165,25 @@ def check_against_reference(model, lps, params, hw, images):
 
 
 def main():
-    checkpoint = os.path.abspath(sys.argv[1])               # build() changes the working directory
-    count = int(sys.argv[2]) if len(sys.argv) > 2 else 10000
-    net, ckpt, dataset, model, lps, params, graph = build(checkpoint)
+    import argparse
+    parser = argparse.ArgumentParser(description="trained checkpoint as the OpenEye hardware computes it")
+    parser.add_argument("checkpoint")
+    parser.add_argument("count", nargs="?", type=int, default=10000, help="test images 0..count-1 (default 10000)")
+    parser.add_argument("--check", type=int, default=2, help="images checked against the testbench reference (2)")
+    parser.add_argument("--json", help="result file (default eval_<checkpoint>_<count>.json next to this script)")
+    parser.add_argument("--round-relu", action="store_true",
+                        help="ReLU layers requantize to nearest (act_round) instead of the floor")
+    args = parser.parse_args()
+    checkpoint = os.path.abspath(args.checkpoint)           # build() changes the working directory
+    count = args.count
+    net, ckpt, dataset, model, lps, params, graph = build(checkpoint, args.round_relu)
     images, labels = data_create.dataset_images(dataset, "test", range(count))
     dram, _ = flow.reference(model, lps, params, images[0])
     exact = Hardware(model, lps, dram)
     wrapped = Hardware(model, lps, dram, params.DATA_PSUM_BITWIDTH)
     print(f"{checkpoint}: {ckpt.get('arch')} on {dataset}, {len(lps)} layers {[str(p.layer_name) for p in lps]}, "
           f"layer 0 padded to {exact.channels} channels", flush=True)
-    check_against_reference(model, lps, params, exact, images[:2])
+    check_against_reference(model, lps, params, exact, images[:args.check])
 
     session = ort.InferenceSession(graph.SerializeToString())
     limit = 1 << (params.DATA_PSUM_BITWIDTH - 1)
@@ -201,7 +224,31 @@ def main():
     result = {"checkpoint": os.path.basename(checkpoint), "arch": ckpt.get("arch"), "images": count,
               "accuracy": {k: 100.0 * v / count for k, v in correct.items()},
               "agreement": {k: 100.0 * v / count for k, v in agree.items()},
-              "psum_bits": params.DATA_PSUM_BITWIDTH, "layers": []}
+              "psum_bits": params.DATA_PSUM_BITWIDTH, "layers": [],
+              "prune": ckpt.get("prune", 0.0), "act_sparsity_target": ckpt.get("act_sparsity", 0.0),
+              "float_accuracy_checkpoint": ckpt.get("test_accuracy"), "round_relu": args.round_relu}
+    # Sparsity as the hardware sees it: zeros of the int8 weights of every Conv / Dense layer (the model's, without
+    # the padding channel), and zeros of the inputs of the compute layers after layer 0 (its input is the image and
+    # the padding channel), each layer weighted by its multiply-accumulates
+    w_zero = w_all = 0
+    macs = {}
+    for n, p in enumerate(lps):
+        kind = str(p.layer_name)
+        if kind == "Pooling":
+            continue
+        w = np.asarray(model[n].weights[0])
+        if kind == "Convolution2D" and getattr(model[n], "pad_channels", 0):
+            w = w[:, :, :w.shape[2] - model[n].pad_channels, :]          # [row][column][channel][filter]
+        w_zero += int((w == 0).sum())
+        w_all += int(w.size)
+        macs[n] = int(np.asarray(exact.W[n]).size) * (lps[n].iact_size_x * lps[n].iact_size_y if kind != "Dense" else 1)
+    zero = {n: stats[n]["zeros"] / stats[n]["inputs"] for n in macs}
+    after0 = [n for n in macs if n > 0]
+    result["weight_zero_fraction"] = w_zero / w_all
+    result["act_zero_fraction_mac"] = sum(zero[n] * macs[n] for n in after0) / sum(macs[n] for n in after0)
+    result["act_zero_fraction_mean"] = sum(zero[n] for n in after0) / len(after0)
+    print(f"weights 0: {100 * result['weight_zero_fraction']:.2f} %, inputs 0 after layer 0 (MAC-weighted): "
+          f"{100 * result['act_zero_fraction_mac']:.2f} % (mean over layers {100 * result['act_zero_fraction_mean']:.2f} %)")
     print(f"\naccuracy on {count} test images: " + ", ".join(f"{k} {v:.2f} %" for k, v in result["accuracy"].items()))
     print("same class: " + ", ".join(f"{k} {v:.2f} %" for k, v in result["agreement"].items()))
     print(f"\n{'layer':>5} {'type':<14} {'input zeros':>11} {'max |psum|':>10} {'/ 2^19':>7} {'outputs > 20 bit':>17} "
@@ -217,7 +264,8 @@ def main():
                      f" {s['images_outside']:>7}")
         result["layers"].append(row)
         print(line)
-    with open(os.path.join(HERE, f"eval_{os.path.splitext(os.path.basename(checkpoint))[0]}_{count}.json"), "w") as f:
+    path = args.json or os.path.join(HERE, f"eval_{os.path.splitext(os.path.basename(checkpoint))[0]}_{count}.json")
+    with open(path, "w") as f:
         json.dump(result, f, indent=1)
 
 
