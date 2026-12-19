@@ -71,8 +71,8 @@ chưa chốt thì dùng mặc định và ghi rõ trong tài liệu thí nghiệ
 5. Đi theo đường Python sẵn có của dự án (`train_cifar.py` → checkpoint → `onnx2model` → `LayerParameters` →
    `DRAMContents` → stream). Không viết đường song song thay thế.
 6. Mặc định của toolchain không được đổi: khi **không** đặt cờ mới, mọi stream phải giống hệt từng bit như hôm nay.
-7. Git: làm trên nhánh `nm0` tách từ `dev`; mỗi bước một commit có thông điệp rõ. Push / PR lên `origin` khi chủ dự án
-   yêu cầu. **Không bao giờ push lên `upstream`.**
+7. Git: làm thẳng trên `dev` (chủ dự án quyết 2026-12-19: không tạo nhánh riêng trên GitHub); mỗi bước một commit có
+   thông điệp rõ. Push `dev` lên `origin` khi chủ dự án yêu cầu. **Không bao giờ push lên `upstream`.**
 8. Mỗi thí nghiệm có tài liệu `doc/experiments/<YYYY-MM-DD>_nm0_p0.md` (và `_p1.md`) + thư mục cùng tên chứa script, log,
    JSON kết quả; thêm một dòng nhật ký vào `README_FI.md`. Checkpoint `.pth` không vào git (đã có trong `.gitignore`).
 9. Mô phỏng: hồi quy và gỡ lỗi dùng Icarus (mặc định); mô hình lớn (VGG16-narrow) chạy bằng `OPENEYE_SIM=verilator`.
@@ -92,7 +92,7 @@ chưa chốt thì dùng mặc định và ghi rõ trong tài liệu thí nghiệ
   thể lệch chút so với 90,72 %; khi đó mọi so sánh dùng checkpoint mới).
 
 **Việc của dev:**
-1. `git checkout -b nm0 dev`
+1. `git checkout dev && git pull origin dev` (ban đầu kế hoạch tách nhánh `nm0`; từ 2026-12-19 làm thẳng trên `dev`)
 2. Môi trường: `venv/` của dự án (torch, TensorFlow, onnx, onnxruntime, cocotb); Verilator 5.044 (README_FI mục 3c,
    biến `OPENEYE_VERILATOR`); CIFAR-10 trong `~/.keras/datasets` (tự tải lần đầu).
 3. Unit test: `venv/bin/python -m pytest -q -p no:cacheprovider test/test_*.py` → **822 passed** (đo 19/12, trên cây
