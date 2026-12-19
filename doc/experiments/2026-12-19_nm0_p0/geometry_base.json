@@ -1,0 +1,276 @@
+{
+ "tool": "tools/nm0_geometry.py",
+ "checkpoint": "cifar10_vgg16_narrow_model.pth",
+ "arch": "vgg16_narrow",
+ "platform": {
+  "CLUSTER_ROWS": "2",
+  "CLUSTER_COLUMNS": "2",
+  "NUM_GLB_IACT": "1",
+  "NUM_GLB_PSUM": "4",
+  "NUM_GLB_WGHT": "3",
+  "DATA_PSUM_BITWIDTH": "20",
+  "TRANS_WORDS": "8",
+  "BRANCHES": "1",
+  "BUFFER_WIDTH": "12",
+  "QUANT_AMOUNT": "64",
+  "DMA_BITWIDTH": "64",
+  "RAM_CELLS": "32"
+ },
+ "sparsity": {
+  "IACT_SPARSITY_EN": 1,
+  "WGHT_SPARSITY_EN": 1
+ },
+ "parallel_macs": 2,
+ "formula": "f = p * M0 * K + j * K + o",
+ "column": "(group (p, o), input channel c, kernel row ky, kernel column kx); last position j = M0 - 1",
+ "dram_layout": "weights[c][f][kernel column][kernel row] = int8 of torch weight[f][c][kernel row][kernel column]",
+ "convs": [
+  {
+   "conv": 0,
+   "layer": 0,
+   "filters": 32,
+   "channels": 3,
+   "hw_channels": 4,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 1,
+   "M0": 16,
+   "passes": 2,
+   "sets": 2,
+   "iact_transmissions_pe": 1,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 1,
+   "layer": 1,
+   "filters": 32,
+   "channels": 32,
+   "hw_channels": 32,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 1,
+   "M0": 16,
+   "passes": 2,
+   "sets": 16,
+   "iact_transmissions_pe": 8,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 2,
+   "layer": 3,
+   "filters": 64,
+   "channels": 32,
+   "hw_channels": 32,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 1,
+   "M0": 16,
+   "passes": 4,
+   "sets": 32,
+   "iact_transmissions_pe": 8,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 3,
+   "layer": 4,
+   "filters": 64,
+   "channels": 64,
+   "hw_channels": 64,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 1,
+   "M0": 16,
+   "passes": 4,
+   "sets": 64,
+   "iact_transmissions_pe": 16,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 4,
+   "layer": 6,
+   "filters": 64,
+   "channels": 64,
+   "hw_channels": 64,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 2,
+   "M0": 16,
+   "passes": 2,
+   "sets": 32,
+   "iact_transmissions_pe": 16,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 5,
+   "layer": 7,
+   "filters": 64,
+   "channels": 64,
+   "hw_channels": 64,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 2,
+   "M0": 16,
+   "passes": 2,
+   "sets": 32,
+   "iact_transmissions_pe": 16,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 6,
+   "layer": 8,
+   "filters": 64,
+   "channels": 64,
+   "hw_channels": 64,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 2,
+   "M0": 16,
+   "passes": 2,
+   "sets": 32,
+   "iact_transmissions_pe": 16,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 7,
+   "layer": 10,
+   "filters": 64,
+   "channels": 64,
+   "hw_channels": 64,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 4,
+   "M0": 16,
+   "passes": 1,
+   "sets": 16,
+   "iact_transmissions_pe": 16,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 8,
+   "layer": 11,
+   "filters": 64,
+   "channels": 64,
+   "hw_channels": 64,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 4,
+   "M0": 16,
+   "passes": 1,
+   "sets": 16,
+   "iact_transmissions_pe": 16,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 9,
+   "layer": 12,
+   "filters": 64,
+   "channels": 64,
+   "hw_channels": 64,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 4,
+   "M0": 16,
+   "passes": 1,
+   "sets": 16,
+   "iact_transmissions_pe": 16,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 10,
+   "layer": 13,
+   "filters": 64,
+   "channels": 64,
+   "hw_channels": 64,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 4,
+   "M0": 16,
+   "passes": 1,
+   "sets": 16,
+   "iact_transmissions_pe": 16,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 11,
+   "layer": 14,
+   "filters": 64,
+   "channels": 64,
+   "hw_channels": 64,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 4,
+   "M0": 16,
+   "passes": 1,
+   "sets": 16,
+   "iact_transmissions_pe": 16,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  },
+  {
+   "conv": 12,
+   "layer": 15,
+   "filters": 64,
+   "channels": 64,
+   "hw_channels": 64,
+   "kernel": [
+    3,
+    3
+   ],
+   "K": 4,
+   "M0": 16,
+   "passes": 1,
+   "sets": 16,
+   "iact_transmissions_pe": 16,
+   "used_iact_per_PE": 12,
+   "column_words": 8,
+   "full_passes": true
+  }
+ ]
+}
