@@ -215,6 +215,31 @@ def test_onnx2model_finds_the_activation(untrained, name):
             assert layer.activation_table == o2m.activation_table(name, None, layer.output_scale, nxt.input_scale)
 
 
+@pytest.mark.parametrize("name", ("relu",) + VARIANTS)
+def test_onnx2model_rounds_every_layer(untrained, name):
+    """Every Conv / Dense requantizes to nearest by default (OPENEYE_ACT_ROUND unset), as ONNX Runtime does; pooling
+    has no quantizer."""
+    for layer in untrained[name]:
+        assert layer.activation_round == (layer.type in ("conv2d", "dense")), layer
+
+
+def test_finish_activations_rounding_switch(monkeypatch):
+    """OPENEYE_ACT_ROUND=0 keeps the floor of ReLU / no activation; a shift above ACT_ROUND_SHIFT_MAX keeps it too."""
+    def layers():
+        conv = o2m.HardwareLayer(0, "conv2d", "QLinearConv", "c0", True, [1, 1, 4, 4], [1, 1, 4, 4])
+        conv.quantization_factor = [[200, 12], [180, 13]]
+        big = o2m.HardwareLayer(1, "conv2d", "QLinearConv", "c1", True, [1, 1, 4, 4], [1, 1, 4, 4])
+        big.quantization_factor = [[200, 12], [200, lp.ACT_ROUND_SHIFT_MAX + 1]]
+        pool = o2m.HardwareLayer(2, "pooling2d", "MaxPool", "p", False, [1, 1, 4, 4], [1, 1, 2, 2])
+        dense = o2m.HardwareLayer(3, "dense", "QLinearMatMul", "d", False, [1, 16], [1, 10])
+        dense.quantization_factor = [[100, 10]]
+        return [conv, big, pool, dense]
+    monkeypatch.delenv("OPENEYE_ACT_ROUND", raising=False)
+    assert [layer.activation_round for layer in o2m.finish_activations(layers())] == [True, False, False, True]
+    monkeypatch.setenv("OPENEYE_ACT_ROUND", "0")
+    assert [layer.activation_round for layer in o2m.finish_activations(layers())] == [False] * 4
+
+
 @pytest.mark.parametrize("name", VARIANTS)
 def test_layer_parameters_take_the_activation(untrained, name, monkeypatch):
     for key, value in flow.PLATFORM.items():                   # QUANT_AMOUNT 64 for the 64-filter layers

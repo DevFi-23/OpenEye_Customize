@@ -1,0 +1,42 @@
+{
+ "accuracy": {
+  "base": {
+   "chip": 90.44,
+   "float": 90.72
+  },
+  "w30": {
+   "chip": 90.64,
+   "float": 90.73
+  },
+  "w50": {
+   "chip": 90.57,
+   "float": 90.68
+  }
+ },
+ "paired": {
+  "w30_chip": {
+   "only_variant_right": 155,
+   "only_base_right": 135,
+   "different_prediction": 354,
+   "mcnemar_z": 1.174440439029407
+  },
+  "w30_float": {
+   "only_variant_right": 128,
+   "only_base_right": 127,
+   "different_prediction": 311,
+   "mcnemar_z": 0.06262242910851495
+  },
+  "w50_chip": {
+   "only_variant_right": 178,
+   "only_base_right": 165,
+   "different_prediction": 405,
+   "mcnemar_z": 0.7019340213028505
+  },
+  "w50_float": {
+   "only_variant_right": 165,
+   "only_base_right": 169,
+   "different_prediction": 398,
+   "mcnemar_z": -0.2188702620658331
+  }
+ }
+}

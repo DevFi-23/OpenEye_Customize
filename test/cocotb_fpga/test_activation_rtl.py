@@ -25,6 +25,9 @@ CASES = {
     "leaky_round_conv_stack":   ("Convolution_Stack", 2, 8, 4, 4, 4, "leaky:3:11:round", 4, False, 64),
     "leaky_dense_chain":        ("DENSE_CHAIN_64_32_10", 2, 8, 1, 1, 4, "leaky:1:10:round", 4, False, 64),
     "round_relu_conv_stack":    ("Convolution_Stack_RELU", 2, 8, 4, 4, 4, "round", 4, False, 64),
+    # no activation (act_mode 0, no clamp at 0) rounded: onnx2model rounds every Conv / Dense since 2026-12-11
+    "round_none_conv_stack":    ("Convolution_Stack", 2, 8, 4, 4, 4, "round", 4, False, 64),
+    "round_none_dense_chain":   ("DENSE_CHAIN_64_32_10", 2, 8, 1, 1, 4, "round", 4, False, 64),
     "table_conv_stack":         ("Convolution_Stack", 2, 8, 4, 4, 4, "table:random", 4, False, 64),
     "table_round_conv_stack":   ("Convolution_Stack", 2, 8, 4, 4, 4, "table:random:round", 4, False, 64),
     "table_conv_pool_conv":     ("Conv_Pool_Conv", 3, 8, 4, 2, 8, "table:silu:0.0625:0.0625:round", 4, True, 64),

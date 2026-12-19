@@ -7,7 +7,8 @@ trained checkpoint doc/demo_notebooks/mnist_unquantized_model.pth through onnx2m
 (static quantization: zero point 0, one weight scale per layer), LayerParameters, DRAMContents and the testbench
 reference (collect_results, fill_dram_with_ref, batchnorm_output). This test builds the same and compares every
 layer's reference with the int8 tensors of ONNX Runtime running the same quantized model: they differ only by rounding
-(the hardware floors with an 8-bit multiplier, ONNX Runtime rounds to nearest), and the class is the same.
+(the hardware requantizes with an integer multiplier and, since 2026-12-11, rounds half up (act_round; it floored
+before, OPENEYE_ACT_ROUND=0), ONNX Runtime multiplies in float and rounds half to even), and the class is the same.
 Also: MaxPool is configured as max pooling (onnx2model used to name it "pooling2d", which LayerParameters took for
 average pooling), the fused ReLU (has_relu) reaches act_min, and the data in DRAM is the model's (no x127, no test
 pattern bias).
@@ -170,9 +171,9 @@ def test_dram_holds_the_model(flow):
 
 @pytest.mark.parametrize("i", [0, 1])
 def test_reference_matches_onnxruntime(flow, i):
-    """Rounding differences only (the hardware floors with an 8-bit multiplier, ONNX Runtime rounds to nearest; they
-    grow slowly with depth: measured on test images 0-3, conv1/pool1 at most 1, conv2..conv3 at most 3 with >= 98 %
-    within 1), and the same class."""
+    """Rounding differences only (integer multiplier on the hardware, float in ONNX Runtime; measured on test images
+    0-3 when the hardware still floored: conv1/pool1 at most 1, conv2..conv3 at most 3 with >= 98 % within 1; rounding
+    to nearest, the default since 2026-12-11, only narrows them), and the same class."""
     m, lps = flow.model, flow.layer_parameters
     _, ref = flow.runs[i]
     convs, pools, logits = onnxruntime_tensors(flow.graph, flow.images[i, 0])

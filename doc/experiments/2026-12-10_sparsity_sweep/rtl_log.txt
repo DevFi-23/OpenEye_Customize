@@ -20,3 +20,11 @@ w70a70_ft 10: rc 0, DUT class 3, "total_cycles": 784065 (554 s)
 w90a85_ft 11: rc 0, DUT class 4, "total_cycles": 714783 (593 s)
 w90a85_ft 10: rc 0, DUT class 4, "total_cycles": 723330 (496 s)
 w90a85_ft 00: rc 0, DUT class 4, "total_cycles": 956978 (475 s)
+w90_ft 01: rc 0, DUT class 3, "total_cycles": 750393
+base 01: rc 0, DUT class 3, "total_cycles": 1035545
+w95_ft 01: rc 0, DUT class 3, "total_cycles": 732021 (400 s)
+w50_ft 01: rc 0, DUT class 3, "total_cycles": 893601 (469 s)
+a90_ft 01: rc 0, DUT class 3, "total_cycles": 1035849 (511 s)
+a70_ft 01: rc 0, DUT class 3, "total_cycles": 1035469 (518 s)
+w70_ft 01: rc 0, DUT class 3, "total_cycles": 824989 (434 s)
+a80_ft 01: rc 0, DUT class 3, "total_cycles": 1035641 (486 s)

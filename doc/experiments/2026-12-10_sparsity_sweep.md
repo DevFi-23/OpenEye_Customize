@@ -79,6 +79,7 @@ input các layer sau L0, theo số MAC. "Chip, act_round": cùng số học vớ
   88,96 → 79,35 %. Ở mức cao số 0 đo được thấp hơn mục tiêu (mục tiêu trên giá trị float từng kênh, số đo là input sau
   pooling theo MAC); ở ≥ 60 % thì cao hơn (nhiều kênh vốn thưa hơn, ngưỡng 0).
 - Tổ hợp mất nhiều hơn tổng từng phần với 3 epoch (w90a85: 27,94 %).
+- w30 / w50 cao hơn gốc 0,1–0,2 điểm trên chip là nhiễu (`paired_compare.py`, `paired_compare.json`, 11/12): float bằng nhau (90,72 / 90,73 / 90,68); so từng ảnh trên chip w30 đúng hơn gốc ở 155 ảnh, kém ở 135 (w50: 178 / 165), McNemar z = 1,17 / 0,70 (không có ý nghĩa); phần chênh do làm tròn xuống (gốc mất 0,28 điểm khi lên chip, w30 0,09; gốc làm tròn gần nhất 90,67 %).
 - **Làm tròn**: chip làm tròn xuống (floor) ở các layer ReLU, ONNX Runtime làm tròn gần nhất. Chênh lệch nhỏ ở model
   gốc (0,23 điểm) nhưng lớn khi nhiều activation sát 0: `a60_os` 7,9 điểm, `w90a85_ft` 10,9 điểm. Với `act_round`
   (bộ lượng tử cộng 2^(shift−1) trước khi dịch; RTL có ở mọi chế độ hàm kích hoạt, `onnx2model` chỉ bật cho Leaky ReLU /
@@ -88,21 +89,21 @@ input các layer sau L0, theo số MAC. "Chip, act_round": cùng số học vớ
 
 ### 3.2 Chu kỳ (RTL, Verilator, ảnh 0, profiler; `rtl/`, `rtl_log.txt`)
 
-22 lần chạy, tất cả PASS khớp từng bit với tham chiếu (mọi layer). Bỏ qua để tiết kiệm thời gian (máy quá tải, 10–25
+30 lần chạy (22 + 8 lần (0,1) ngày 11/12), tất cả PASS khớp từng bit với tham chiếu (mọi layer). Bỏ qua để tiết kiệm thời gian (máy quá tải, 10–25
 phút mỗi lần chạy): w30, w80, a60, a85, w70a85, w90a70 và (0,0) của w90 / a85.
 
-| Biến thể | (1,1) | so gốc | (1,0) | so gốc | (0,0) | Lớp chip |
-|---|---:|---:|---:|---:|---:|---|
-| base | 931.228 | | 867.860 | | 956.978 | 3 |
-| w50_ft | 833.202 | −10,5 % | 869.390 | +0,2 % | | 3 |
-| w70_ft | 783.556 | −15,9 % | 867.616 | 0 % | | 3 |
-| w90_ft | 730.298 | −21,6 % | 857.525 | −1,2 % | | 3 |
-| w95_ft | 719.047 | −22,8 % | 855.517 | −1,4 % | | 3 |
-| a70_ft | 860.034 | −7,6 % | 796.679 | −8,2 % | | 3 |
-| a80_ft | 842.377 | −9,5 % | 778.849 | −10,3 % | | 3 |
-| a90_ft | 815.487 | −12,4 % | 751.967 | −13,4 % | | 3 |
-| w70a70_ft | 749.205 | −19,5 % | 784.065 | −9,7 % | | 3 |
-| w90a85_ft | 714.783 | −23,2 % | 723.330 | −16,7 % | 956.978 | 4 |
+| Biến thể | (1,1) | so gốc | (1,0) | so gốc | (0,1) | so gốc | (0,0) | Lớp chip |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| base | 931.228 |  | 867.860 |  | 1.035.545 |  | 956.978 | 3 |
+| w50_ft | 833.202 | −10,5 % | 869.390 | +0,2 % | 893.601 | −13,7 % |  | 3 |
+| w70_ft | 783.556 | −15,9 % | 867.616 | 0 % | 824.989 | −20,3 % |  | 3 |
+| w90_ft | 730.298 | −21,6 % | 857.525 | −1,2 % | 750.393 | −27,5 % |  | 3 |
+| w95_ft | 719.047 | −22,8 % | 855.517 | −1,4 % | 732.021 | −29,3 % |  | 3 |
+| a70_ft | 860.034 | −7,6 % | 796.679 | −8,2 % | 1.035.469 | 0 % |  | 3 |
+| a80_ft | 842.377 | −9,5 % | 778.849 | −10,3 % | 1.035.641 | 0 % |  | 3 |
+| a90_ft | 815.487 | −12,4 % | 751.967 | −13,4 % | 1.035.849 | 0 % |  | 3 |
+| w70a70_ft | 749.205 | −19,5 % | 784.065 | −9,7 % |  |  |  | 3 |
+| w90a85_ft | 714.783 | −23,2 % | 723.330 | −16,7 % |  |  | 956.978 | 4 |
 
 - Weight 0 chỉ có ích ở (1,1) (cột CSC bỏ qua chúng, phần tính ngắn lại); ở (1,0) weight dense 8 bit nên gần như không
   đổi. (1,0) nhanh hơn với weight dày (gốc −6,8 %), từ khoảng 50 % weight bằng 0 thì (1,1) nhanh hơn.
@@ -110,6 +111,7 @@ phút mỗi lần chạy): w30, w80, a60, a85, w70a85, w90a70 và (0,0) của w9
   ngắn lại, phần nạp weight / iact vào PE (98 chu kỳ mỗi lượt ở Conv) không đổi
   (`doc/experiments/2026-12-10_fsm_overlap.md`).
 - (0,0) không dùng số 0: w90a85 ở (0,0) đúng bằng gốc (956.978 chu kỳ).
+- (0,1) (activation dense, weight CSC; đo 11/12, IACT_SPARSITY_EN=0 WGHT_SPARSITY_EN=1, `rtl/*_01.json`, `rtl_variants.sh` nay nhận chế độ 01 và danh sách job): gốc 1.035.545 chu kỳ (+11,2 % so với (1,1), chậm nhất: không bỏ qua activation 0 mà vẫn trả luồng weight CSC dài); theo weight bằng 0 giảm mạnh nhất trong bốn chế độ (50 % −13,7 %, 70 % −20,3 %, 90 % −27,5 %, 95 % −29,3 %; 95 %: 732.021, gần (1,1) 719.047); theo activation bằng 0 không đổi (a70/a80/a90: 1.035.469 / 1.035.641 / 1.035.849). Cả 8 PASS, lớp 3.
 - `w90a85_ft` cho lớp 4 (sai), đúng như mô hình numpy của biến thể này (độ chính xác 27,94 %); RTL khớp từng bit.
 
 ### 3.3 Kiểm chứng
@@ -117,7 +119,7 @@ phút mỗi lần chạy): w30, w80, a60, a85, w70a85, w90a70 và (0,0) của w9
 - Unit test **817 pass** (813 + 4 test mới trong `test/test_cifar_vgg.py`, nay 13: `prune_masks` ×2 (đúng tỉ lệ, giữ
   đúng các |w| lớn nhất), `activation_shifts` (mỗi kênh ≥ mục tiêu), `fold_with_shifts` (cùng output)).
 - `eval_int8.py` float32 = float64 (300 ảnh: cùng độ chính xác, cùng thống kê từng layer) và khớp tham chiếu.
-- 22 lần chạy RTL + 1 lần với act_round, tất cả PASS.
+- 30 lần chạy RTL (gồm 8 lần (0,1)) + 1 lần với act_round, tất cả PASS.
 
 Báo cáo tuần 9: `doc/reports/2026-12-11_TienDo/BaoCao_TienDo_OpenEye_2026-12-11.docx` (sinh bằng
 `tools/report/make_progress_report_2026-12-11.py`).

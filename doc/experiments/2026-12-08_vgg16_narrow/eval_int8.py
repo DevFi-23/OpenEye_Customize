@@ -172,7 +172,9 @@ def main():
     parser.add_argument("--check", type=int, default=2, help="images checked against the testbench reference (2)")
     parser.add_argument("--json", help="result file (default eval_<checkpoint>_<count>.json next to this script)")
     parser.add_argument("--round-relu", action="store_true",
-                        help="ReLU layers requantize to nearest (act_round) instead of the floor")
+                        help="ReLU layers requantize to nearest (act_round) instead of the floor; since 2026-12-11 "
+                             "onnx2model rounds every Conv / Dense by default, so this only matters with "
+                             "OPENEYE_ACT_ROUND=0")
     args = parser.parse_args()
     checkpoint = os.path.abspath(args.checkpoint)           # build() changes the working directory
     count = args.count

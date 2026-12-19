@@ -87,7 +87,8 @@ class HardwareLayer:
         # Leaky ReLU slope, and the scale of its quantized output (the next layer's input scale; for "relu" the
         # layer's output scale itself). activation_negative_factor: [mant, shift] of the Leaky ReLU slope for negative
         # sums; activation_table: the 256 outputs of the table for the inputs -128 ... 127 ("silu", "hardswish");
-        # activation_round: round to nearest instead of the quantizer's floor (on for these three, finish_activations).
+        # activation_round: round to nearest instead of the quantizer's floor (finish_activations: every Conv / Dense by
+        # default, as ONNX Runtime; OPENEYE_ACT_ROUND=0 keeps the floor except for Leaky ReLU, SiLU and hard-swish).
         self.activation = 'none'
         self.activation_alpha = None
         self.activation_output_scale = None
@@ -322,10 +323,21 @@ def finish_activations(pipeline):
     float Flatten before the Dense; the requantization is folded in). Leaky ReLU: the quantizer requantizes straight
     to the target, quantization_factor ~ s_in * s_w / s_out for sums >= 0 and activation_negative_factor ~
     alpha * s_in * s_w / s_out for negative sums. SiLU, hard-swish: quantization_factor stays the layer's (int8
-    pre-activation at the layer's output scale), the table maps it to the target scale. These three round the
-    requantization to nearest (activation_round; with the floor Leaky ReLU loses its zeros and every variant drifts
-    from ONNX Runtime by -0.5 LSB per layer, doc/experiments/2026-11-02_activation.md); ReLU keeps the floor."""
+    pre-activation at the layer's output scale), the table maps it to the target scale.
+
+    Rounding (activation_round -> act_round, the quantizer adds 2^(shift-1) before the shift, in every activation mode
+    of the RTL): every Conv / Dense requantizes to nearest as ONNX Runtime does (with the floor the outputs drift by
+    -0.5 LSB per layer: VGG16-narrow 90.44 % instead of ONNX Runtime's 90.67 %, doc/experiments/2026-12-11_act_round.md;
+    Leaky ReLU also loses its zeros, doc/experiments/2026-11-02_activation.md). OPENEYE_ACT_ROUND=0 keeps the floor for
+    ReLU and layers without activation (the toolchain before 2026-12-11); Leaky ReLU, SiLU and hard-swish always round.
+    A layer whose shift is above ACT_ROUND_SHIFT_MAX keeps the floor (the rounding constant would not fit the
+    quantizer's product; layer_parameters.check_rtl_activation)."""
+    from open_eye.layer_parameters import ACT_ROUND_SHIFT_MAX
+    round_all = os.environ.get("OPENEYE_ACT_ROUND", "1") != "0"
     for k, layer_obj in enumerate(pipeline):
+        if round_all and layer_obj.type in ('conv2d', 'dense'):
+            shifts = [q[1] for q in (layer_obj.quantization_factor or [])]
+            layer_obj.activation_round = bool(shifts) and max(shifts) <= ACT_ROUND_SHIFT_MAX
         name = layer_obj.activation
         if name not in ('leaky_relu', 'silu', 'hardswish'):
             continue
