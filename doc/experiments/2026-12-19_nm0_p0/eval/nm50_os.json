@@ -1,0 +1,222 @@
+{
+ "checkpoint": "nm50_os.pth",
+ "arch": "vgg16_narrow",
+ "images": 10000,
+ "accuracy": {
+  "float": 79.25,
+  "onnxruntime_int8": 78.98,
+  "hardware_exact_psum": 79.03,
+  "hardware_wrapped_psum": 79.03
+ },
+ "agreement": {
+  "hardware_vs_onnxruntime": 99.51,
+  "wrapped_vs_exact": 100.0
+ },
+ "psum_bits": 20,
+ "layers": [
+  {
+   "layer": 0,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.2541216796875,
+   "max_abs_psum": 43516,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    14079725,
+    32
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 1,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.3557278381347656,
+   "max_abs_psum": 65633,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    14395591,
+    32
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 2,
+   "type": "Pooling",
+   "input_zero_fraction": 0.5593056640625
+  },
+  {
+   "layer": 3,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.2983477294921875,
+   "max_abs_psum": 44976,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    9056217,
+    31
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 4,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.5703014709472656,
+   "max_abs_psum": 59314,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    9518362,
+    32
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 5,
+   "type": "Pooling",
+   "input_zero_fraction": 0.6839115234375
+  },
+  {
+   "layer": 6,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.4493911376953125,
+   "max_abs_psum": 38801,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    11113933,
+    32
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 7,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.5980854736328125,
+   "max_abs_psum": 43814,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    13873985,
+    32
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 8,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.6070556640625,
+   "max_abs_psum": 55488,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    11188683,
+    32
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 9,
+   "type": "Pooling",
+   "input_zero_fraction": 0.6996486572265626
+  },
+  {
+   "layer": 10,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.44408759765625,
+   "max_abs_psum": 83801,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    12834183,
+    33
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 11,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.5893767578125,
+   "max_abs_psum": 52543,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    13496634,
+    32
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 12,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.59455048828125,
+   "max_abs_psum": 96155,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    14514449,
+    33
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 13,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.468990625,
+   "max_abs_psum": 87996,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    13478590,
+    33
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 14,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.37608349609375,
+   "max_abs_psum": 97840,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    11472163,
+    33
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 15,
+   "type": "Convolution2D",
+   "input_zero_fraction": 0.3173037109375,
+   "max_abs_psum": 97819,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    12493288,
+    33
+   ],
+   "act_min": 0
+  },
+  {
+   "layer": 16,
+   "type": "Dense",
+   "input_zero_fraction": 0.33578134765625,
+   "max_abs_psum": 254939,
+   "outside_fraction": 0.0,
+   "images_outside": 0,
+   "quantize": [
+    16650800,
+    35
+   ],
+   "act_min": -128
+  }
+ ],
+ "prune": 0.0,
+ "act_sparsity_target": 0.0,
+ "float_accuracy_checkpoint": 79.25,
+ "round_relu": false,
+ "weight_zero_fraction": 0.4886104783599089,
+ "act_zero_fraction_mac": 0.4587868456288995,
+ "act_zero_fraction_mean": 0.461929487492488
+}

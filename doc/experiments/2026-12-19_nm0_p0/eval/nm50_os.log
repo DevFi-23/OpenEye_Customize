@@ -1,0 +1,93 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797772468.298322   35828 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797772468.300888   35828 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797772471.069105   35828 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797772471.072353   35828 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+WARNING:root:Please use QuantFormat.QDQ for activation type QInt8 and weight type QInt8. Or it will lead to bad performance on x64.
+Model successfully exported to simple_mnist_convnet.onnx!
+Model statically quantized to SIGNED INT8 (zero point 0, per tensor): simple_mnist_convnet_int8.onnx
+
+--- Generated Dynamic Hardware Pipeline (including Tensor Shapes) ---
+[0] Type: conv2d          | In: ['batch_size', 32, 32, 3] | Out: ['batch_size', 32, 32, 32] | Fused ReLU: True | Activation: relu
+[1] Type: conv2d          | In: ['batch_size', 32, 32, 32] | Out: ['batch_size', 32, 32, 32] | Fused ReLU: True | Activation: relu
+[2] Type: pooling2d       | In: ['batch_size', 32, 32, 32] | Out: ['batch_size', 16, 16, 32] | Fused ReLU: False | Activation: none
+[3] Type: conv2d          | In: ['batch_size', 16, 16, 32] | Out: ['batch_size', 16, 16, 64] | Fused ReLU: True | Activation: relu
+[4] Type: conv2d          | In: ['batch_size', 16, 16, 64] | Out: ['batch_size', 16, 16, 64] | Fused ReLU: True | Activation: relu
+[5] Type: pooling2d       | In: ['batch_size', 16, 16, 64] | Out: ['batch_size', 8, 8, 64] | Fused ReLU: False | Activation: none
+[6] Type: conv2d          | In: ['batch_size', 8, 8, 64] | Out: ['batch_size', 8, 8, 64] | Fused ReLU: True | Activation: relu
+[7] Type: conv2d          | In: ['batch_size', 8, 8, 64] | Out: ['batch_size', 8, 8, 64] | Fused ReLU: True | Activation: relu
+[8] Type: conv2d          | In: ['batch_size', 8, 8, 64] | Out: ['batch_size', 8, 8, 64] | Fused ReLU: True | Activation: relu
+[9] Type: pooling2d       | In: ['batch_size', 8, 8, 64] | Out: ['batch_size', 4, 4, 64] | Fused ReLU: False | Activation: none
+[10] Type: conv2d          | In: ['batch_size', 4, 4, 64] | Out: ['batch_size', 4, 4, 64] | Fused ReLU: True | Activation: relu
+[11] Type: conv2d          | In: ['batch_size', 4, 4, 64] | Out: ['batch_size', 4, 4, 64] | Fused ReLU: True | Activation: relu
+[12] Type: conv2d          | In: ['batch_size', 4, 4, 64] | Out: ['batch_size', 4, 4, 64] | Fused ReLU: True | Activation: relu
+[13] Type: conv2d          | In: ['batch_size', 4, 4, 64] | Out: ['batch_size', 4, 4, 64] | Fused ReLU: True | Activation: relu
+[14] Type: conv2d          | In: ['batch_size', 4, 4, 64] | Out: ['batch_size', 4, 4, 64] | Fused ReLU: True | Activation: relu
+[15] Type: conv2d          | In: ['batch_size', 4, 4, 64] | Out: ['batch_size', 4, 4, 64] | Fused ReLU: True | Activation: relu
+[16] Type: dense           | In: ['batch_size', 1024]   | Out: ['batch_size', 10]     | Fused ReLU: False | Activation: none
+/home/truongphi/OpenEye_orig/doc/demo_notebooks/vgg16_narrow_nm0/nm50_os.pth: vgg16_narrow on cifar10, 17 layers ['Convolution2D', 'Convolution2D', 'Pooling', 'Convolution2D', 'Convolution2D', 'Pooling', 'Convolution2D', 'Convolution2D', 'Convolution2D', 'Pooling', 'Convolution2D', 'Convolution2D', 'Convolution2D', 'Convolution2D', 'Convolution2D', 'Convolution2D', 'Dense'], layer 0 padded to 4 channels
+  image 0: numpy model == testbench reference, 17 layers (67 s)
+  250 images: float 76.80 %, onnxruntime_int8 77.20 %, hardware_exact_psum 77.60 %, hardware_wrapped_psum 77.60 % (15 s)
+  500 images: float 77.80 %, onnxruntime_int8 77.80 %, hardware_exact_psum 77.80 %, hardware_wrapped_psum 77.80 % (35 s)
+  750 images: float 79.87 %, onnxruntime_int8 80.00 %, hardware_exact_psum 79.87 %, hardware_wrapped_psum 79.87 % (68 s)
+  1000 images: float 78.30 %, onnxruntime_int8 78.40 %, hardware_exact_psum 78.30 %, hardware_wrapped_psum 78.30 % (88 s)
+  1250 images: float 77.92 %, onnxruntime_int8 78.00 %, hardware_exact_psum 77.92 %, hardware_wrapped_psum 77.92 % (101 s)
+  1500 images: float 79.00 %, onnxruntime_int8 79.00 %, hardware_exact_psum 78.93 %, hardware_wrapped_psum 78.93 % (114 s)
+  1750 images: float 79.26 %, onnxruntime_int8 79.26 %, hardware_exact_psum 79.20 %, hardware_wrapped_psum 79.20 % (130 s)
+  2000 images: float 79.20 %, onnxruntime_int8 79.15 %, hardware_exact_psum 79.15 %, hardware_wrapped_psum 79.15 % (142 s)
+  2250 images: float 78.76 %, onnxruntime_int8 78.71 %, hardware_exact_psum 78.71 %, hardware_wrapped_psum 78.71 % (158 s)
+  2500 images: float 78.72 %, onnxruntime_int8 78.64 %, hardware_exact_psum 78.64 %, hardware_wrapped_psum 78.64 % (170 s)
+  2750 images: float 78.55 %, onnxruntime_int8 78.51 %, hardware_exact_psum 78.51 %, hardware_wrapped_psum 78.51 % (183 s)
+  3000 images: float 78.43 %, onnxruntime_int8 78.37 %, hardware_exact_psum 78.40 %, hardware_wrapped_psum 78.40 % (198 s)
+  3250 images: float 78.86 %, onnxruntime_int8 78.74 %, hardware_exact_psum 78.77 %, hardware_wrapped_psum 78.77 % (211 s)
+  3500 images: float 78.80 %, onnxruntime_int8 78.71 %, hardware_exact_psum 78.74 %, hardware_wrapped_psum 78.74 % (226 s)
+  3750 images: float 78.85 %, onnxruntime_int8 78.75 %, hardware_exact_psum 78.75 %, hardware_wrapped_psum 78.75 % (239 s)
+  4000 images: float 78.75 %, onnxruntime_int8 78.62 %, hardware_exact_psum 78.62 %, hardware_wrapped_psum 78.62 % (251 s)
+  4250 images: float 79.06 %, onnxruntime_int8 78.96 %, hardware_exact_psum 78.94 %, hardware_wrapped_psum 78.94 % (268 s)
+  4500 images: float 79.13 %, onnxruntime_int8 78.96 %, hardware_exact_psum 78.93 %, hardware_wrapped_psum 78.93 % (281 s)
+  4750 images: float 79.24 %, onnxruntime_int8 79.01 %, hardware_exact_psum 79.01 %, hardware_wrapped_psum 79.01 % (297 s)
+  5000 images: float 79.26 %, onnxruntime_int8 79.02 %, hardware_exact_psum 79.02 %, hardware_wrapped_psum 79.02 % (310 s)
+  5250 images: float 79.24 %, onnxruntime_int8 79.05 %, hardware_exact_psum 79.05 %, hardware_wrapped_psum 79.05 % (323 s)
+  5500 images: float 79.35 %, onnxruntime_int8 79.18 %, hardware_exact_psum 79.18 %, hardware_wrapped_psum 79.18 % (339 s)
+  5750 images: float 79.29 %, onnxruntime_int8 79.06 %, hardware_exact_psum 79.04 %, hardware_wrapped_psum 79.04 % (353 s)
+  6000 images: float 79.32 %, onnxruntime_int8 79.12 %, hardware_exact_psum 79.12 %, hardware_wrapped_psum 79.12 % (368 s)
+  6250 images: float 79.31 %, onnxruntime_int8 79.09 %, hardware_exact_psum 79.10 %, hardware_wrapped_psum 79.10 % (380 s)
+  6500 images: float 79.34 %, onnxruntime_int8 79.15 %, hardware_exact_psum 79.17 %, hardware_wrapped_psum 79.17 % (394 s)
+  6750 images: float 79.45 %, onnxruntime_int8 79.20 %, hardware_exact_psum 79.21 %, hardware_wrapped_psum 79.21 % (410 s)
+  7000 images: float 79.36 %, onnxruntime_int8 79.13 %, hardware_exact_psum 79.14 %, hardware_wrapped_psum 79.14 % (423 s)
+  7250 images: float 79.41 %, onnxruntime_int8 79.14 %, hardware_exact_psum 79.16 %, hardware_wrapped_psum 79.16 % (438 s)
+  7500 images: float 79.39 %, onnxruntime_int8 79.15 %, hardware_exact_psum 79.16 %, hardware_wrapped_psum 79.16 % (451 s)
+  7750 images: float 79.30 %, onnxruntime_int8 79.07 %, hardware_exact_psum 79.07 %, hardware_wrapped_psum 79.07 % (462 s)
+  8000 images: float 79.35 %, onnxruntime_int8 79.10 %, hardware_exact_psum 79.09 %, hardware_wrapped_psum 79.09 % (477 s)
+  8250 images: float 79.48 %, onnxruntime_int8 79.21 %, hardware_exact_psum 79.19 %, hardware_wrapped_psum 79.19 % (489 s)
+  8500 images: float 79.44 %, onnxruntime_int8 79.19 %, hardware_exact_psum 79.16 %, hardware_wrapped_psum 79.16 % (502 s)
+  8750 images: float 79.41 %, onnxruntime_int8 79.18 %, hardware_exact_psum 79.19 %, hardware_wrapped_psum 79.19 % (518 s)
+  9000 images: float 79.34 %, onnxruntime_int8 79.12 %, hardware_exact_psum 79.14 %, hardware_wrapped_psum 79.14 % (530 s)
+  9250 images: float 79.26 %, onnxruntime_int8 79.05 %, hardware_exact_psum 79.07 %, hardware_wrapped_psum 79.07 % (547 s)
+  9500 images: float 79.29 %, onnxruntime_int8 79.04 %, hardware_exact_psum 79.07 %, hardware_wrapped_psum 79.07 % (559 s)
+  9750 images: float 79.34 %, onnxruntime_int8 79.07 %, hardware_exact_psum 79.10 %, hardware_wrapped_psum 79.10 % (572 s)
+  10000 images: float 79.25 %, onnxruntime_int8 78.98 %, hardware_exact_psum 79.03 %, hardware_wrapped_psum 79.03 % (588 s)
+weights 0: 48.86 %, inputs 0 after layer 0 (MAC-weighted): 45.88 % (mean over layers 46.19 %)
+
+accuracy on 10000 test images: float 79.25 %, onnxruntime_int8 78.98 %, hardware_exact_psum 79.03 %, hardware_wrapped_psum 79.03 %
+same class: hardware_vs_onnxruntime 99.51 %, wrapped_vs_exact 100.00 %
+
+layer type           input zeros max |psum|  / 2^19  outputs > 20 bit  images
+    0 Convolution2D        25.4 %      43516    0.08           0.0000 %       0
+    1 Convolution2D        35.6 %      65633    0.13           0.0000 %       0
+    2 Pooling              55.9 %
+    3 Convolution2D        29.8 %      44976    0.09           0.0000 %       0
+    4 Convolution2D        57.0 %      59314    0.11           0.0000 %       0
+    5 Pooling              68.4 %
+    6 Convolution2D        44.9 %      38801    0.07           0.0000 %       0
+    7 Convolution2D        59.8 %      43814    0.08           0.0000 %       0
+    8 Convolution2D        60.7 %      55488    0.11           0.0000 %       0
+    9 Pooling              70.0 %
+   10 Convolution2D        44.4 %      83801    0.16           0.0000 %       0
+   11 Convolution2D        58.9 %      52543    0.10           0.0000 %       0
+   12 Convolution2D        59.5 %      96155    0.18           0.0000 %       0
+   13 Convolution2D        46.9 %      87996    0.17           0.0000 %       0
+   14 Convolution2D        37.6 %      97840    0.19           0.0000 %       0
+   15 Convolution2D        31.7 %      97819    0.19           0.0000 %       0
+   16 Dense                33.6 %     254939    0.49           0.0000 %       0
