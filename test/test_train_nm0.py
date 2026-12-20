@@ -6,8 +6,8 @@ the forward with w * M, passes the gradient straight through to every weight (eq
 network), adds lambda (1 - M) w before the step, recomputes M after it, and fix() ends it with masked weights and the
 convs' own forward; and main() end to end (one-shot, fixed fine-tune, SR-STE + fixed epochs, --resume, refusals) on a
 few random images in place of CIFAR-10: 0 columns over the budget in the saved folded weights, the masks of the --init
-network, the "nm0" entry, the state dict keys of a --prune checkpoint, readable by trained_models.load_trained. CPU,
-Python only, no dataset.
+network, the "nm0" entry, the state dict keys of a --prune checkpoint, readable by trained_models.load_trained; and the
+controls of step P0.4 (--nm0-sub blocks within the column, --nm0-group channel). CPU, Python only, no dataset.
 """
 import json
 import os
@@ -294,3 +294,45 @@ def test_main_refusals(fake_cifar, init, tmp_path):
     with pytest.raises(ValueError, match="nm0-layers"):
         tc.main(nm0_args(path, 0.5, out, "--epochs", "0", "--nm0-layers", "1-13"))
     assert not out.exists()
+
+
+# ---------------------------------------------------------------- controls of step P0.4
+def test_sub_blocks_keep_their_last_position_and_meet_the_column_rule():
+    model = trained_like(5)
+    nm0 = tc.NM0(model, geometry(), LAYERS, 0.5, sub=4)
+    assert (nm0.sub, nm0.block_budget, nm0.budgets) == (4, 2, [8] * 12)
+    convs = [c for c, _ in nm.conv_bn_pairs(model)]
+    g = geometry()["convs"]
+    for i, mask, (conv, bn) in zip(LAYERS, nm0.masks, nm0.pairs):
+        assert torch.equal(mask, nm.project(nm.folded_score(conv, bn), g[i]["K"], g[i]["M0"], 2, 4))
+        blocks = nm.columns(mask.numpy(), g[i]["K"], g[i]["M0"]).reshape(-1, 4)
+        assert blocks[:, -1].all() and (blocks.sum(-1) == 2).all()              # 2 of every 4, the last one kept
+        assert torch.equal(convs[i].weight == 0, ~mask)
+    assert folded_violations(model, 8) == [0.0] * 12
+    for density, sub, text in ((0.5, 3, "integer"), (0.25, 2, "integer"), (0.5, 6, "divide")):
+        with pytest.raises(ValueError, match=text):
+            tc.NM0(trained_like(5), geometry(), LAYERS, density, sub=sub)
+
+
+def test_main_controls_sub4_and_channel(fake_cifar, init, tmp_path, capsys):
+    path, _ = init
+    sub4, c24 = tmp_path / "nm50_sub4.pth", tmp_path / "c24.pth"
+    tc.main(nm0_args(path, 0.5, sub4, "--epochs", "1", "--lr", "0.01", "--nm0-sub", "4"))
+    ck = saved(sub4)
+    assert {k: ck["nm0"][k] for k in ("group", "sub", "block_budget", "budget")} == \
+        {"group": "column", "sub": 4, "block_budget": 2, "budget": [8] * 12}
+    net, _, _ = load_trained(str(sub4))
+    assert folded_violations(net, 8, folded=True) == [0.0] * 12
+    capsys.readouterr()
+    tc.main(nm0_args(path, 0.5, c24, "--epochs", "1", "--lr", "0.01", "--nm0-group", "channel"))
+    assert "0 channel groups over the budget" in capsys.readouterr().out
+    ck = saved(c24)
+    assert {k: ck["nm0"][k] for k in ("group", "sub", "block_budget")} == {"group": "channel", "sub": 4,
+                                                                            "block_budget": 2}
+    net, _, _ = load_trained(str(c24))
+    convs = [m.weight.detach() for m in net.features if isinstance(m, torch.nn.Conv2d)]
+    for i in LAYERS:
+        nz = (convs[i].reshape(convs[i].shape[0], -1, 4, *convs[i].shape[2:]) != 0).sum(2)
+        assert int(nz.max()) <= 2 and nm.channel_violations(convs[i], 2, 4) == 0.0
+    assert max(folded_violations(net, 8, folded=True)) > 0       # a control: not the hardware column rule
+    assert bool(convs[0].all())

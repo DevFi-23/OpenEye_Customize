@@ -115,6 +115,37 @@ def violations(w, K, M0, budget):
     return float((column_cost(w, K, M0) > budget).mean())
 
 
+def channel_project(score, keep, group=4):
+    """Control, not the hardware rule (plan P0.4 c24_ft; NVIDIA's 2:4 along the input channels, report section 3.7):
+    mask (True = kept) of the shape of score [F, C, kh, kw] keeping the `keep` highest scores of every `group`
+    consecutive input channels at each (filter, ky, kx) (ties: the lower channel)."""
+    s = _numpy(score)
+    F, C = s.shape[:2]
+    if group < 1 or C % group:
+        raise ValueError(f"groups of {group} channels do not divide C = {C}")
+    if not 1 <= keep <= group:
+        raise ValueError(f"keep {keep} of groups of {group} channels: use 1 ... {group}")
+    g = np.moveaxis(s.reshape(F, C // group, group, *s.shape[2:]), 2, -1)          # [F, C/g, kh, kw, group]
+    mask = np.zeros(g.shape, dtype=bool)
+    order = np.argsort(-g, axis=-1, kind="stable")[..., :keep]
+    np.put_along_axis(mask, order, True, axis=-1)
+    mask = np.moveaxis(mask, -1, 2).reshape(s.shape)
+    if _is_torch(score):
+        return torch.from_numpy(mask).to(score.device)
+    return mask
+
+
+def channel_violations(w, keep, group=4):
+    """Fraction of the groups of `group` consecutive input channels (at each filter, ky, kx) with more than `keep`
+    nonzeros."""
+    a = _numpy(w)
+    F, C = a.shape[:2]
+    if group < 1 or C % group:
+        raise ValueError(f"groups of {group} channels do not divide C = {C}")
+    nz = (a.reshape(F, C // group, group, *a.shape[2:]) != 0).sum(2)
+    return float((nz > keep).mean())
+
+
 def folded_score(conv, bn=None):
     """|w * gamma / sqrt(var + eps)| of a Conv2d followed by a BatchNorm2d (eval statistics), computed as
     cifar_vgg.fold_batchnorm folds it, so equal to |folded weight|; |w| without bn. No gradient."""

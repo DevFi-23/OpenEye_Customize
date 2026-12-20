@@ -6,7 +6,8 @@ a projected layer meets the rule (violations 0) and every column fits W words in
 (open_eye.conv_wght_encoding.column_entries), exactly W when the kept weights are non-zero; the last position is always
 kept and the others are the highest scores; the score is the folded weight; and on the trained VGG16-narrow the masks
 equal the prototype of doc/experiments/2026-12-17_nm0_proposal/analysis.py (its columns / rule_mask, taken from the
-source without running the script) with the |w| shares and violation rates of analysis.json. The checkpoint tests skip
+source without running the script) with the |w| shares and violation rates of analysis.json. The control of step P0.4
+(channel_project: 2:4 along the input channels) keeps the highest of every channel group. The checkpoint tests skip
 when the checkpoints (gitignored) are not there. Python only, no RTL, no TensorFlow.
 """
 import ast
@@ -162,6 +163,40 @@ def test_keeps_the_last_position_and_the_highest_scores(K, sub, budget):
 def test_ties_keep_the_lower_positions():
     mask = nm.project(np.ones((16, 1, 1, 1)), 1, M0, 4)[:, 0, 0, 0]
     assert mask.tolist() == [True] * 3 + [False] * 12 + [True]
+
+
+# ---------------------------------------------------------------- control of P0.4: 2:4 along the input channels
+@pytest.mark.parametrize("keep,group", [(2, 4), (1, 4), (4, 8), (1, 2)])
+def test_channel_project_keeps_the_highest_of_every_channel_group(keep, group):
+    score = np.abs(np.random.default_rng(keep * 10 + group).standard_normal((6, 16, 3, 3)))
+    mask = nm.channel_project(score, keep, group)
+    assert mask.shape == score.shape and mask.dtype == bool
+    for f in range(6):
+        for c0 in range(0, 16, group):
+            for y in range(3):
+                for x in range(3):
+                    s = score[f, c0:c0 + group, y, x]
+                    expect = np.zeros(group, dtype=bool)
+                    expect[np.argsort(-s, kind="stable")[:keep]] = True
+                    assert mask[f, c0:c0 + group, y, x].tolist() == expect.tolist()
+    assert nm.channel_violations(score * mask, keep, group) == 0.0
+    assert nm.channel_violations(score, keep, group) == (1.0 if keep < group else 0.0)
+    t = nm.channel_project(torch.from_numpy(score), keep, group)
+    assert t.dtype == torch.bool and np.array_equal(t.numpy(), mask)
+
+
+def test_channel_project_ties_and_refusals():
+    mask = nm.channel_project(np.ones((1, 8, 1, 1)), 2, 4)[0, :, 0, 0]
+    assert mask.tolist() == [True, True, False, False] * 2
+    with pytest.raises(ValueError, match="divide"):
+        nm.channel_project(np.ones((1, 6, 1, 1)), 2, 4)
+    with pytest.raises(ValueError, match="keep"):
+        nm.channel_project(np.ones((1, 8, 1, 1)), 5, 4)
+    with pytest.raises(ValueError, match="divide"):
+        nm.channel_violations(np.ones((1, 3, 3, 3)), 2, 4)      # conv 0: 3 input channels
+    w = np.zeros((1, 8, 1, 1))
+    w[0, :3] = 1                                      # 3 of the first 4 channels: one group of 2 over keep 2
+    assert nm.channel_violations(w, 2, 4) == 0.5
 
 
 # ---------------------------------------------------------------- the score: folded weights (D6)

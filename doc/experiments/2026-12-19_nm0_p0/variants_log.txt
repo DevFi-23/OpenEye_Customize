@@ -1,0 +1,70 @@
+== nm50_os: --init doc/demo_notebooks/cifar10_vgg16_narrow_model.pth --nm0 0.5 --epochs 0 (2026-12-19 14:17:04)
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, nm0 0.50 (fixed, convs 1-12, budget 8), act sparsity 0.00: test accuracy before training 79.25 %
+saved doc/demo_notebooks/vgg16_narrow_nm0/nm50_os.pth (test accuracy 79.25 %, batch normalization folded 79.25 %, weights 0: 48.6 %, N:M0 0.50 on convs 1-12: 0 columns over the budget, 50.0 % of their weights 0)
+   nm50_os: 43 s
+== nm25_os: --init doc/demo_notebooks/cifar10_vgg16_narrow_model.pth --nm0 0.25 --epochs 0 (2026-12-19 14:17:47)
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, nm0 0.25 (fixed, convs 1-12, budget 4), act sparsity 0.00: test accuracy before training 10.00 %
+saved doc/demo_notebooks/vgg16_narrow_nm0/nm25_os.pth (test accuracy 10.00 %, batch normalization folded 10.00 %, weights 0: 73.0 %, N:M0 0.25 on convs 1-12: 0 columns over the budget, 75.0 % of their weights 0)
+   nm25_os: 41 s
+== nm50_ft: --init doc/demo_notebooks/cifar10_vgg16_narrow_model.pth --nm0 0.5 --epochs 3 --lr 0.01 (2026-12-19 14:18:28)
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, nm0 0.50 (fixed, convs 1-12, budget 8), act sparsity 0.00: test accuracy before training 79.25 %
+vgg16_narrow: epoch 1, loss 0.1947, test accuracy 89.25 %, 135 s
+vgg16_narrow: epoch 2, loss 0.1855, test accuracy 90.03 %, 135 s
+vgg16_narrow: epoch 3, loss 0.1637, test accuracy 90.47 %, 140 s
+saved doc/demo_notebooks/vgg16_narrow_nm0/nm50_ft.pth (test accuracy 90.47 %, batch normalization folded 90.47 %, weights 0: 48.6 %, N:M0 0.50 on convs 1-12: 0 columns over the budget, 50.0 % of their weights 0)
+   nm50_ft: 444 s
+== nm25_ft: --init doc/demo_notebooks/cifar10_vgg16_narrow_model.pth --nm0 0.25 --epochs 3 --lr 0.01 (2026-12-19 14:25:52)
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, nm0 0.25 (fixed, convs 1-12, budget 4), act sparsity 0.00: test accuracy before training 10.00 %
+vgg16_narrow: epoch 1, loss 0.4440, test accuracy 86.44 %, 133 s
+vgg16_narrow: epoch 2, loss 0.3078, test accuracy 87.84 %, 135 s
+vgg16_narrow: epoch 3, loss 0.2698, test accuracy 88.49 %, 136 s
+saved doc/demo_notebooks/vgg16_narrow_nm0/nm25_ft.pth (test accuracy 88.49 %, batch normalization folded 88.49 %, weights 0: 73.0 %, N:M0 0.25 on convs 1-12: 0 columns over the budget, 75.0 % of their weights 0)
+   nm25_ft: 434 s
+== nm25_g: --init doc/demo_notebooks/vgg16_narrow_nm0/nm50_ft.pth --nm0 0.25 --epochs 3 --lr 0.01 (2026-12-19 14:33:06)
+vgg16_narrow: from nm50_ft.pth, prune 0.00, nm0 0.25 (fixed, convs 1-12, budget 4), act sparsity 0.00: test accuracy before training 20.21 %
+vgg16_narrow: epoch 1, loss 0.3753, test accuracy 86.62 %, 133 s
+vgg16_narrow: epoch 2, loss 0.2691, test accuracy 87.68 %, 139 s
+vgg16_narrow: epoch 3, loss 0.2471, test accuracy 88.72 %, 134 s
+saved doc/demo_notebooks/vgg16_narrow_nm0/nm25_g.pth (test accuracy 88.72 %, batch normalization folded 88.72 %, weights 0: 73.0 %, N:M0 0.25 on convs 1-12: 0 columns over the budget, 75.0 % of their weights 0)
+   nm25_g: 437 s
+== nm25_sr: --init doc/demo_notebooks/cifar10_vgg16_narrow_model.pth --nm0 0.25 --nm0-method srste --epochs 10 --lr 0.02 (2026-12-19 14:40:23)
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, nm0 0.25 (srste, convs 1-12, budget 4), act sparsity 0.00: test accuracy before training 10.00 %
+vgg16_narrow: epoch 1, loss 0.3948, test accuracy 84.51 %, 141 s
+vgg16_narrow: epoch 2, loss 0.3522, test accuracy 84.36 %, 145 s
+vgg16_narrow: epoch 3, loss 0.3753, test accuracy 82.50 %, 144 s
+vgg16_narrow: epoch 4, loss 0.3737, test accuracy 83.81 %, 144 s
+vgg16_narrow: epoch 5, loss 0.3668, test accuracy 83.15 %, 150 s
+vgg16_narrow: epoch 6, loss 0.3590, test accuracy 84.19 %, 145 s
+vgg16_narrow: epoch 7, loss 0.3475, test accuracy 83.04 %, 144 s
+vgg16_narrow: epoch 8, loss 0.3293, test accuracy 85.61 %, 144 s
+vgg16_narrow: epoch 9, loss 0.3093, test accuracy 86.91 %, 145 s
+vgg16_narrow: epoch 10, loss 0.2835, test accuracy 88.40 %, 145 s
+vgg16_narrow: SR-STE mask fixed after epoch 10: test accuracy 88.40 %
+vgg16_narrow: epoch 11, loss 0.2307, test accuracy 89.66 %, 132 s
+vgg16_narrow: epoch 12, loss 0.2105, test accuracy 89.73 %, 134 s
+saved doc/demo_notebooks/vgg16_narrow_nm0/nm25_sr.pth (test accuracy 89.73 %, batch normalization folded 89.73 %, weights 0: 73.0 %, N:M0 0.25 on convs 1-12: 0 columns over the budget, 75.0 % of their weights 0)
+   nm25_sr: 1756 s
+== nm50_sub4_ft: --init doc/demo_notebooks/cifar10_vgg16_narrow_model.pth --nm0 0.5 --nm0-sub 4 --epochs 3 --lr 0.01 (2026-12-19 15:09:39)
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, nm0 0.50 (fixed, convs 1-12, budget 8, blocks of 4 keep 2), act sparsity 0.00: test accuracy before training 15.37 %
+vgg16_narrow: epoch 1, loss 0.2867, test accuracy 88.50 %, 125 s
+vgg16_narrow: epoch 2, loss 0.2361, test accuracy 89.10 %, 166 s
+vgg16_narrow: epoch 3, loss 0.2047, test accuracy 89.51 %, 168 s
+saved doc/demo_notebooks/vgg16_narrow_nm0/nm50_sub4_ft.pth (test accuracy 89.51 %, batch normalization folded 89.51 %, weights 0: 48.6 %, N:M0 0.50 on convs 1-12: 0 columns over the budget, 50.0 % of their weights 0)
+   nm50_sub4_ft: 491 s
+== c24_ft: --init doc/demo_notebooks/cifar10_vgg16_narrow_model.pth --nm0 0.5 --nm0-group channel --epochs 3 --lr 0.01 (2026-12-19 15:17:50)
+   c24_ft: interrupted (the machine restarted during the final save, 2026-12-19 ~15:26; c24_ft.pth left empty, the output lines lost); run again below
+nm50_os: exists
+nm25_os: exists
+nm50_ft: exists
+nm25_ft: exists
+nm25_g: exists
+nm25_sr: exists
+nm50_sub4_ft: exists
+== c24_ft: --init doc/demo_notebooks/cifar10_vgg16_narrow_model.pth --nm0 0.5 --nm0-group channel --epochs 3 --lr 0.01 (2026-12-20 13:54:37)
+vgg16_narrow: from cifar10_vgg16_narrow_model.pth, prune 0.00, nm0 0.50 (fixed, convs 1-12, channel groups of 4, keep 2), act sparsity 0.00: test accuracy before training 72.02 %
+vgg16_narrow: epoch 1, loss 0.2064, test accuracy 89.88 %, 106 s
+vgg16_narrow: epoch 2, loss 0.1902, test accuracy 89.84 %, 106 s
+vgg16_narrow: epoch 3, loss 0.1716, test accuracy 90.46 %, 95 s
+saved doc/demo_notebooks/vgg16_narrow_nm0/c24_ft.pth (test accuracy 90.46 %, batch normalization folded 90.46 %, weights 0: 48.6 %, N:M0 0.50 on convs 1-12: 0 channel groups over the budget, 50.0 % of their weights 0)
+   c24_ft: 351 s
+== done (2026-12-20 14:00:28)

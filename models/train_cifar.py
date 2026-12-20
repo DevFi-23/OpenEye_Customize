@@ -1,6 +1,7 @@
 """train_cifar.py [--arch vgg16_narrow] [--epochs N] [--seed S] [--lr LR] [--out FILE] [--resume]
                 [--init CKPT [--prune F | --nm0 D --nm0-geometry JSON [--nm0-layers A-B] [--nm0-method fixed|srste]
-                 [--srste-decay L] [--nm0-final-epochs N]] [--act-sparsity S]]
+                 [--srste-decay L] [--nm0-final-epochs N] [--nm0-sub S] [--nm0-group column|channel]]
+                 [--act-sparsity S]]
 
 Trains a models/cifar_vgg.CifarVGG network (batch normalization after every convolution) on CIFAR-10
 (open_eye.data_create.cifar10_images: per-channel mean / std normalisation) for the OpenEye toolchain: SGD with
@@ -36,7 +37,11 @@ every step and M is recomputed from the current weights after it; after --epochs
 --nm0-final-epochs (default 2) more epochs train with it (the one-cycle schedule spans all of them). --epochs 0 only
 projects (no training, whatever the method). Before saving, every column of the folded weights of these convs is checked
 against the rule (an error otherwise); the checkpoint gets "nm0": {density, budget (per layer), method, layers,
-srste_decay, final_epochs, geometry}; its state dicts have the usual keys. E.g.:
+srste_decay, final_epochs, geometry}; its state dicts have the usual keys. Controls of plan step P0.4: --nm0-sub S
+cuts every column into blocks of S positions, each keeping its last position and D * S - 1 others (S = 4 at 50 %: 2:4
+along the filters, still within the column rule); --nm0-group channel keeps the D * S highest of every S (default 4)
+consecutive input channels (NVIDIA's 2:4, not the hardware rule; the check before saving is then per channel group);
+both add group, sub, block_budget to "nm0". E.g.:
   venv/bin/python models/train_cifar.py --init doc/demo_notebooks/cifar10_vgg16_narrow_model.pth --nm0 0.5 \
       --nm0-geometry doc/experiments/2026-12-19_nm0_p0/geometry_base.json --epochs 3 --lr 0.01 \
       --out doc/demo_notebooks/vgg16_narrow_nm0/nm50_ft.pth
@@ -206,16 +211,32 @@ class NM0:
     normalization. mode "fixed": the weights are masked, again after every step. mode "ste" (SR-STE): the weights stay
     dense, the convs' forward uses StraightThrough(w, M) (an instance attribute: the state dict keeps its keys),
     before_step adds decay * (1 - M) * w to the gradient, after_step recomputes M. fix() ends SR-STE: final
-    projection, weights masked, plain forward."""
+    projection, weights masked, plain forward.
+    sub: blocks of sub positions of a column, each keeping its last position and density * sub - 1 others (nested
+    masks; the whole column still meets the rule for density * M0). group "channel" (control, not the hardware rule):
+    the density * sub highest of every sub (default 4) consecutive input channels, nm0_mask.channel_project."""
 
-    def __init__(self, model, geometry, layers, density, method="fixed", decay=2e-4):
+    def __init__(self, model, geometry, layers, density, method="fixed", decay=2e-4, sub=None, group="column"):
         if method not in ("fixed", "srste"):
             raise ValueError(f"--nm0-method {method!r}: fixed or srste")
+        if group not in ("column", "channel"):
+            raise ValueError(f"--nm0-group {group!r}: column or channel")
         pairs = nm.conv_bn_pairs(model)
         self.layers, self.density, self.method, self.decay = list(layers), density, method, decay
+        self.group, self.sub = group, (4 if sub is None and group == "channel" else sub)
         self.pairs = [pairs[i] for i in self.layers]
         self.geometry = [geometry["convs"][i] for i in self.layers]
-        self.budgets = [nm.budget(density, g["M0"]) for g in self.geometry]
+        self.budgets = [nm.budget(density, g["M0"]) for g in self.geometry]          # per whole column
+        block = self.sub if self.sub is not None else None
+        if block is not None:
+            keep = density * block
+            if abs(keep - round(keep)) > 1e-9 or not 1 <= round(keep) <= block:
+                raise ValueError(f"density {density} in blocks of {block}: density * {block} = {keep} is not an "
+                                 f"integer in [1, {block}]")
+            self.block_budget = int(round(keep))
+        else:
+            self.block_budget = None
+        self.unit = "columns" if group == "column" else "channel groups"
         self.masks, self.mode = [], None
         self.project()
         if method == "fixed":
@@ -227,7 +248,12 @@ class NM0:
                                 conv._conv_forward(x, StraightThrough.apply(conv.weight, self.masks[k]), conv.bias))
 
     def project(self):
-        self.masks = [nm.project(nm.folded_score(conv, bn), g["K"], g["M0"], b)
+        if self.group == "channel":
+            self.masks = [nm.channel_project(nm.folded_score(conv, bn), self.block_budget, self.sub)
+                          for conv, bn in self.pairs]
+            return
+        self.masks = [nm.project(nm.folded_score(conv, bn), g["K"], g["M0"],
+                                 b if self.sub is None else self.block_budget, self.sub)
                       for (conv, bn), g, b in zip(self.pairs, self.geometry, self.budgets)]
 
     def apply(self):
@@ -260,6 +286,8 @@ class NM0:
     def violations(self, folded):
         """Fraction of violating columns per selected conv of the folded network (all 0 after fix())."""
         convs = [m for m in folded.features if isinstance(m, nn.Conv2d)]
+        if self.group == "channel":
+            return [nm.channel_violations(convs[i].weight.detach(), self.block_budget, self.sub) for i in self.layers]
         return [nm.violations(convs[i].weight.detach(), g["K"], g["M0"], b)
                 for i, g, b in zip(self.layers, self.geometry, self.budgets)]
 
@@ -273,9 +301,12 @@ class NM0:
 
     def record(self, geometry, final_epochs):
         """The checkpoint's "nm0" entry."""
-        return {"density": self.density, "budget": self.budgets, "method": self.method, "layers": self.layers,
-                "srste_decay": self.decay if self.method == "srste" else None,
-                "final_epochs": final_epochs if self.method == "srste" else 0, "geometry": geometry}
+        record = {"density": self.density, "budget": self.budgets, "method": self.method, "layers": self.layers,
+                  "srste_decay": self.decay if self.method == "srste" else None,
+                  "final_epochs": final_epochs if self.method == "srste" else 0, "geometry": geometry}
+        if self.sub is not None:                            # only then: plain --nm0 records stay as P0.3 wrote them
+            record.update(group=self.group, sub=self.sub, block_budget=self.block_budget)
+        return record
 
 
 def train_step(model, images, labels, criterion, optimizer, scheduler, masks=(), nm0=None):
@@ -320,6 +351,12 @@ def main(argv=None):
                         help="SR-STE: lambda of the (1 - M) w term added to the gradient (default 2e-4)")
     parser.add_argument("--nm0-final-epochs", type=int, default=2,
                         help="SR-STE: epochs with the fixed mask after --epochs (default 2)")
+    parser.add_argument("--nm0-sub", type=int,
+                        help="blocks of this many positions per column, each keeping its last position and "
+                             "density * sub - 1 others (control nm50_sub4_ft: 4); channel group: channels per group")
+    parser.add_argument("--nm0-group", choices=("column", "channel"), default="column",
+                        help="channel: control only, not the hardware rule (density * sub of every sub = 4 "
+                             "consecutive input channels, NVIDIA's 2:4)")
     args = parser.parse_args(argv)
     if args.epochs == 0 and not args.init:
         parser.error("--epochs 0 needs --init (prune / threshold a trained network without training)")
@@ -351,7 +388,8 @@ def main(argv=None):
     if args.nm0 is not None:
         geometry = read_nm0_geometry(args.nm0_geometry, model)
         layers = parse_layers(args.nm0_layers, len(geometry["convs"]))
-        nm0 = NM0(model, geometry, layers, args.nm0, args.nm0_method, args.srste_decay)
+        nm0 = NM0(model, geometry, layers, args.nm0, args.nm0_method, args.srste_decay, args.nm0_sub,
+                  args.nm0_group)
         final_epochs = args.nm0_final_epochs if args.nm0_method == "srste" and args.epochs > 0 else 0
     epochs = args.epochs + final_epochs                     # SR-STE: then the fixed-mask epochs
     shifts = []
@@ -363,8 +401,11 @@ def main(argv=None):
                 m.weight.requires_grad_(False)
                 m.bias.requires_grad_(False)
     if args.init:
-        rule = (f", nm0 {args.nm0:.2f} ({args.nm0_method}, convs {args.nm0_layers}, budget {nm0.budgets[0]})"
-                if nm0 else "")
+        rule = ""
+        if nm0 is not None:
+            shape = (f"{nm0.group} groups of {nm0.sub}, keep {nm0.block_budget}" if nm0.group == "channel" else
+                     f"budget {nm0.budgets[0]}" + (f", blocks of {nm0.sub} keep {nm0.block_budget}" if nm0.sub else ""))
+            rule = f", nm0 {args.nm0:.2f} ({args.nm0_method}, convs {args.nm0_layers}, {shape})"
         print(f"{args.arch}: from {os.path.basename(args.init)}, prune {args.prune:.2f}{rule}, act sparsity "
               f"{args.act_sparsity:.2f}: test accuracy before training {accuracy(model, x_test, y_test):.2f} %",
               flush=True)
@@ -426,12 +467,12 @@ def main(argv=None):
     if nm0 is not None:
         violating = nm0.violations(folded)
         if any(violating):
-            raise RuntimeError("--nm0: columns over the budget after folding, conv " +
+            raise RuntimeError(f"--nm0: {nm0.unit} over the budget after folding, conv " +
                                ", ".join(f"{i}: {100 * v:.2f} %" for i, v in zip(nm0.layers, violating) if v))
         record["nm0"] = nm0.record(geometry, final_epochs)
         convs = [m for m in folded.features if isinstance(m, nn.Conv2d)]
         zeros = sum(int((convs[i].weight == 0).sum()) for i in nm0.layers)
-        rule = (f", N:M0 {args.nm0:.2f} on convs {args.nm0_layers}: 0 columns over the budget, "
+        rule = (f", N:M0 {args.nm0:.2f} on convs {args.nm0_layers}: 0 {nm0.unit} over the budget, "
                 f"{100 * zeros / sum(convs[i].weight.numel() for i in nm0.layers):.1f} % of their weights 0")
     torch.save(record, out)
     print(f"saved {out} (test accuracy {history[-1]:.2f} %, batch normalization folded {folded_accuracy:.2f} %, "

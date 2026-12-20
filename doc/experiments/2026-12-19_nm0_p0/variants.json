@@ -1,0 +1,1065 @@
+{
+ "nm50_os": {
+  "file": "doc/demo_notebooks/vgg16_narrow_nm0/nm50_os.pth",
+  "init": "cifar10_vgg16_narrow_model.pth",
+  "epoch": 0,
+  "float_accuracy": 79.25,
+  "history": [
+   79.25
+  ],
+  "nm0": {
+   "density": 0.5,
+   "budget": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "method": "fixed",
+   "layers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "srste_decay": null,
+   "final_epochs": 0
+  },
+  "geometry_matches": true,
+  "zero_conv_selected": 0.5,
+  "zero_model": 0.4863718482444427,
+  "max_violations_selected": 0.0,
+  "max_channel_violations": 0.0,
+  "convs": [
+   {
+    "conv": 0,
+    "zero": 0.0,
+    "violations50": 1.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 1,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 2,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 3,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 4,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 5,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 6,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 7,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 8,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 9,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 10,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 11,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 12,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   }
+  ]
+ },
+ "nm25_os": {
+  "file": "doc/demo_notebooks/vgg16_narrow_nm0/nm25_os.pth",
+  "init": "cifar10_vgg16_narrow_model.pth",
+  "epoch": 0,
+  "float_accuracy": 10.0,
+  "history": [
+   10.0
+  ],
+  "nm0": {
+   "density": 0.25,
+   "budget": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "method": "fixed",
+   "layers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "srste_decay": null,
+   "final_epochs": 0
+  },
+  "geometry_matches": true,
+  "zero_conv_selected": 0.75,
+  "zero_model": 0.7295577723666641,
+  "max_violations_selected": 0.0,
+  "max_channel_violations": 0.0,
+  "convs": [
+   {
+    "conv": 0,
+    "zero": 0.0,
+    "violations50": 1.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 1,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 2,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 3,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 4,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 5,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 6,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 7,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 8,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 9,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 10,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 11,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 12,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   }
+  ]
+ },
+ "nm50_ft": {
+  "file": "doc/demo_notebooks/vgg16_narrow_nm0/nm50_ft.pth",
+  "init": "cifar10_vgg16_narrow_model.pth",
+  "epoch": 3,
+  "float_accuracy": 90.47,
+  "history": [
+   89.25,
+   90.03,
+   90.47
+  ],
+  "nm0": {
+   "density": 0.5,
+   "budget": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "method": "fixed",
+   "layers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "srste_decay": null,
+   "final_epochs": 0
+  },
+  "geometry_matches": true,
+  "zero_conv_selected": 0.5,
+  "zero_model": 0.4863718482444427,
+  "max_violations_selected": 0.0,
+  "max_channel_violations": 0.0,
+  "convs": [
+   {
+    "conv": 0,
+    "zero": 0.0,
+    "violations50": 1.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 1,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 2,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 3,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 4,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 5,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 6,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 7,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 8,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 9,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 10,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 11,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 12,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   }
+  ]
+ },
+ "nm25_ft": {
+  "file": "doc/demo_notebooks/vgg16_narrow_nm0/nm25_ft.pth",
+  "init": "cifar10_vgg16_narrow_model.pth",
+  "epoch": 3,
+  "float_accuracy": 88.49,
+  "history": [
+   86.44,
+   87.84,
+   88.49
+  ],
+  "nm0": {
+   "density": 0.25,
+   "budget": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "method": "fixed",
+   "layers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "srste_decay": null,
+   "final_epochs": 0
+  },
+  "geometry_matches": true,
+  "zero_conv_selected": 0.75,
+  "zero_model": 0.7295577723666641,
+  "max_violations_selected": 0.0,
+  "max_channel_violations": 0.0,
+  "convs": [
+   {
+    "conv": 0,
+    "zero": 0.0,
+    "violations50": 1.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 1,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 2,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 3,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 4,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 5,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 6,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 7,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 8,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 9,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 10,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 11,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 12,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   }
+  ]
+ },
+ "nm25_g": {
+  "file": "doc/demo_notebooks/vgg16_narrow_nm0/nm25_g.pth",
+  "init": "nm50_ft.pth",
+  "epoch": 3,
+  "float_accuracy": 88.72,
+  "history": [
+   86.62,
+   87.68,
+   88.72
+  ],
+  "nm0": {
+   "density": 0.25,
+   "budget": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "method": "fixed",
+   "layers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "srste_decay": null,
+   "final_epochs": 0
+  },
+  "geometry_matches": true,
+  "zero_conv_selected": 0.75,
+  "zero_model": 0.7295577723666641,
+  "max_violations_selected": 0.0,
+  "max_channel_violations": 0.0,
+  "convs": [
+   {
+    "conv": 0,
+    "zero": 0.0,
+    "violations50": 1.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 1,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 2,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 3,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 4,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 5,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 6,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 7,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 8,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 9,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 10,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 11,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 12,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   }
+  ]
+ },
+ "nm25_sr": {
+  "file": "doc/demo_notebooks/vgg16_narrow_nm0/nm25_sr.pth",
+  "init": "cifar10_vgg16_narrow_model.pth",
+  "epoch": 12,
+  "float_accuracy": 89.73,
+  "history": [
+   84.51,
+   84.36,
+   82.5,
+   83.81,
+   83.15,
+   84.19,
+   83.04,
+   85.61,
+   86.91,
+   88.4,
+   89.66,
+   89.73
+  ],
+  "nm0": {
+   "density": 0.25,
+   "budget": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "method": "srste",
+   "layers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "srste_decay": 0.0002,
+   "final_epochs": 2
+  },
+  "geometry_matches": true,
+  "zero_conv_selected": 0.75,
+  "zero_model": 0.7295577723666641,
+  "max_violations_selected": 0.0,
+  "max_channel_violations": 0.0,
+  "convs": [
+   {
+    "conv": 0,
+    "zero": 0.0,
+    "violations50": 1.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 1,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 2,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 3,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 4,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 5,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 6,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 7,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 8,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 9,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 10,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 11,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 12,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   }
+  ]
+ },
+ "nm50_sub4_ft": {
+  "file": "doc/demo_notebooks/vgg16_narrow_nm0/nm50_sub4_ft.pth",
+  "init": "cifar10_vgg16_narrow_model.pth",
+  "epoch": 3,
+  "float_accuracy": 89.51,
+  "history": [
+   88.5,
+   89.1,
+   89.51
+  ],
+  "nm0": {
+   "density": 0.5,
+   "budget": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "method": "fixed",
+   "layers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "srste_decay": null,
+   "final_epochs": 0,
+   "group": "column",
+   "sub": 4,
+   "block_budget": 2
+  },
+  "geometry_matches": true,
+  "zero_conv_selected": 0.5,
+  "zero_model": 0.4863718482444427,
+  "max_violations_selected": 0.0,
+  "max_channel_violations": 0.0,
+  "convs": [
+   {
+    "conv": 0,
+    "zero": 0.0,
+    "violations50": 1.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 1,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 2,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 3,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 4,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 5,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 6,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 7,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 8,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 9,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 10,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 11,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 12,
+    "zero": 0.5,
+    "violations50": 0.0,
+    "violations25": 1.0
+   }
+  ]
+ },
+ "c24_ft": {
+  "file": "doc/demo_notebooks/vgg16_narrow_nm0/c24_ft.pth",
+  "init": "cifar10_vgg16_narrow_model.pth",
+  "epoch": 3,
+  "float_accuracy": 90.46,
+  "history": [
+   89.88,
+   89.84,
+   90.46
+  ],
+  "nm0": {
+   "density": 0.5,
+   "budget": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "method": "fixed",
+   "layers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "srste_decay": null,
+   "final_epochs": 0,
+   "group": "channel",
+   "sub": 4,
+   "block_budget": 2
+  },
+  "geometry_matches": true,
+  "zero_conv_selected": 0.5,
+  "zero_model": 0.4863718482444427,
+  "max_violations_selected": 0.546875,
+  "max_channel_violations": 0.0,
+  "convs": [
+   {
+    "conv": 0,
+    "zero": 0.0,
+    "violations50": 1.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 1,
+    "zero": 0.5,
+    "violations50": 0.546875,
+    "violations25": 0.8993055555555556,
+    "channel_violations": 0.0
+   },
+   {
+    "conv": 2,
+    "zero": 0.5,
+    "violations50": 0.5052083333333334,
+    "violations25": 0.9713541666666666,
+    "channel_violations": 0.0
+   },
+   {
+    "conv": 3,
+    "zero": 0.5,
+    "violations50": 0.4887152777777778,
+    "violations25": 0.9778645833333334,
+    "channel_violations": 0.0
+   },
+   {
+    "conv": 4,
+    "zero": 0.5,
+    "violations50": 0.5,
+    "violations25": 0.9800347222222222,
+    "channel_violations": 0.0
+   },
+   {
+    "conv": 5,
+    "zero": 0.5,
+    "violations50": 0.4926215277777778,
+    "violations25": 0.9722222222222222,
+    "channel_violations": 0.0
+   },
+   {
+    "conv": 6,
+    "zero": 0.5,
+    "violations50": 0.4934895833333333,
+    "violations25": 0.9713541666666666,
+    "channel_violations": 0.0
+   },
+   {
+    "conv": 7,
+    "zero": 0.5,
+    "violations50": 0.49609375,
+    "violations25": 0.9782986111111112,
+    "channel_violations": 0.0
+   },
+   {
+    "conv": 8,
+    "zero": 0.5,
+    "violations50": 0.4908854166666667,
+    "violations25": 0.9704861111111112,
+    "channel_violations": 0.0
+   },
+   {
+    "conv": 9,
+    "zero": 0.5,
+    "violations50": 0.4982638888888889,
+    "violations25": 0.9670138888888888,
+    "channel_violations": 0.0
+   },
+   {
+    "conv": 10,
+    "zero": 0.5,
+    "violations50": 0.4913194444444444,
+    "violations25": 0.9652777777777778,
+    "channel_violations": 0.0
+   },
+   {
+    "conv": 11,
+    "zero": 0.5,
+    "violations50": 0.5147569444444444,
+    "violations25": 0.9644097222222222,
+    "channel_violations": 0.0
+   },
+   {
+    "conv": 12,
+    "zero": 0.5,
+    "violations50": 0.4930555555555556,
+    "violations25": 0.9609375,
+    "channel_violations": 0.0
+   }
+  ]
+ }
+}
