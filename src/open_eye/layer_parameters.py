@@ -174,11 +174,21 @@ def wght_words_per_pe(layer_params, params):
     doc/experiments/2026-11-10_bug46_47.md section 5; refused by check_dense_wght_slots from 2026-11-10 to 2026-12-05).
 
     CSC weights: the encoded columns (conv_wght_encoding.encode_columns) must fit ceil(used_wght_per_PE /
-    PARALLEL_MACS) words, unchanged; a layer whose columns need more stops in the encoder (ValueError)."""
+    PARALLEL_MACS) words, unchanged; a layer whose columns need more stops in the encoder (ValueError). With
+    OPENEYE_WGHT_BLOCK=longest (N:M0 plan, doc/experiments/2026-12-17_nm0_proposal/plan.md, step P1.3)
+    test_utils_main.set_wght_block stores the longest encoded block of the layer's weights in
+    layer_params.wght_block_words (wght_stream_mapper.longest_wght_block): the block is then that long, every PE block
+    still holds its columns, and the stream and the load phase shrink with the zero weights."""
     macs = params.PARALLEL_MACS
     packed = math.ceil(layer_params.used_wght_per_PE / macs)
     if int(getattr(params, "WGHT_SPARSITY_EN", getattr(params, "SPARSITY_EN", 1))):
-        return packed
+        block = getattr(layer_params, "wght_block_words", None)
+        if block is None:
+            return packed
+        if not 0 < block <= packed:
+            raise ValueError("wght_block_words = %s of layer %s: must be 1 ... %d (the dense block)"
+                             % (block, layer_params.layer_name, packed))
+        return block
     column = math.ceil(layer_params.used_wght_per_PE / layer_params.used_iact_per_PE)
     return layer_params.used_iact_per_PE * math.ceil(column / macs)
 
@@ -1512,13 +1522,20 @@ class LayerParameters(object):
         missing_cycles = (self.iact_cycles_one_word_all_ram - (self.trans_cycles_iact % self.iact_cycles_one_word_all_ram))%self.iact_cycles_one_word_all_ram
         self.trans_cycles_iact =  self.trans_cycles_iact + missing_cycles
 
-        self.wght_cycles_one_word_all_ram = math.ceil((params.Clusters*params.NUM_GLB_WGHT*params.WGHT_RAM_CELLS_WORD_BITWIDTH)/params.DMA_BITWIDTH)
-        # weight words per PE as the PE reads them (column-aligned for dense weights, bug #48)
-        self.trans_cycles_wght = self.needed_wght_transmissions * wght_words_per_pe(self, params) * math.ceil(params.NUM_GLB_WGHT * params.Clusters * params.WGHT_Trans_Bitwidth / params.DMA_BITWIDTH)
+        self.calculate_wght_transmission_cycles(params)
 
         
         temp = math.ceil(params.NUM_GLB_PSUM * (params.Clusters * params.DATA_PSUM_BITWIDTH/params.DMA_BITWIDTH))
         self.trans_cycles_psum = self.filters * self.iact_size_y * self.iact_x_line_repetitions * temp
+
+    def calculate_wght_transmission_cycles(self, params):
+        """The weight part of calculate_transmission_cycles (moved here unchanged, 2026-12-21): DMA words of the
+        convolution weight stream. test_utils_main.set_wght_block calls it alone after changing the block length
+        (OPENEYE_WGHT_BLOCK, N:M0 step P1.3); calling the whole calculate_transmission_cycles again would also reset
+        trans_cycles_psum, which set_bias_per_filter changes afterwards."""
+        self.wght_cycles_one_word_all_ram = math.ceil((params.Clusters*params.NUM_GLB_WGHT*params.WGHT_RAM_CELLS_WORD_BITWIDTH)/params.DMA_BITWIDTH)
+        # weight words per PE as the PE reads them (column-aligned for dense weights, bug #48)
+        self.trans_cycles_wght = self.needed_wght_transmissions * wght_words_per_pe(self, params) * math.ceil(params.NUM_GLB_WGHT * params.Clusters * params.WGHT_Trans_Bitwidth / params.DMA_BITWIDTH)
 
     def set_bias_per_filter(self, params):
         """Choose the bias stream of a Conv2D layer: once per filter (bias_per_filter = 1) or the whole map (0).

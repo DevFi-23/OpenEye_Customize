@@ -12,9 +12,18 @@ P1.2 part (this file grows in P1.4):
   * a layer's weight stream does not depend on the layer_repetition its mapper is built with (get_wght_stream sets it
     to every pass in turn), so one block length per layer is valid for every repetition;
   * dense weights (WGHT_SPARSITY_EN = 0) are refused, and so is a block longer than the dense one.
+P1.3 part (the flag OPENEYE_WGHT_BLOCK=longest, test_utils_main.set_wght_block, layer_parameters.wght_words_per_pe):
+  * flag off: nothing set, block, trans_cycles_wght and registers as before; a block left by an earlier call is removed;
+  * flag on: the block is longest_wght_block, trans_cycles_wght = passes x block x DMA words per PE word = the weight
+    stream's length; of all status registers only used_wght_per_PE and trans_cycles_wght change; trans_cycles_iact /
+    trans_cycles_psum keep their values (set_bias_per_filter changes trans_cycles_psum after calculate_transmission_cycles);
+  * no effect on dense weights (WGHT_SPARSITY_EN = 0), pooling and Dense layers; an unknown flag value, the flag with
+    OPENEYE_WGHT_LAYOUT=dense and a block outside 1 ... dense are refused; write_stream logs the block.
 VGG16-narrow untrained (the block depends on the zero pattern, not on the training) on the platform of the model runs
 (tools/nm0_geometry.build_layers); weights set directly in the DRAM layout [c][f][column][row]. Python only, no RTL.
 """
+import copy
+import logging
 import math
 import os
 import sys
@@ -35,6 +44,12 @@ import nm0_mask as nm  # noqa: E402
 from cifar_vgg import CifarVGG, fold_batchnorm  # noqa: E402
 from open_eye import conv_wght_encoding as cwe  # noqa: E402
 from open_eye import wght_stream_mapper as wsm  # noqa: E402
+from open_eye import DRAM  # noqa: E402
+from open_eye import generator  # noqa: E402
+from open_eye import layer_parameters as lpm  # noqa: E402
+from open_eye import stream_dicts as strdic  # noqa: E402
+from open_eye import test_utils_main as tum  # noqa: E402
+from open_eye.conv_mapper import ConvMapper  # noqa: E402
 
 CONVS = (1, 5, 8)                                   # K = 1, 2, 4 on this build
 
@@ -197,3 +212,151 @@ def test_block_longer_than_dense_is_refused(vgg, monkeypatch):
     monkeypatch.setattr(cwe, "encoded_words", lambda columns, macs: dense + 1)
     with pytest.raises(ValueError, match="exceed the dense block"):
         wsm.longest_wght_block(params, lp, weights)
+
+
+# ---------------------------------------------------------------- P1.3: the flag OPENEYE_WGHT_BLOCK=longest
+
+@pytest.fixture(scope="module")
+def vgg_dram(vgg):
+    model, lps, params, geometry = vgg
+    dram = DRAM.DRAMContents(model, lps)
+    dram.write_initial_data_to_dram(model, lps, 0, 0, seed=0)
+    return dram
+
+
+def projected_layer(vgg, vgg_dram, conv, density):
+    """A fresh copy of the conv's layer parameters and its DRAM content, weights projected by the column rule."""
+    model, lps, params, geometry = vgg
+    g = geometry[conv]
+    lp = copy.deepcopy(lps[g["layer"]])
+    rng = np.random.default_rng(100 + conv)
+    w = torch_weights(g, lp, rng)
+    budget = nm.budget(density, g["M0"])
+    w = w * nm.project(np.abs(w) + rng.random(w.shape), g["K"], g["M0"], budget)
+    n = g["layer"]
+    return params, lp, [vgg_dram.fmap[n], dram_weights(w, lp), vgg_dram.bias[n]], budget
+
+
+def registers_and_stream(params, lp, content, monkeypatch):
+    """Status register values (the dict ConvMapper packs) and the stream of repetition 0, built in this process."""
+    captured = {}
+    original = generator.pack_registers
+
+    def capture(values, *args, **kwargs):
+        captured.update(values)
+        return original(values, *args, **kwargs)
+    monkeypatch.setattr(generator, "pack_registers", capture)
+    with geo.platform_env():
+        mapper = ConvMapper(params, copy.deepcopy(lp), 0, content, 0, 0)
+        mapper.make_stream()
+    monkeypatch.setattr(generator, "pack_registers", original)
+    return captured, mapper.get_stream()
+
+
+def dma_words_per_pe_word(params):
+    return math.ceil(params.NUM_GLB_WGHT * params.Clusters * params.WGHT_Trans_Bitwidth / params.DMA_BITWIDTH)
+
+
+def test_flag_off_changes_nothing(vgg, vgg_dram, monkeypatch):
+    monkeypatch.delenv("OPENEYE_WGHT_BLOCK", raising=False)
+    params, lp, content, budget = projected_layer(vgg, vgg_dram, 1, 0.25)
+    before = lp.trans_cycles_wght
+    assert tum.set_wght_block(params, lp, content[1]) is None
+    assert not hasattr(lp, "wght_block_words") and lp.trans_cycles_wght == before
+    assert lpm.wght_words_per_pe(lp, params) == math.ceil(lp.used_wght_per_PE / params.PARALLEL_MACS)
+
+
+@pytest.mark.parametrize("conv", CONVS)
+@pytest.mark.parametrize("density", [0.5, 0.25])
+def test_flag_on_sets_the_block_and_trans_cycles(vgg, vgg_dram, conv, density, monkeypatch):
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "longest")
+    monkeypatch.delenv("OPENEYE_WGHT_LAYOUT", raising=False)
+    params, lp, content, budget = projected_layer(vgg, vgg_dram, conv, density)
+    iact, psum = lp.trans_cycles_iact, lp.trans_cycles_psum
+    block = tum.set_wght_block(params, lp, content[1], layer_number=conv)
+    assert block == lp.wght_block_words == budget // 2 * lp.used_iact_per_PE
+    assert lpm.wght_words_per_pe(lp, params) == block
+    assert lp.trans_cycles_wght == lp.needed_wght_transmissions * block * dma_words_per_pe_word(params)
+    assert (lp.trans_cycles_iact, lp.trans_cycles_psum) == (iact, psum)     # only the weight part recomputed
+
+
+@pytest.mark.parametrize("conv", (1, 8))
+def test_only_the_block_registers_change(vgg, vgg_dram, conv, monkeypatch):
+    """Flag on against flag off on the same layer: of the status registers only used_wght_per_PE and
+    trans_cycles_wght change; the weight stream is passes x block x DMA words long, the other sections are equal."""
+    monkeypatch.delenv("OPENEYE_WGHT_LAYOUT", raising=False)
+    params, lp, content, budget = projected_layer(vgg, vgg_dram, conv, 0.5)
+    monkeypatch.delenv("OPENEYE_WGHT_BLOCK", raising=False)
+    off_lp = copy.deepcopy(lp)
+    tum.set_wght_block(params, off_lp, content[1])
+    regs_off, stream_off = registers_and_stream(params, off_lp, content, monkeypatch)
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "longest")
+    block = tum.set_wght_block(params, lp, content[1])
+    regs_on, stream_on = registers_and_stream(params, lp, content, monkeypatch)
+    changed = {k for k in regs_off if regs_off[k] != regs_on[k]}
+    assert changed == {"used_wght_per_PE", "trans_cycles_wght"}
+    assert regs_on["used_wght_per_PE"] == block < regs_off["used_wght_per_PE"]
+    wght = strdic.stream_parallel_dict["wght"]
+    assert len(stream_on[wght]) == regs_on["trans_cycles_wght"] == lp.trans_cycles_wght
+    assert len(stream_off[wght]) == regs_off["trans_cycles_wght"]
+    for name, index in strdic.stream_parallel_dict.items():
+        if name not in ("status", "wght"):
+            assert stream_on[index] == stream_off[index], name
+
+
+def test_flag_off_after_on_removes_the_block(vgg, vgg_dram, monkeypatch):
+    monkeypatch.delenv("OPENEYE_WGHT_LAYOUT", raising=False)
+    params, lp, content, budget = projected_layer(vgg, vgg_dram, 5, 0.25)
+    dense_cycles = lp.trans_cycles_wght
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "longest")
+    assert tum.set_wght_block(params, lp, content[1]) < math.ceil(lp.used_wght_per_PE / params.PARALLEL_MACS)
+    assert lp.trans_cycles_wght < dense_cycles
+    monkeypatch.delenv("OPENEYE_WGHT_BLOCK")
+    assert tum.set_wght_block(params, lp, content[1]) is None
+    assert not hasattr(lp, "wght_block_words") and lp.trans_cycles_wght == dense_cycles
+
+
+def test_no_effect_on_dense_weights_pooling_and_dense_layers(vgg, vgg_dram, monkeypatch):
+    model, lps, params, geometry = vgg
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "longest")
+    p, lp, content, budget = projected_layer(vgg, vgg_dram, 1, 0.25)
+    dense_params = copy.copy(params)
+    dense_params.WGHT_SPARSITY_EN = 0
+    assert tum.set_wght_block(dense_params, lp, content[1]) is None and not hasattr(lp, "wght_block_words")
+    for n, other in enumerate(lps):
+        if "Conv" in str(other.layer_name):
+            continue
+        other = copy.deepcopy(other)
+        before = other.trans_cycles_wght
+        assert tum.set_wght_block(params, other, vgg_dram.weights[n]) is None, other.layer_name
+        assert not hasattr(other, "wght_block_words") and other.trans_cycles_wght == before
+
+
+def test_bad_values_are_refused(vgg, vgg_dram, monkeypatch):
+    params, lp, content, budget = projected_layer(vgg, vgg_dram, 1, 0.5)
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "shortest")
+    with pytest.raises(ValueError, match="OPENEYE_WGHT_BLOCK=shortest"):
+        tum.set_wght_block(params, lp, content[1])
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "longest")
+    monkeypatch.setenv("OPENEYE_WGHT_LAYOUT", "dense")
+    with pytest.raises(ValueError, match="OPENEYE_WGHT_LAYOUT=dense"):
+        tum.set_wght_block(params, lp, content[1])
+    dense = math.ceil(lp.used_wght_per_PE / params.PARALLEL_MACS)
+    for block in (0, dense + 1):
+        lp.wght_block_words = block
+        with pytest.raises(ValueError, match="wght_block_words"):
+            lpm.wght_words_per_pe(lp, params)
+
+
+def test_write_stream_uses_and_logs_the_block(vgg, vgg_dram, monkeypatch, caplog):
+    """The whole path: write_stream sets the block in the parent, the child streams it."""
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "longest")
+    monkeypatch.delenv("OPENEYE_WGHT_LAYOUT", raising=False)
+    params, lp, content, budget = projected_layer(vgg, vgg_dram, 8, 0.25)
+    with caplog.at_level(logging.INFO, logger="cocotb"), geo.platform_env():
+        streams = tum.write_stream(params, lp, content, 0, 0, layer_number=8)
+    block = budget // 2 * lp.used_iact_per_PE
+    assert "layer 8: weight block %d of %d words" % (block, math.ceil(lp.used_wght_per_PE / params.PARALLEL_MACS)) \
+        in caplog.text
+    wght = strdic.stream_parallel_dict["wght"]
+    assert len(streams[0][wght]) == lp.needed_wght_transmissions * block * dma_words_per_pe_word(params)

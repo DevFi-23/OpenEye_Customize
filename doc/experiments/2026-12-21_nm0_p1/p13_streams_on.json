@@ -1,0 +1,2934 @@
+{
+ "base": {
+  "layers": [
+   {
+    "layer": 0,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "7e4aba587e41cd769a24a1445a9669ebaf829430cb5612ca307b7066cbb3afd5"
+      ]
+     ],
+     "iact": [
+      [
+       512,
+       "9e6ea718c1a2d77b49b674987aebc1728d7b603197997af8c6754ff068e1c5c8"
+      ]
+     ],
+     "wght": [
+      [
+       750,
+       "283909a2c5a2f9183cdce4c5ff689e9e431feb69e234d4c0c63f6a76bcbef87d"
+      ]
+     ],
+     "psum": [
+      [
+       16,
+       "c4e5e2367b77fe58f433260d5e3be879c8cfcc03e157040ce79cef89cf8f79c3"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "7faf0405d3ea099a990244d82341e4379901c59bcb5c46f4307be16b5d593782"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 750,
+    "wght_block_words": 75,
+    "dense_block": 96,
+    "needed_wght_transmissions": 2,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 1,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "ee8211be659e5def10e98ef258d4a7faff3a96608d8e49332a2fd41e181345e6"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "d640239343c764e3b70e2943432f2e5f03a5f5d4624e109819ee3da476c23012"
+      ]
+     ],
+     "psum": [
+      [
+       16,
+       "50e02bb961b6729c1d76569c08b500c4ba62e5362b4172f48d82f1a4cff589fa"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "46e928dd9649e7f3200ccd341528a29d430f7d3f1354e82767c3de59dd172f46"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 2,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "d2074a4e9646156b3bc8149d9aa75adc56b417abe1fe4533de61bff7a329c13f"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 3,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "becd65042e3845e4c81a44b7f22db78cff9ec565a556fd16ff0a965b3955e30b"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       15360,
+       "467cb772ee824fde2f00564986ab97646977bb31cc847aa1f10c0f69ecc24403"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "cfe9cdb9125a967c918b79658ce9d1a1721a3e70a51b3244342e2ab4c758ebff"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "9dc5a8f8c3f62ac515e5c346dac187fb7e3b66eaa3216e6852058405203ee6ad"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 15360,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 4,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "82501b56587e9ba02f0c2ac31e5c321825350e23eb721d6e5d9c03f604641200"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       30720,
+       "088082285b848d0501b51418de0f55987090795738be432c6b3a2133d644c302"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "1b722415776c5c95f9dc9622e8e4b2f66c0c82f539304fb7656ffc677766c3ac"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "50f6ea7b4974be31185a5945a46d61e460952de553a3c4dbb31344baa422ff06"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 30720,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 64,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 5,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "5b316881987a0a88025aac85bb5139e0fa4462ac2caf0b8d94faec4c20894afc"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 6,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "9ee8555a19aae2b3a5114ead1db109ba8981ef0b96026bd5dd017f9781827f20"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       15360,
+       "d3060d677a5f9c29e8c47c34629d3eddc0bbefa078cd62603840df23112c1eb3"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "f56d93a9b25cea39c186faf8fb9ecd0b068a3a03e0641fb07f2be52799a6b247"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "13f10e407fc6f8f6ff5a6070aadeea0f7a8f5f0a7d58badaa19fe9d1c7a892ba"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 15360,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 7,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "9ee8555a19aae2b3a5114ead1db109ba8981ef0b96026bd5dd017f9781827f20"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       15360,
+       "65456865cb74cbd950abedfe5fea8840ec4a3b0f7e0dd0603ce3573ba463ecc8"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "a3166b8457cb9cc9d444a023d22ba7e54f858018c3c0896ea4510d0eab9812c5"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "fc1d51ea91b96d8fae7a28fa5f9aebc299d0bca14df985d90c4fb8e22be2cc46"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 15360,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 8,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "9ee8555a19aae2b3a5114ead1db109ba8981ef0b96026bd5dd017f9781827f20"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       15360,
+       "58976319323332d381366f3b3d1230f84b213885b6a069a49f6f097ec4b7b659"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "db6fec9543b38855566a5c940b96a83eb68559fc1a4bcab0730c01a6fd34b6a6"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "50ff3c31ea98ff4606a7815240cdb2c3461fccdfaabf9bae333a0f90ff5a64d5"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 15360,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 9,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "23ab315b9628537c93d787a8aa4a2df3ef9ea8bc02a3c7199b3969396e87469d"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 10,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "53c319670a2fda903b8e9862053403bc847432521a691cf185dbf209236b42be"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "a734202242f8983c38114db0d4fd8873117d6e5b6aa955fbe327b30ad7db6961"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "719824d35cb3cbf3e86ace1a8ffca4583a394c3df4e81492f05930853aef317a"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "7c3b81fde0f0f901e7dd33a987e4d5cd95d32c9b02b7ad67b74aec8ca9a29359"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 11,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "53c319670a2fda903b8e9862053403bc847432521a691cf185dbf209236b42be"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "3da687d00751373c7c08d146d988770a3a296823b9c4eae0bda2551344e3bd60"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "80f708ecf523a254710cf9a8b66ac8dd772a8de503575f772aca39223091441a"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "25673fc6cb01da231ee1ce477b31420290bde6bfec38b95620b9e394a02efc47"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 12,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "53c319670a2fda903b8e9862053403bc847432521a691cf185dbf209236b42be"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "12b59b3f524df450114a56a4b932175ad08bf6c501b46509887fd5e2ea5ccf06"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "801d3c0186248cef009e461e56a3e84bb822798f513fc419aad76e6d2fa07fae"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "333fc33861d2236311d8e76aaf98834424d7ca23749f99776f6e6820fb5583ba"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 13,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "53c319670a2fda903b8e9862053403bc847432521a691cf185dbf209236b42be"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "7d99ad202e36cfee5b9bf0b8ef5d8637930009584a5115c0ac475988de531875"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "cf2fa481b2e8520bd9c16ac5fdf90f300cdba7f408b2d301aa31a130d031c8d6"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "42d272983072e5d5240336cc5b72040ffda6e89aaa07e1b6ebdff5d78b871b5b"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 14,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "53c319670a2fda903b8e9862053403bc847432521a691cf185dbf209236b42be"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "e5d8d30d5dbd9b792cff5d07e944327f11ef986b8d6ce216d0c00e59b8ce37fb"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "1fd7b01175e20d83faf246820196708d18b499acb2362f716a692dcb90aae206"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "7a6eb9b606c5e573c89e251cc1f08ce4d40d182ffe8d91c0498e1b83d5b636b2"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 15,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "53c319670a2fda903b8e9862053403bc847432521a691cf185dbf209236b42be"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "829881e131ec6167b4606820502ef641157bf9e9f77f8cde14c6df20d3b4ffd5"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "52930191981f451fa770326104cce93eb32fbd2bfd9400b9e9530db65ac49981"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "6f5c694825c40e64e2845a92fc08d5264faec1e56c41ff3e3dd2c0725b9f4718"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 96,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 16,
+    "name": "Dense",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "9d2bbce6ba3f3af1b47f1e51e005494252fa394a4b77e0a747f44e2d34445e3c"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       2700,
+       "f3be9fd65893ab8bbbe1274375f6bad8c3dc86c30ac1818ef7e82631a0c18b5f"
+      ]
+     ],
+     "psum": [
+      [
+       12,
+       "62158070ad65552f8a97c321c2ef0cbe3473e2368b2a20d2f85a9ae468ee2ac3"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "263333e94d871987d1420d99021cc67d19d600850d0659b61ef8fe4c07fc1121"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 9720,
+    "wght_block_words": null,
+    "dense_block": 36,
+    "needed_wght_transmissions": 15,
+    "dma_words_per_pe_word": 5
+   }
+  ],
+  "log": [
+   "layer 0: weight block 75 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 1: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 3: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 4: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 6: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 7: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 8: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 10: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 11: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 12: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 13: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 14: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 15: weight block 96 of 96 words (OPENEYE_WGHT_BLOCK=longest)"
+  ]
+ },
+ "nm50_ft": {
+  "layers": [
+   {
+    "layer": 0,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "7e4aba587e41cd769a24a1445a9669ebaf829430cb5612ca307b7066cbb3afd5"
+      ]
+     ],
+     "iact": [
+      [
+       512,
+       "9e6ea718c1a2d77b49b674987aebc1728d7b603197997af8c6754ff068e1c5c8"
+      ]
+     ],
+     "wght": [
+      [
+       750,
+       "c3a51852a6ff8d6d50c841eea9aa54afe838634ea7c8f679d1412effd172b677"
+      ]
+     ],
+     "psum": [
+      [
+       16,
+       "cfa4ca404cd7b582beeae86df7bee99fcda3003d37042ceb30b0e54370d9d64c"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "68897c840192f89cb589474999c068f7545105764e169c3ff103ae409893b4eb"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 750,
+    "wght_block_words": 75,
+    "dense_block": 96,
+    "needed_wght_transmissions": 2,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 1,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "8634ad5e35f55c57864e35d812b09614a9e3f390bf74ebdb7bca679208fe4ee7"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3840,
+       "d04acd7ab08583f7f334a7763a4cecac9e993bd4e674c0f8743b72634ce6ee69"
+      ]
+     ],
+     "psum": [
+      [
+       16,
+       "78741ed4e20479cfc3b280542847939a42c021f5d288798be4d5931b2933139b"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "343f216805187f82b9af0b357ba3039075d9a3aab1a80830780cb6c6ea30dfdc"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3840,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 2,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "d2074a4e9646156b3bc8149d9aa75adc56b417abe1fe4533de61bff7a329c13f"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 3,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "b84073577dc6d8dcea7fd7adffbe7a744c5994ae880d9ca351ba0ca1e350fab7"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "5780bf43d01a290d50c019249c2fd3046ce52d0313f7663ecceed0943999f1b7"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "68ad31de68154cebe15faff766efe1fb97eea1730d68c98d899dd34ccfd710e8"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "9e056bb8606b765c4aa213dcbcc6fddba0d312d812241276669283515ef2d87c"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 4,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "40c44f3d1669a116e9c703793a62d693109494bb1be402e75ad97c62919d6a0b"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       15360,
+       "60ebd9dc64b8c247e2c7fd2cdcea74a5344cc211bb0777a19dd6da1fc289d20e"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "b9dede9c50adb44225154951dd62f8e05c2b94db75d99e8b5c40221bb9890b72"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4b6f4e5dcee9dd14687a45a5ee1d8fd55cfd680bfb154d016eadad6094ed4388"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 15360,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 64,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 5,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "5b316881987a0a88025aac85bb5139e0fa4462ac2caf0b8d94faec4c20894afc"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 6,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "eff19bbb9f3c20ca0c8f8a5553875dd3c3440ba0a513355a3cbefb8bee2cf5e6"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "b1bf6563a0e8ca4deb85e84a3bb82ce43879cae27750bef707fedf269979e297"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "1834815335d365c0c308c846f1097675453efa49dc44dccaab0b8aed24113049"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "6999e7eabcdcd25c21e7f50954097dbdfe53587e867d8a781faec1442b5719fa"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 7,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "eff19bbb9f3c20ca0c8f8a5553875dd3c3440ba0a513355a3cbefb8bee2cf5e6"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "b8dde4d865d5ba90bd34a9a2bcc6b047a8e8a7553007095361fd630a59d820e7"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "ca800712dd7bb94364c1592446664056d3df7a7e328b5b76b036e24d4253483d"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "cc53d0ed2801052d87a54a74dbdf8c0307def925a164a8ebd9d851edecebb983"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 8,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "eff19bbb9f3c20ca0c8f8a5553875dd3c3440ba0a513355a3cbefb8bee2cf5e6"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "9eeccde33a364dea74581adf3705931b9089e12999592e3ea369b365ef02982e"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "866ba6a54d408b58a48f8289294aea31d86ce10bb8181d4e9dfc5ed4491cec4c"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "f8d10f584b68fcb4f42659abeb32970ce0510821efbaae9485b14c393a9e018f"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 9,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "23ab315b9628537c93d787a8aa4a2df3ef9ea8bc02a3c7199b3969396e87469d"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 10,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "269324a067b7c5841cea8925ab431b56e35254c98b0ba532ec3ecfea26caace8"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3840,
+       "8fc25e873f94c9eebfefc729e0c97c5810b691979aece124aeaa233db1044925"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "fc6c63a6048717330eec4e862a6c24908a7a0443f4330869df357d2745dab82a"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "dc04087a56bef868ab9cac16b21864c8ce3b12053e28c14e6ef143ed413474c5"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3840,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 11,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "269324a067b7c5841cea8925ab431b56e35254c98b0ba532ec3ecfea26caace8"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3840,
+       "3fe3ba8835d20519ed84b49fddde3a161857da6153b9ccf47d455e13796287fe"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "ead39b010dac69bbee1d8e734ba4fa3b2cc91b812ee5e9a6da47d9fe5aa1a52e"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "c9c8544ec437d812003f94c0511051b70be6654c52ee0871dbba4bf8ffdcc4b1"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3840,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 12,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "269324a067b7c5841cea8925ab431b56e35254c98b0ba532ec3ecfea26caace8"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3840,
+       "61f9b944b736e4db8746534a039e5b1a89737b49a3ec662e86ff8288448655ca"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "a33dba900b1e1d44d3de0e15d84671899187a9f5053aaa96bc9e0558f0fd7a58"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "f30e945259ccfc979d646bf0a8c6f5e3a5b4dc2fa825660100525ff573370519"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3840,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 13,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "269324a067b7c5841cea8925ab431b56e35254c98b0ba532ec3ecfea26caace8"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3840,
+       "77489dc67b53bebf486e6798fe8c0d5aec8b8a9f5cdc73fa00c20a4a1a8d5412"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "6da1f47a2b88a6ffd87675d1588324e162a292536bd7035870a593f806dbf9ca"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "1406f6dd8518908ead610162248c969099bff979fa7afdc8f448cb3d0dd2e4cb"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3840,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 14,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "269324a067b7c5841cea8925ab431b56e35254c98b0ba532ec3ecfea26caace8"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3840,
+       "87ee809cc88944423a60e56c10a18842bf65841d8280f55eca4276e73544e23d"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "45f1115038be639965f5c55b1d15a3018d6f886d867a9096c98af71c44bc44e2"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "b1d50f878e49ce1aac3295863a168b8c3f633a11d8af3c371fca6d26f4294385"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3840,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 15,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "269324a067b7c5841cea8925ab431b56e35254c98b0ba532ec3ecfea26caace8"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3840,
+       "cf8cdae06e0c384afc4157ffd0f04d0c9d6c47e4734f098ad836a5e48de0537b"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "24fced012cd5ca78cee4613232bacf850d2dbc8dbb6787b3eb87c69a8006d13d"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "7908fb35f48fb26cffe2eb33a8b26addb17dc83abeb29b7d2249479a1ae26a87"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3840,
+    "wght_block_words": 48,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 16,
+    "name": "Dense",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "9d2bbce6ba3f3af1b47f1e51e005494252fa394a4b77e0a747f44e2d34445e3c"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       2700,
+       "c8cdb8f618d20dc67cce6ffa334317e69421b3214cbfa79eff5518c90670421b"
+      ]
+     ],
+     "psum": [
+      [
+       12,
+       "8961fc0e0025b8add1d9e9b7f5a3264286ddce9dc44a8e88d4032cb3ecfebd66"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "8ac46c347ba50e59fea6427994eb4bd1b00dd15f1a2980c192e1eba199fb08aa"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 9720,
+    "wght_block_words": null,
+    "dense_block": 36,
+    "needed_wght_transmissions": 15,
+    "dma_words_per_pe_word": 5
+   }
+  ],
+  "log": [
+   "layer 0: weight block 75 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 1: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 3: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 4: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 6: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 7: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 8: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 10: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 11: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 12: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 13: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 14: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 15: weight block 48 of 96 words (OPENEYE_WGHT_BLOCK=longest)"
+  ]
+ },
+ "nm25_sr": {
+  "layers": [
+   {
+    "layer": 0,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "7e4aba587e41cd769a24a1445a9669ebaf829430cb5612ca307b7066cbb3afd5"
+      ]
+     ],
+     "iact": [
+      [
+       512,
+       "9e6ea718c1a2d77b49b674987aebc1728d7b603197997af8c6754ff068e1c5c8"
+      ]
+     ],
+     "wght": [
+      [
+       750,
+       "2a88374fe3cb42f8ca44a1c342a1bc192348d5181f94df08813dd6c29444979c"
+      ]
+     ],
+     "psum": [
+      [
+       16,
+       "3c42a0f9951ec2020d4d719128daf62513d04dd617573986ed480be2295faff6"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "0e9fff26ca57a674871fd80d088b318ba92267a10427b482dc6b1e9bcfa53ea8"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 750,
+    "wght_block_words": 75,
+    "dense_block": 96,
+    "needed_wght_transmissions": 2,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 1,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "c98908aa219fbceb0b3f32e5170d7329dfd1793edb39a44f918d64e758fa012e"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       1920,
+       "0b535509b5833a722cc5dcf091eafac258cf3a2a5cd01222e2551f6f930412d5"
+      ]
+     ],
+     "psum": [
+      [
+       16,
+       "702cc5aebafe00ea067452ff1461956753f8e8c3f0aa7101934a045d668de025"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "e52db91b6a05de8a36e6c7b05f008f403d5af9d146018fd4e8456b43931acc6f"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1920,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 2,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "d2074a4e9646156b3bc8149d9aa75adc56b417abe1fe4533de61bff7a329c13f"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 3,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "0ac599f3e9fe34cad30e531a32b5911e21aaccd3aa55ca0e81c9e20d4e51a699"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3840,
+       "6d7dd8371ee5d7b5987c3ac92bc354efdbc930cbf8d08f236f16905fd3b9b12c"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "4880027358df20a3b2a8ed53b546014a152560e66321be4938974acfca042091"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "9ee80598ff4e114a1e5db3ea1a980fb9997cf6234654b65c5b63f7bf047b1582"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3840,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 4,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "83bbd2a957aa98ae1044b597e76c6a4d96f4ad556d96d550ef016623d7e80cc5"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       7680,
+       "a126fc0ac0c54a24470d41d1e2c8f22b285411e21c4f55ac5dabb61faf8c9220"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "4cf7ab0cb7fa3e983bcebc05a8fd8d82a94ade5309803d22beb0161dfe0acfaa"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "978239b0474be2c8463ebd1fb6261b5b72bfba80b659c4f26b2d3e48435e60d4"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 7680,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 64,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 5,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "5b316881987a0a88025aac85bb5139e0fa4462ac2caf0b8d94faec4c20894afc"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 6,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "65efc19bb4eaf27984673bff3e8fc83462030ce02733c64d40698457f26dc1c9"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3840,
+       "2c3f8b752d4fa153f11d5adae5352bf9c49931b99b909199e336a78e9edfb0e8"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "fe1deb57460054fafb5efe9da9ae032efee62a9ebf6c1b4cffc6dbf792f217cf"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "43b171621cf0f000ef5e078b8ad42930ebb53df51d988246f05e279bbb593434"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3840,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 7,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "65efc19bb4eaf27984673bff3e8fc83462030ce02733c64d40698457f26dc1c9"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3840,
+       "a32b41b66108e161d4275b6ee71cd7c5f834c030308d0ff1c2d440436dee9326"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "45e130be8bcd85a0e820620913593acc59b5d093859b044c09ae4fa2aff7fe69"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "5a61a91fa3df2a0fea68a852ff4fb38ddc15c36377ab16c5eb64d2095854c019"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3840,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 8,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "65efc19bb4eaf27984673bff3e8fc83462030ce02733c64d40698457f26dc1c9"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3840,
+       "b349c15b8222239060e452d2b91f7c837a53cf14ea6d116172067bca25dcd3d4"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "77c27545d45e6f07df3e22366e835c5aecfd9610e0d77f444390d0635df2d11e"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "923246201a7b16e998cec0f2882fa9b6b724e9fd9d51e2369290dd66f5a63458"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3840,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 9,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "23ab315b9628537c93d787a8aa4a2df3ef9ea8bc02a3c7199b3969396e87469d"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 10,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "64457ec8976fdaaee596836e6b94bb7b802468b5ada7164e9f251b8612873c03"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       1920,
+       "fca80a4bbf2c7c4591e1956f6bf9f4ce0689204b705c46d751ceedb27869b195"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "d8b498ad4fa608a560ffae81253d491387be17a0dd0ff35b823cd6001690e223"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "45e8949f5439f8a73e1bb9663709d3fbbf7f0534defe2c475bcaca842813d88f"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1920,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 11,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "64457ec8976fdaaee596836e6b94bb7b802468b5ada7164e9f251b8612873c03"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       1920,
+       "f5c1d6e7eff774e1545369471f5c64a11a9bed7a885fed6488ef36bd64c66a72"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "9b0c60eaa89823543c411823c52bea7515b9d3dbbb1a1132e3a45d06aa80ee5b"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "ac813a2ea9f746ec0e26339e753a92b10d03cc47adf3a658216bd020a31f830c"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1920,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 12,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "64457ec8976fdaaee596836e6b94bb7b802468b5ada7164e9f251b8612873c03"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       1920,
+       "34ba1c525b0e1182f7d0a45fd4eebcdd502185886ba92b90a792a3b5deb7d32e"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "4ca57aaa33ac11e59ddd3554f1b564d17058bef6b08066b7b41c803d574f8503"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "d36e0ece05c58de535ffcb827c5d0f965c26de011df8f656973efc3e3814fb08"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1920,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 13,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "64457ec8976fdaaee596836e6b94bb7b802468b5ada7164e9f251b8612873c03"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       1920,
+       "af7d09a82db6c7c02d560fafa099b527f6cb441fefc65f79c4d13c9b02efd6ea"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "37cadc39c8becafc3547d7d9830ff31292cc6715376666d0438e3ef5ba449847"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4a30f40ec8b2003dc9b52657000302109e5513655a216ae91be963e48d7d2a1b"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1920,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 14,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "64457ec8976fdaaee596836e6b94bb7b802468b5ada7164e9f251b8612873c03"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       1920,
+       "0820a7f9940e8ec25a0c9bd27f181b85968bb6b9412dfe1aa1ef48c0ff8d6af0"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "bdba8f62b45ad82a7a09a4ca73261ed277f463ee5a896534ba7f516799d9c716"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "52112497a50d1b3e5c6178fdb9a2fba6f6ff2eed1a17c6f8785207d68883399b"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1920,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 15,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "64457ec8976fdaaee596836e6b94bb7b802468b5ada7164e9f251b8612873c03"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       1920,
+       "85672dff5b7cfd89e3b78c7b8d0f4e166729db71aeb83adac761680521d99e45"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "de7bef213eb2bdb5c508044e420fa1401df0ca2655c5de8fd22e4d85c6f0a915"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "fcd0d7a10f0ba2e41c4d2b1f0da8b807da03c30bd4407412b265208dd31a384b"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1920,
+    "wght_block_words": 24,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 16,
+    "name": "Dense",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "9d2bbce6ba3f3af1b47f1e51e005494252fa394a4b77e0a747f44e2d34445e3c"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       2700,
+       "065a2b57933893806c8c1318823eb08e255b03acd7e466f6fafaf44f59871174"
+      ]
+     ],
+     "psum": [
+      [
+       12,
+       "50959c37edb926af48f906e30bcc706d251777a143abc5aca39d0e620f94d6e4"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4789f1f55057761a1c093daa9fa6bf9a920a8e535c1b5c95307d8e86752125a2"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 9720,
+    "wght_block_words": null,
+    "dense_block": 36,
+    "needed_wght_transmissions": 15,
+    "dma_words_per_pe_word": 5
+   }
+  ],
+  "log": [
+   "layer 0: weight block 75 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 1: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 3: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 4: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 6: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 7: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 8: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 10: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 11: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 12: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 13: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 14: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 15: weight block 24 of 96 words (OPENEYE_WGHT_BLOCK=longest)"
+  ]
+ },
+ "w80_ft": {
+  "layers": [
+   {
+    "layer": 0,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "671028f5fe07ddf8a07bdc671c7ea52f5dd990a89ab54a7d7be51880d324c5a6"
+      ]
+     ],
+     "iact": [
+      [
+       512,
+       "9e6ea718c1a2d77b49b674987aebc1728d7b603197997af8c6754ff068e1c5c8"
+      ]
+     ],
+     "wght": [
+      [
+       340,
+       "052e803ff87a98b4bf84c3a54c20ac62442e8d0584a5ca1d6811a15f63227edf"
+      ]
+     ],
+     "psum": [
+      [
+       16,
+       "d4ecd2c7bf7bd83455d0405d93516b71b2de7924e503aaa2ff3fa524a7282220"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "d6316f4e80cad4a57beb9691219afa4ba04e1b7922c12702e0d3f275b8bdffa2"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 340,
+    "wght_block_words": 34,
+    "dense_block": 96,
+    "needed_wght_transmissions": 2,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 1,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "68f82cc9e06fefd2686afca954fa72959ae5750d5a54db9b2b6212b89931be41"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3520,
+       "3b9d2a7efb0b709e7bc3b8dc1980818305cf4b8c8c6944cbfdef542fd256ba24"
+      ]
+     ],
+     "psum": [
+      [
+       16,
+       "c912ef5f8d8a54c9914f049c656fab18a7100f0cc5b5840225919f283a05b72b"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "62e67d1a8d2feabfe3cdabce9e56feb125fd1fb8f86474a894176f18c1665c5c"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3520,
+    "wght_block_words": 44,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 2,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "d2074a4e9646156b3bc8149d9aa75adc56b417abe1fe4533de61bff7a329c13f"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 3,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "03b56f246f499bc05799cc42ced2c118c71ee68120a6a7b24e345108e1b6311e"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       6720,
+       "e68e5f5efd810c760a0c43ecf88375ddb464fb390f1bd981186de8c0dc1e49a4"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "6ac045b39ee1908b0edcebbb69a6661553c3eb343a709310cf3d894628fec8e1"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "94f4d6b74f3087a9de9dc081527fa605113f983f3295071bd4c280b844958f7a"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 6720,
+    "wght_block_words": 42,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 4,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "5057c84ebc2d69364b6d35f060695d6e6c84780b3f63ae18f632369790cfddbd"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       12480,
+       "5e20053141b829f58026bffcb8cce43770da7c3e3b6a1987fdfd76b3f68d9084"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "3e206d754faa2f84cd4ae6c305725295f592f1c2063fa0dc1b1a22704b116299"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "dfe4e3a63d9145d5914160f0111be59fa33f5d1745558fe345da0160b1b5720f"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 12480,
+    "wght_block_words": 39,
+    "dense_block": 96,
+    "needed_wght_transmissions": 64,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 5,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "5b316881987a0a88025aac85bb5139e0fa4462ac2caf0b8d94faec4c20894afc"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 6,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "d4462a134530cf1b52080380934623f1736ec6c8b5baa1cd4907138006d3a730"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       5760,
+       "a696732af1ce0e6a424c46343cf897503c64c01c1d5b38de172e0ddb3f354a95"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "0f89a94a3f77a210df427c3e0b79ad827dba479f60f6fe7e6301984654385c4f"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "6da0dd3e03054a144b518b69a65654dc05667ea603172f9a42ac4e881182146b"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 5760,
+    "wght_block_words": 36,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 7,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "850486183a4bdb71073327b6ea7a8c5a5b0c7ade683343acdf69684a08b38a45"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       5600,
+       "b6dab21570a6d3c524d73e3d392dbe96887cdcb2edc5974a74b0266ae4c73a00"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "17b831c123ea99ab1df26c31962734290e3b78b8425b85ad7c45063cbb2de76d"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "fe90f1d05c78764d8920bb2decd8d84500d3109e77d1e035b0088087ea6727f6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 5600,
+    "wght_block_words": 35,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 8,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "d4462a134530cf1b52080380934623f1736ec6c8b5baa1cd4907138006d3a730"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       5760,
+       "9b80db068693a024d5321473cf349554ac5d3d8454294d6012e6b7e79679dc23"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "ffd91a6c7aac2322a702e940177f89f717e9ad5ea232e0371208f2d64e9eeb0c"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "6804ce5cca9b0db6643908ec67caab6bbf7bb7223c1f38b90fe7d1046b011aa9"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 5760,
+    "wght_block_words": 36,
+    "dense_block": 96,
+    "needed_wght_transmissions": 32,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 9,
+    "name": "Pooling",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "23ab315b9628537c93d787a8aa4a2df3ef9ea8bc02a3c7199b3969396e87469d"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "psum": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "4095dcdb04bdd58ec61a3265287803c8354249f68e8bbd55c8c08e6a22c9e9c6"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 1,
+    "wght_block_words": null,
+    "dense_block": 1,
+    "needed_wght_transmissions": 1,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 10,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "4fd343072a4ab6dab0bff2e092cd514919f5c32a063e2f6274f5123f525729d4"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       2960,
+       "0e00a886e17013d917f57d88465fdec0cf3377cef9e29e34bf2bdc58ef116d34"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "614edf5ff187ec0009f6ffd1cc1ffb8f20e73564e752cd0ace8f17599009858b"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "2ae4fc9fa6f02879529590a58dc6f5a1edb4737710ed590168d424c6052bdab0"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 2960,
+    "wght_block_words": 37,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 11,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "9a841eab449dab672d92ea25467e8fbb81c11acc6c97ef9710af3d2aadd9c474"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       2880,
+       "ba9fb896f2238794422abe23e368d55f2889f828bf717d19041f0e762200e08a"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "7a0173c3d518ce4972856ddcfe12d3a08912ea2231f3133f197479f20f18df79"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "2eeb7631958c05e07b57f43013ea73e4bfc69b3820c8d83a8dcd3204d1fac052"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 2880,
+    "wght_block_words": 36,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 12,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "50da63c3ae87d3eb5c4438d4870b7150dd3b191c8e64c8ccc27076dbd9003603"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3200,
+       "f7441c426f2e669ea8f516988c9bcdde2f065d96d2dcc9af011217b8c3038624"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "7acab4ad4dfe2802d88fa3cc8c9e61c968ddc064d19f656ca51f9b66ca4c4e9f"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "df1d88f676530e486d988794eef26944143a5c0272cd7eb1f5e304bd2dfecac7"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3200,
+    "wght_block_words": 40,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 13,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "8e36fd2fbacb3dfa655f8687ecdb2b49247a1e3507c6961f6ba8e17ce56e536d"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3600,
+       "48bf90fb623fee6ae95ff8c6b5ef8359e32d79688f86742455dd2a3811a68328"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "7ed01ce11bf23eebdf94e53fbc39814cdf1ce72eb6969a3ee26d9e094a39839e"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "851c0f94899d9496ef73bb77447cfa24fb2950901be3f61e8e5e0b7bd78e4be2"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3600,
+    "wght_block_words": 45,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 14,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "ab6d833740fee1c32b346d6caaa8cb15167ca41cec4a4c957f02794b1f529836"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3520,
+       "7d8f5c90e6f8c3f96c2eeb765e42973d56b1168813f8803afb1522398b618d28"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "42fc987e26e26059c1fb7ae96be38f7aa43f45a4aa20c6b12d218ef232048b96"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "e1b02f6c37fe1d959b0673985ac396fbb2288eb7af067c68d7b9b07d1f03225a"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3520,
+    "wght_block_words": 44,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 15,
+    "name": "Convolution2D",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "f3d887da5008acf463828d20557da556c8920a5b2a29e3286d6948fb209ed913"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       3440,
+       "d6ccf574d6e658182352ab5c385e641bd0c46adbe6611cd8dec3462e96f75ae6"
+      ]
+     ],
+     "psum": [
+      [
+       32,
+       "ed7e5d1faf5e892ef11f675101ba884bef48b350e2ea29a7cba702b613b506b9"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "ced1bdf2b3f580a7743c53c62f6ef1ee1430903e1b60a793aee8c3046bf46664"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 3440,
+    "wght_block_words": 43,
+    "dense_block": 96,
+    "needed_wght_transmissions": 16,
+    "dma_words_per_pe_word": 5
+   },
+   {
+    "layer": 16,
+    "name": "Dense",
+    "reps": 1,
+    "sections": {
+     "status": [
+      [
+       18,
+       "9d2bbce6ba3f3af1b47f1e51e005494252fa394a4b77e0a747f44e2d34445e3c"
+      ]
+     ],
+     "iact": [
+      [
+       0,
+       "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+     ],
+     "wght": [
+      [
+       2700,
+       "87159049c703a913d6f251bd6a9dad2f646f41803f5eb71ffbe538493ebc7f4f"
+      ]
+     ],
+     "psum": [
+      [
+       12,
+       "1b9e02edf2ac575ba289437881978e8aebb9962e2b2a76e3118d9d920dfb9bca"
+      ]
+     ],
+     "quantize": [
+      [
+       40,
+       "b0c453974de0f4f6059e389bb3390aaa43a8aff54c3ff4ff39fabae623257ba5"
+      ]
+     ]
+    },
+    "trans_cycles_wght": 9720,
+    "wght_block_words": null,
+    "dense_block": 36,
+    "needed_wght_transmissions": 15,
+    "dma_words_per_pe_word": 5
+   }
+  ],
+  "log": [
+   "layer 0: weight block 34 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 1: weight block 44 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 3: weight block 42 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 4: weight block 39 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 6: weight block 36 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 7: weight block 35 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 8: weight block 36 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 10: weight block 37 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 11: weight block 36 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 12: weight block 40 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 13: weight block 45 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 14: weight block 44 of 96 words (OPENEYE_WGHT_BLOCK=longest)",
+   "layer 15: weight block 43 of 96 words (OPENEYE_WGHT_BLOCK=longest)"
+  ]
+ }
+}

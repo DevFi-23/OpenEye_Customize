@@ -595,7 +595,8 @@ async def execute_model(dut, only_files, sparse_iacts, sparse_wghts, layer_es, s
             # overhead-encoded (zero-compressed) SPad format. The mappers'
             # sparse_data=1 re-encoding only applies to the parallel-port flow
             # and is incompatible with the serial conv weight SPad layout.
-            stream = tum.write_stream(layer_views[layer_number], layer_parameters[layer_number], dram_layer_content, 0, 0)
+            stream = tum.write_stream(layer_views[layer_number], layer_parameters[layer_number], dram_layer_content, 0, 0,
+                                      layer_number=layer_number)
             time_printer.timestamp("Streams set. " , logger)
             for _ in range(1):
                 for layer_repetition in range(layer_parameters[layer_number].needed_total_transmissions):

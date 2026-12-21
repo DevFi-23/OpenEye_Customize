@@ -165,7 +165,57 @@ def _write_stream_layer(params, layer_params, dram_layer_content, return_dict, l
         LayerStreamGenerator.make_stream()
     return_dict[layer_repetition] = LayerStreamGenerator.get_stream()
 
-def write_stream(params, layer_params, dram_layer_content, sparse_iacts, sparse_wghts):
+def set_wght_block(params, layer_params, weights, layer_number=None):
+    """Block length of a convolution's weights under OPENEYE_WGHT_BLOCK (N:M0 plan,
+    doc/experiments/2026-12-17_nm0_proposal/plan.md, step P1.3; doc/experiments/2026-12-21_nm0_p1.md section 5).
+
+    OPENEYE_WGHT_BLOCK unset (or empty): every PE block is the dense one, ceil(used_wght_per_PE / PARALLEL_MACS) words,
+    as before; nothing changes. OPENEYE_WGHT_BLOCK=longest, Conv2D layer (not depthwise, Dense, GEMM or pooling) with
+    CSC weights (WGHT_SPARSITY_EN = 1 in params, the layer's own view in a runtime build): the block is the longest
+    encoded block of the layer's weights (wght_stream_mapper.longest_wght_block), stored in
+    layer_params.wght_block_words, which wght_words_per_pe returns (status field used_wght_per_PE, the PE blocks of the
+    stream); trans_cycles_wght is recomputed to match (calculate_wght_transmission_cycles). In serial mode
+    LayerMapper.make_stream sets trans_cycles_wght to the stream length anyway.
+
+    Runs in the parent process before the per-repetition children, so every repetition streams the same block. A
+    wght_block_words left on the same layer_params by an earlier call with the flag on is removed when the flag is off
+    or does not apply.
+
+    Args:
+        params: OpenEye parameters of the layer (write_stream's params)
+        layer_params: the layer's parameters
+        weights: the layer's DRAM weights (dram_layer_content[1])
+        layer_number: for the log line only
+
+    Returns:
+        int or None: the block length set, None when the dense block applies
+    """
+    mode = os.environ.get("OPENEYE_WGHT_BLOCK", "")
+    if mode not in ("", "longest"):
+        raise ValueError("OPENEYE_WGHT_BLOCK=%s: use longest, or leave it unset for the dense block" % mode)
+    name = str(layer_params.layer_name)
+    conv = "Conv" in name and "Depthwise" not in name
+    csc = bool(int(getattr(params, "WGHT_SPARSITY_EN", getattr(params, "SPARSITY_EN", 1))))
+    if mode != "longest" or not conv or not csc:
+        if getattr(layer_params, "wght_block_words", None) is not None:
+            del layer_params.wght_block_words
+            layer_params.calculate_wght_transmission_cycles(params)
+        return None
+    layout = os.environ.get("OPENEYE_WGHT_LAYOUT", "")
+    if layout in ("dense", "dense_nocheck"):
+        raise ValueError("OPENEYE_WGHT_BLOCK=longest measures the CSC blocks; OPENEYE_WGHT_LAYOUT=%s lays out every "
+                         "weight (dense columns), which a shorter block cannot hold: unset one of the two" % layout)
+    from open_eye.wght_stream_mapper import longest_wght_block
+    block = longest_wght_block(params, layer_params, weights)
+    layer_params.wght_block_words = block
+    layer_params.calculate_wght_transmission_cycles(params)
+    dense = math.ceil(layer_params.used_wght_per_PE / params.PARALLEL_MACS)
+    logger.info("layer %s: weight block %d of %d words (OPENEYE_WGHT_BLOCK=longest)",
+                layer_number if layer_number is not None else name, block, dense)
+    return block
+
+
+def write_stream(params, layer_params, dram_layer_content, sparse_iacts, sparse_wghts, layer_number=None):
     """Generate test data streams in parallel for all layer repetitions.
     
     This function orchestrates parallel generation of test data streams for neural
@@ -178,6 +228,7 @@ def write_stream(params, layer_params, dram_layer_content, sparse_iacts, sparse_
         dram_layer_content: Layer data content from DRAM
         sparse_iacts: Sparsity information for input activations
         sparse_wghts: Sparsity information for weights
+        layer_number: the layer's index in the model, for the OPENEYE_WGHT_BLOCK log line only (optional)
     
     Returns:
         dict: Dictionary containing generated streams for each layer repetition
@@ -189,6 +240,8 @@ def write_stream(params, layer_params, dram_layer_content, sparse_iacts, sparse_
         - Ensures all processes complete before returning
         - Handles both dense and sparse data formats
     """
+    # Weight block length (OPENEYE_WGHT_BLOCK), set here in the parent so every repetition's child sees it
+    set_wght_block(params, layer_params, dram_layer_content[1], layer_number)
     manager = mp.Manager()
     return_dict = manager.dict()
     jobs = []

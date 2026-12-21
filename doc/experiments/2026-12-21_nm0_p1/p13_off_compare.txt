@@ -1,0 +1,6 @@
+open_eye from /home/truongphi/OpenEye_orig/src/open_eye
+base: 17 layers, weight words 149580, 11 s
+nm50_ft: 17 layers, weight words 149580, 4 s
+nm25_sr: 17 layers, weight words 149580, 4 s
+w80_ft: 17 layers, weight words 149580, 5 s
+identical: every section of every layer (68 layers)

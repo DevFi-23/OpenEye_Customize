@@ -1,0 +1,77 @@
+base:
+  layer  0 Convolution2D block 75 of 96, wght words 960 -> 750, changed: ['status', 'wght']
+  layer  1 Convolution2D block 96 of 96, wght words 7680 -> 7680, changed: none
+  layer  2 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer  3 Convolution2D block 96 of 96, wght words 15360 -> 15360, changed: none
+  layer  4 Convolution2D block 96 of 96, wght words 30720 -> 30720, changed: none
+  layer  5 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer  6 Convolution2D block 96 of 96, wght words 15360 -> 15360, changed: none
+  layer  7 Convolution2D block 96 of 96, wght words 15360 -> 15360, changed: none
+  layer  8 Convolution2D block 96 of 96, wght words 15360 -> 15360, changed: none
+  layer  9 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer 10 Convolution2D block 96 of 96, wght words 7680 -> 7680, changed: none
+  layer 11 Convolution2D block 96 of 96, wght words 7680 -> 7680, changed: none
+  layer 12 Convolution2D block 96 of 96, wght words 7680 -> 7680, changed: none
+  layer 13 Convolution2D block 96 of 96, wght words 7680 -> 7680, changed: none
+  layer 14 Convolution2D block 96 of 96, wght words 7680 -> 7680, changed: none
+  layer 15 Convolution2D block 96 of 96, wght words 7680 -> 7680, changed: none
+  layer 16 Dense         block None of 36, wght words 2700 -> 2700, changed: none
+  log lines: 13 with the flag on, 0 off
+nm50_ft:
+  layer  0 Convolution2D block 75 of 96, wght words 960 -> 750, changed: ['status', 'wght']
+  layer  1 Convolution2D block 48 of 96, wght words 7680 -> 3840, changed: ['status', 'wght']
+  layer  2 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer  3 Convolution2D block 48 of 96, wght words 15360 -> 7680, changed: ['status', 'wght']
+  layer  4 Convolution2D block 48 of 96, wght words 30720 -> 15360, changed: ['status', 'wght']
+  layer  5 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer  6 Convolution2D block 48 of 96, wght words 15360 -> 7680, changed: ['status', 'wght']
+  layer  7 Convolution2D block 48 of 96, wght words 15360 -> 7680, changed: ['status', 'wght']
+  layer  8 Convolution2D block 48 of 96, wght words 15360 -> 7680, changed: ['status', 'wght']
+  layer  9 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer 10 Convolution2D block 48 of 96, wght words 7680 -> 3840, changed: ['status', 'wght']
+  layer 11 Convolution2D block 48 of 96, wght words 7680 -> 3840, changed: ['status', 'wght']
+  layer 12 Convolution2D block 48 of 96, wght words 7680 -> 3840, changed: ['status', 'wght']
+  layer 13 Convolution2D block 48 of 96, wght words 7680 -> 3840, changed: ['status', 'wght']
+  layer 14 Convolution2D block 48 of 96, wght words 7680 -> 3840, changed: ['status', 'wght']
+  layer 15 Convolution2D block 48 of 96, wght words 7680 -> 3840, changed: ['status', 'wght']
+  layer 16 Dense         block None of 36, wght words 2700 -> 2700, changed: none
+  log lines: 13 with the flag on, 0 off
+nm25_sr:
+  layer  0 Convolution2D block 75 of 96, wght words 960 -> 750, changed: ['status', 'wght']
+  layer  1 Convolution2D block 24 of 96, wght words 7680 -> 1920, changed: ['status', 'wght']
+  layer  2 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer  3 Convolution2D block 24 of 96, wght words 15360 -> 3840, changed: ['status', 'wght']
+  layer  4 Convolution2D block 24 of 96, wght words 30720 -> 7680, changed: ['status', 'wght']
+  layer  5 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer  6 Convolution2D block 24 of 96, wght words 15360 -> 3840, changed: ['status', 'wght']
+  layer  7 Convolution2D block 24 of 96, wght words 15360 -> 3840, changed: ['status', 'wght']
+  layer  8 Convolution2D block 24 of 96, wght words 15360 -> 3840, changed: ['status', 'wght']
+  layer  9 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer 10 Convolution2D block 24 of 96, wght words 7680 -> 1920, changed: ['status', 'wght']
+  layer 11 Convolution2D block 24 of 96, wght words 7680 -> 1920, changed: ['status', 'wght']
+  layer 12 Convolution2D block 24 of 96, wght words 7680 -> 1920, changed: ['status', 'wght']
+  layer 13 Convolution2D block 24 of 96, wght words 7680 -> 1920, changed: ['status', 'wght']
+  layer 14 Convolution2D block 24 of 96, wght words 7680 -> 1920, changed: ['status', 'wght']
+  layer 15 Convolution2D block 24 of 96, wght words 7680 -> 1920, changed: ['status', 'wght']
+  layer 16 Dense         block None of 36, wght words 2700 -> 2700, changed: none
+  log lines: 13 with the flag on, 0 off
+w80_ft:
+  layer  0 Convolution2D block 34 of 96, wght words 960 -> 340, changed: ['status', 'wght']
+  layer  1 Convolution2D block 44 of 96, wght words 7680 -> 3520, changed: ['status', 'wght']
+  layer  2 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer  3 Convolution2D block 42 of 96, wght words 15360 -> 6720, changed: ['status', 'wght']
+  layer  4 Convolution2D block 39 of 96, wght words 30720 -> 12480, changed: ['status', 'wght']
+  layer  5 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer  6 Convolution2D block 36 of 96, wght words 15360 -> 5760, changed: ['status', 'wght']
+  layer  7 Convolution2D block 35 of 96, wght words 15360 -> 5600, changed: ['status', 'wght']
+  layer  8 Convolution2D block 36 of 96, wght words 15360 -> 5760, changed: ['status', 'wght']
+  layer  9 Pooling       block None of 1, wght words 0 -> 0, changed: none
+  layer 10 Convolution2D block 37 of 96, wght words 7680 -> 2960, changed: ['status', 'wght']
+  layer 11 Convolution2D block 36 of 96, wght words 7680 -> 2880, changed: ['status', 'wght']
+  layer 12 Convolution2D block 40 of 96, wght words 7680 -> 3200, changed: ['status', 'wght']
+  layer 13 Convolution2D block 45 of 96, wght words 7680 -> 3600, changed: ['status', 'wght']
+  layer 14 Convolution2D block 44 of 96, wght words 7680 -> 3520, changed: ['status', 'wght']
+  layer 15 Convolution2D block 43 of 96, wght words 7680 -> 3440, changed: ['status', 'wght']
+  layer 16 Dense         block None of 36, wght words 2700 -> 2700, changed: none
+  log lines: 13 with the flag on, 0 off
+flag on: only conv layers whose block is shorter change, only in status and wght; wght words = trans_cycles_wght = passes x block x DMA words; everything else identical to flag off
