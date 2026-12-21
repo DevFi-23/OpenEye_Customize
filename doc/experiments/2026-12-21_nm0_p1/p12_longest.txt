@@ -1,0 +1,7 @@
+base     longest per conv: [75, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96] (dense 96); sum 1227 of 1248 (98.3 %), 12 s
+nm50_os  longest per conv: [75, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48] (dense 96); sum 651 of 1248 (52.2 %), 3 s
+nm25_os  longest per conv: [75, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24] (dense 96); sum 363 of 1248 (29.1 %), 3 s
+nm50_ft  longest per conv: [75, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48] (dense 96); sum 651 of 1248 (52.2 %), 3 s
+nm25_sr  longest per conv: [75, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24] (dense 96); sum 363 of 1248 (29.1 %), 3 s
+w80_ft   longest per conv: [34, 44, 42, 39, 36, 35, 36, 37, 36, 40, 45, 44, 43] (dense 96); sum 511 of 1248 (40.9 %), 3 s
+longest_wght_block = independent count of get_wght_stream's own blocks, and = W x used_iact_per_PE on conv 1-12 of every column-rule checkpoint

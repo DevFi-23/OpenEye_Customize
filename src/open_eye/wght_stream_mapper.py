@@ -806,6 +806,47 @@ class ConvWghtStreamMapper(WghtStreamMapper):
         return spad_storage
 
 
+def longest_wght_block(params, layer_params, weights):
+    """Longest encoded weight block of a convolution: the most words any active PE of any pass needs for its CSC
+    columns (conv_wght_encoding.encoded_words of ConvWghtStreamMapper.pe_columns), FILLER not counted. With this as
+    the block length (option C of the N:M0 plan, doc/experiments/2026-12-17_nm0_proposal/plan.md, step P1.2) every
+    PE block still holds its columns, and the stream shrinks by what the zero weights save in the longest block.
+
+    Walks the passes and PEs as get_wght_stream does (range(needed_wght_transmissions) x the PEs whose computing_mx bit
+    is set). The result does not depend on the layer_repetition a mapper is built with: get_wght_stream sets it to
+    every pass in turn, so every repetition of a layer streams the same weights (test/test_wght_block.py).
+
+    Args:
+        params: OpenEye hardware parameters (CSC weights: WGHT_SPARSITY_EN = 1)
+        layer_params: Conv2D layer parameters
+        weights: the layer's DRAM weights (dram_layer_content[1], [c][f][column][row])
+
+    Returns:
+        int: words, at most ceil(used_wght_per_PE / PARALLEL_MACS) (the dense block, today's block length)
+
+    """
+    if not int(getattr(params, "WGHT_SPARSITY_EN", getattr(params, "SPARSITY_EN", 1))):
+        raise ValueError("longest_wght_block: dense weights (WGHT_SPARSITY_EN = 0) have no encoded columns; their "
+                         "block is the dense layout (wght_words_per_pe)")
+    mapper = ConvWghtStreamMapper(params, layer_params, 0, weights, 0)
+    longest = 0
+    for rep in range(layer_params.needed_wght_transmissions):
+        mapper.layer_repetition = rep
+        for cl_x in range(params.Clusters_X):
+            for cl_y in range(params.Clusters_Y):
+                for router in range(params.Wght_Routers):
+                    if layer_params.computing_mx[cl_x][cl_y][router][0] == 1:
+                        words = cwe.encoded_words(mapper.pe_columns(cl_x, cl_y, router), params.PARALLEL_MACS)
+                        longest = max(longest, words)
+    dense = math.ceil(layer_params.used_wght_per_PE / params.PARALLEL_MACS)
+    if longest > dense:
+        # e.g. an odd column length: every column then starts a word, and zero-free columns need more than the packed
+        # block; encode_columns refuses the same layer when the stream is made (wght_words_per_pe)
+        raise ValueError("longest_wght_block: %d encoded words exceed the dense block of %d words (layer %s); "
+                         "encode_columns refuses this layer too" % (longest, dense, layer_params.layer_name))
+    return longest
+
+
 class DenseWghtStreamMapper(WghtStreamMapper):
     """Weight stream mapper specialized for fully-connected (Dense) layers.
 

@@ -418,7 +418,9 @@ Thêm `longest_wght_block(params, layer_params, weights)` (trong `wght_stream_ma
 ### P1.4 Unit test `test/test_wght_block.py` — 1 ngày
 1. `encoded_words` = độ dài phần trước FILLER của `encode_columns`, trên cột ngẫu nhiên (có cột toàn 0, cột chỉ có vị trí
    cuối khác 0, cột có vị trí cuối bằng 0).
-2. Layer không có weight 0: cờ bật → khối = độ dài dense; stream giống hệt khi cờ tắt.
+2. Layer không có weight 0: cờ bật → khối = độ dài dense; stream giống hệt khi cờ tắt. **Trừ conv 0** (sửa 2026-12-21,
+   tài liệu P1 mục 3.2): 3 kênh đệm thành 4 (#45), 3 trong 12 cột mỗi PE toàn 0 và chỉ cần 1 word, nên khối = 75 / 96
+   ngay cả khi không có weight 0; dùng conv 1–12 cho ý này.
 3. Layer có weight chiếu theo quy tắc 50 % / 25 % (dùng `nm0_mask.project` trên weight ngẫu nhiên khác 0): khối =
    `used_iact_per_PE × W` (12 × 4 = 48, 12 × 2 = 24 ở VGG16-narrow).
 4. Cờ tắt: `wght_words_per_pe` và stream không đổi, kể cả khi có weight 0.
@@ -437,7 +439,7 @@ Checkpoint dùng cho cổng (trừ `nm50_ft`, `nm25_sr`, không cần độ chí
 | `nm50_ft`, `nm25_sr` (đã duyệt ở G0; thêm 2026-12-21) | cũng đầy đến giới hạn, với activation thật của model sẽ dùng; số chu kỳ của P1.6 lấy từ hai checkpoint này |
 | `edge50`, `edge25` (tạo mới, xem dưới) | mỗi cột có đúng `ngân sách − 1` giá trị khác 0 và vị trí cuối bằng 0 (cần ô kết thúc cột, chạm đúng giới hạn), khoảng 10 % cột toàn 0 |
 | `w80_ft` (đã có, không cấu trúc) | khối mỗi PE dài ngắn khác nhau, nhiều FILLER |
-| `base` (gốc) | cờ bật thì khối phải = dense: số chu kỳ phải **bằng hệt** khi tắt cờ |
+| `base` (gốc) | cờ bật: conv 1–12 khối = dense, số chu kỳ các layer này phải **bằng hệt** khi tắt cờ; conv 0 khối 75 / 96 (kênh đệm, sửa 2026-12-21), ít chu kỳ hơn |
 
 `edge50` / `edge25`: script `doc/experiments/<ngày>_nm0_p1/make_edge.py` chép checkpoint gốc, áp mặt nạ biên lên
 `model_state_dict` (weight đã gộp, thứ mà `load_trained` đọc) **và** lên `bn_state_dict`, lưu cùng định dạng. Độ chính xác
@@ -475,7 +477,8 @@ sửa RTL**; báo chủ dự án.
 
 **Cổng G1** (đủ cả bốn):
 - G1a: mọi lần chạy VGG16-narrow ở trên PASS (17 layer khớp từng bit, nhãn đúng với tham chiếu).
-- G1b: `base` cờ bật = cờ tắt, đúng từng chu kỳ.
+- G1b: `base` cờ bật = cờ tắt, đúng từng chu kỳ, ở conv 1–12 và các layer không phải conv; conv 0 ít chu kỳ hơn (khối
+  96 → 75 word). Bản 19/12 ghi "cả mạng đúng từng chu kỳ": sai vì conv 0, sửa 2026-12-21 (tài liệu P1 mục 3.2).
 - G1c: hồi quy cờ tắt 287 / 287, cờ bật tất cả PASS; 12 ca mốc không đổi.
 - G1d: unit test pass.
 
@@ -487,7 +490,8 @@ Từ `profile.json` (ảnh 0, chế độ (1,1)), lập bảng cho `base`, `nm50
 - chu kỳ một lượt của conv 3 (L3), so với ước lượng 205 → 135 / 113;
 - tổng chu kỳ so với ước lượng ≈ 639.430 / ≈ 538.655. Ước lượng tính trên activation của `base`; activation của hai
   checkpoint đã huấn luyện gần như vậy (số 0 theo MAC, `eval/<tên>.json` → `act_zero_fraction_mac`: base 48,97 %,
-  `nm50_ft` 48,58 %, `nm25_sr` 47,23 %), nên so được.
+  `nm50_ft` 48,58 %, `nm25_sr` 47,23 %), nên so được. Cờ bật cũng làm khối conv 0 ngắn đi ở mọi model (96 → 75 word,
+  kênh đệm, tài liệu P1 mục 3.2): tách phần conv 0 ra khi so với ước lượng.
 
 **Vì sao không đo trên `nm50_os` / `nm25_os`** (đổi 2026-12-21): mạng chỉ chiếu có activation khác hẳn mạng đã huấn
 luyện (số 0 theo MAC: `nm50_os` 45,88 %, `nm25_os` 36,95 %), mà pha compute bỏ qua activation 0. Đo trên chúng thì
@@ -552,8 +556,8 @@ Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► 
 
 - [x] `tools/nm0_geometry.py`, `geometry_base.json` (P0.1, 2026-12-19)
 - [x] `models/nm0_mask.py`; `models/train_cifar.py` có `--nm0*` (P0.2, P0.3)
-- [ ] `test/test_nm0_groups.py`, `test/test_nm0_mask.py`, test huấn luyện, `test/test_wght_block.py` (P0 xong: ba file đầu, test huấn luyện = `test/test_train_nm0.py`; còn `test_wght_block.py` của P1)
-- [ ] `conv_wght_encoding.encoded_words`, `ConvWghtStreamMapper.pe_columns`, `longest_wght_block`, cờ `OPENEYE_WGHT_BLOCK` (P1.1 xong 2026-12-21: `encoded_words`, `pe_columns`; `doc/experiments/2026-12-21_nm0_p1.md`)
+- [ ] `test/test_nm0_groups.py`, `test/test_nm0_mask.py`, test huấn luyện, `test/test_wght_block.py` (P0 xong: ba file đầu, test huấn luyện = `test/test_train_nm0.py`; còn `test_wght_block.py` của P1; phần P1.2 có từ 2026-12-21, 17 test)
+- [ ] `conv_wght_encoding.encoded_words`, `ConvWghtStreamMapper.pe_columns`, `longest_wght_block`, cờ `OPENEYE_WGHT_BLOCK` (P1.1 xong 2026-12-21: `encoded_words`, `pe_columns`; P1.2 xong 2026-12-21: `longest_wght_block`; `doc/experiments/2026-12-21_nm0_p1.md`)
 - [x] `doc/experiments/<ngày>_nm0_p0.md` + thư mục (script, log, `eval/*.json`): `doc/experiments/2026-12-19_nm0_p0.md`, tổng kết ở mục 0
 - [ ] `doc/experiments/<ngày>_nm0_p1.md` + thư mục (script, log, `profile.json`, kết quả hồi quy) (bắt đầu: `doc/experiments/2026-12-21_nm0_p1.md`)
 - [ ] Dòng nhật ký trong `README_FI.md` cho P0 và P1 (P0 xong 2026-12-21)

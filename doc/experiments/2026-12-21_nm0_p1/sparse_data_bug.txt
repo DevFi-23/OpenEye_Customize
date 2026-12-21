@@ -1,0 +1,12 @@
+conv 1, sparse_data 0: 7680 words
+conv 1, sparse_data 1: TypeError: 'list' object cannot be interpreted as an integer (wght_stream_mapper.py line 225: for data_spad_pos in range(spad_data[0][addr_spad_count], spad_data[0][addr_spad_count + 1]):)
+conv 8, sparse_data 0: 7680 words
+conv 8, sparse_data 1: TypeError: 'list' object cannot be interpreted as an integer (wght_stream_mapper.py line 225: for data_spad_pos in range(spad_data[0][addr_spad_count], spad_data[0][addr_spad_count + 1]):)
+Dense, sparse_data 0: 2700 words
+Dense, sparse_data 1: TypeError: 'list' object cannot be interpreted as an integer (wght_stream_mapper.py line 225: for data_spad_pos in range(spad_data[0][addr_spad_count], spad_data[0][addr_spad_count + 1]):)
+old re-encoding of conv 1, PE (0, 0, 0): address SPad [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 0, 0, 0], 23 words; largest overhead 9 (field holds 0 ... 15); all-zero words 0
+bug #22 encoding of the same PE: 24 words, 12 columns of 16; block 96 words
+columns of that PE: non-zeros [4, 4, 4, 4, 4, 4, 4, 3, 4, 4, 3, 4]; odd counts 2 (old encoding: a word then straddles two columns, no padding slot), last position 0 in 2 (old encoding: the trailing zeros get no entry, the column never reaches its M0 positions)
+iact conv 0, sparse_data 0: 512 words
+iact conv 0, sparse_data 1: 512 words, same words as sparse_data 0: True
+parallel testbench (test/cocotb_parallel/OpenEye_Parallel_tb.py) calls DRAMContents(model), write_initial_data_to_dram(model, sparse_iacts, sparse_wghts), write_stream with 6 arguments; today: DRAMContents(self, model, layer_parameters, seed: int | None = None) -> None, write_initial_data_to_dram(self, model, layer_parameters, sparse_iacts, sparse_wghts, seed: int | None = None)
