@@ -431,14 +431,14 @@ Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► 
 
 ## 10. Bàn giao (checklist)
 
-- [ ] `tools/nm0_geometry.py`, `geometry_base.json`
-- [ ] `models/nm0_mask.py`; `models/train_cifar.py` có `--nm0*`
-- [ ] `test/test_nm0_groups.py`, `test/test_nm0_mask.py`, test huấn luyện, `test/test_wght_block.py`
+- [x] `tools/nm0_geometry.py`, `geometry_base.json` (P0.1, 2026-12-19)
+- [x] `models/nm0_mask.py`; `models/train_cifar.py` có `--nm0*` (P0.2, P0.3)
+- [ ] `test/test_nm0_groups.py`, `test/test_nm0_mask.py`, test huấn luyện, `test/test_wght_block.py` (P0 xong: ba file đầu, test huấn luyện = `test/test_train_nm0.py`; còn `test_wght_block.py` của P1)
 - [ ] `conv_wght_encoding.encoded_words`, `ConvWghtStreamMapper.pe_columns`, `longest_wght_block`, cờ `OPENEYE_WGHT_BLOCK`
-- [ ] `doc/experiments/<ngày>_nm0_p0.md` + thư mục (script, log, `eval/*.json`)
+- [x] `doc/experiments/<ngày>_nm0_p0.md` + thư mục (script, log, `eval/*.json`): `doc/experiments/2026-12-19_nm0_p0.md`, tổng kết ở mục 0
 - [ ] `doc/experiments/<ngày>_nm0_p1.md` + thư mục (script, log, `profile.json`, kết quả hồi quy)
-- [ ] Dòng nhật ký trong `README_FI.md` cho P0 và P1
-- [ ] Bảng G0, G1 điền đủ; danh sách câu hỏi cho Q1
+- [ ] Dòng nhật ký trong `README_FI.md` cho P0 và P1 (P0 xong 2026-12-21)
+- [ ] Bảng G0, G1 điền đủ; danh sách câu hỏi cho Q1 (G0 xong 2026-12-20: đạt với ngưỡng D5 mặc định, chờ duyệt)
 
 ---
 
