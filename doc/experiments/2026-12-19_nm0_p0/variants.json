@@ -1061,5 +1061,144 @@
     "channel_violations": 0.0
    }
   ]
+ },
+ "nm25_ft12": {
+  "file": "doc/demo_notebooks/vgg16_narrow_nm0/nm25_ft12.pth",
+  "init": "cifar10_vgg16_narrow_model.pth",
+  "epoch": 12,
+  "float_accuracy": 89.62,
+  "history": [
+   86.2,
+   87.09,
+   87.1,
+   86.4,
+   87.24,
+   87.1,
+   87.4,
+   87.31,
+   88.93,
+   88.62,
+   89.41,
+   89.62
+  ],
+  "nm0": {
+   "density": 0.25,
+   "budget": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "method": "fixed",
+   "layers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "srste_decay": null,
+   "final_epochs": 0
+  },
+  "geometry_matches": true,
+  "zero_conv_selected": 0.75,
+  "zero_model": 0.7295577723666641,
+  "max_violations_selected": 0.0,
+  "max_channel_violations": 0.0,
+  "convs": [
+   {
+    "conv": 0,
+    "zero": 0.0,
+    "violations50": 1.0,
+    "violations25": 1.0
+   },
+   {
+    "conv": 1,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 2,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 3,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 4,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 5,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 6,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 7,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 8,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 9,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 10,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 11,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   },
+   {
+    "conv": 12,
+    "zero": 0.75,
+    "violations50": 0.0,
+    "violations25": 0.0
+   }
+  ]
  }
 }

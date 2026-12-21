@@ -1,0 +1,1 @@
+nm25_ft12: budget 4, columns over budget 0, worst cost 4, worst int8 words 2 (W 2), zeros conv1-12 75.00 %, conv0 zeros 0.00 %, Dense zeros 0.00 %, epochs 12, method fixed, float acc in ckpt 89.62

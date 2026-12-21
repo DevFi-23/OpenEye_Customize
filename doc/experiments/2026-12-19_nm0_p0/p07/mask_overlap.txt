@@ -1,0 +1,1 @@
+nonzero weights conv 1-12: nm25_ft12 99072, nm25_sr 99072; kept by both 76069 (76.8 % of nm25_ft12's), so SR-STE moved 23.2 %

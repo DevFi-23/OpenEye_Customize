@@ -8,3 +8,6 @@ nm50_os:   image 0: numpy model == testbench reference, 17 layers (67 s) weights
 nm25_os:   image 0: numpy model == testbench reference, 17 layers (66 s) weights 0: 73.18 %, inputs 0 after layer 0 (MAC-weighted): 36.95 % (mean over layers 32.85 %) accuracy on 10000 test images: float 10.00 %, onnxruntime_int8 10.00 %, hardware_exact_psum 10.00 %, hardware_wrapped_psum 10.00 %  (741 s)
 c24_ft:   image 0: numpy model == testbench reference, 17 layers (70 s) weights 0: 48.74 %, inputs 0 after layer 0 (MAC-weighted): 48.45 % (mean over layers 52.23 %) accuracy on 10000 test images: float 90.46 %, onnxruntime_int8 90.50 %, hardware_exact_psum 90.45 %, hardware_wrapped_psum 90.45 %  (739 s)
 == done (2026-12-20 20:26:51)
+== start (2026-12-21 16:39:01, 4 at once)
+nm25_ft12:   image 0: numpy model == testbench reference, 17 layers (27 s) weights 0: 73.26 %, inputs 0 after layer 0 (MAC-weighted): 45.49 % (mean over layers 49.19 %) accuracy on 10000 test images: float 89.62 %, onnxruntime_int8 89.42 %, hardware_exact_psum 89.43 %, hardware_wrapped_psum 89.43 %  (233 s)
+== done (2026-12-21 16:42:54)

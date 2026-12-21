@@ -4,10 +4,10 @@ Re-measures the accuracy of eval_int8.py and feeds paired.py (paired / McNemar c
 From the repository root, one checkpoint per process (about 12 minutes with 3 threads; 4 at a time on 12 threads):
   OMP_NUM_THREADS=3 venv/bin/python doc/experiments/2026-12-17_nm0_proposal/g0_review_2026-12-21/preds.py \
       doc/demo_notebooks/vgg16_narrow_nm0/nm25_sr.pth <dir>/nm25_sr
-Absolute checkpoint path or a path from the repository root (eval_int8.build resolves it from its own directory)."""
+Checkpoint: an absolute path or a path from the current directory."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.abspath(os.path.join(HERE, *[os.pardir] * 3))
+REPO = os.path.abspath(os.path.join(HERE, *[os.pardir] * 4))
 ck, out = os.path.abspath(sys.argv[1]), sys.argv[2]
 sys.argv = ["x"]
 sys.path.insert(0, os.path.join(REPO, "doc", "experiments", "2026-12-08_vgg16_narrow"))

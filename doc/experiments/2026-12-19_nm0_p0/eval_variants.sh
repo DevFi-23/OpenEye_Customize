@@ -12,7 +12,7 @@ V=doc/demo_notebooks/vgg16_narrow_nm0
 E=doc/experiments/2026-12-08_vgg16_narrow/eval_int8.py
 JOBS=${JOBS:-4}
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-3} OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-3} TF_CPP_MIN_LOG_LEVEL=3
-NAMES=${*:-"nm50_ft nm25_sr nm25_g nm25_ft nm50_os nm25_os nm50_sub4_ft c24_ft"}
+NAMES=${*:-"nm50_ft nm25_sr nm25_g nm25_ft nm50_os nm25_os nm50_sub4_ft c24_ft nm25_ft12"}
 mkdir -p $D/eval
 run() {   # name
   local n=$1 start=$SECONDS

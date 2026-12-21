@@ -11,6 +11,7 @@
 #   nm25_ft            25 %, the same recipe
 #   nm25_g             25 % from nm50_ft (two steps 50 -> 25)
 #   nm25_sr            25 %, SR-STE 10 epochs lr 0.02, then 2 epochs with the fixed mask
+#   nm25_ft12          P0.7 side test: 25 %, fixed mask, 12 epochs lr 0.02 (nm25_sr's schedule), never replaces nm25_sr
 #   controls (accuracy only, P0.5 does not run them on the hardware):
 #   nm50_sub4_ft       50 % in blocks of 4 filters of the column (2 of every 4, the last kept: 2:4 along the filters)
 #   c24_ft             2:4 along the input channels (NVIDIA's pattern, not the column rule)
@@ -38,4 +39,5 @@ one nm25_g $OUT/nm50_ft.pth --nm0 0.25 --epochs 3 --lr 0.01
 one nm25_sr $BASE --nm0 0.25 --nm0-method srste --epochs 10 --lr 0.02
 one nm50_sub4_ft $BASE --nm0 0.5 --nm0-sub 4 --epochs 3 --lr 0.01
 one c24_ft $BASE --nm0 0.5 --nm0-group channel --epochs 3 --lr 0.01
+one nm25_ft12 $BASE --nm0 0.25 --epochs 12 --lr 0.02        # P0.7 (2026-12-21): nm25_sr's epochs and lr, fixed mask
 echo "== done ($(date '+%F %T'))" >> $LOG

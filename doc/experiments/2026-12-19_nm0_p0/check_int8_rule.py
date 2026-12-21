@@ -39,7 +39,7 @@ sys.path[:0] = [os.path.join(REPO, "tools"), os.path.join(REPO, "models"), os.pa
 import nm0_geometry as geo  # noqa: E402
 import nm0_mask as nm  # noqa: E402
 
-ORDER = ["nm50_os", "nm25_os", "nm50_ft", "nm25_ft", "nm25_g", "nm25_sr", "nm50_sub4_ft", "c24_ft"]
+ORDER = ["nm50_os", "nm25_os", "nm50_ft", "nm25_ft", "nm25_g", "nm25_sr", "nm50_sub4_ft", "c24_ft", "nm25_ft12"]
 
 
 def words(column):

@@ -20,7 +20,7 @@ REPO = os.path.abspath(os.path.join(HERE, os.pardir, os.pardir, os.pardir))
 sys.path.insert(0, os.path.join(REPO, "models"))
 import nm0_mask as nm  # noqa: E402
 
-ORDER = ["nm50_os", "nm25_os", "nm50_ft", "nm25_ft", "nm25_g", "nm25_sr", "nm50_sub4_ft", "c24_ft"]
+ORDER = ["nm50_os", "nm25_os", "nm50_ft", "nm25_ft", "nm25_g", "nm25_sr", "nm50_sub4_ft", "c24_ft", "nm25_ft12"]
 
 
 def check(path, geometry):

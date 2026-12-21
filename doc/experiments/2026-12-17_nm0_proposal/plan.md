@@ -3,7 +3,8 @@
 Người viết: chủ dự án + Claude, 2026-12-19. Người thực hiện: dev được giao.
 **Cập nhật 2026-12-21 (sau khi soát P0):** chủ dự án chốt D5 (giữ mặc định) và duyệt G0 với `nm50_ft`, `nm25_sr`
 (mục 5, "Kết quả P0 và G0"); P1.5 / P1.6 đo chu kỳ trên hai checkpoint này thay vì `nm50_os` / `nm25_os`; thêm phép
-thử phụ P0.7; bỏ cách chọn công thức trên 5.000 ảnh train (P0.4).
+thử phụ P0.7; bỏ cách chọn công thức trên 5.000 ảnh train (P0.4). P0.7 làm xong cùng ngày: P0 hoàn tất (kết quả ở
+cuối mục P0.7).
 Tài liệu gốc: `doc/reports/2026-12-17_DeXuat_NM0/DeXuat_NM0_OpenEye_2026-12-17.docx` (gọi tắt là **báo cáo**; số mục bên dưới
 là số mục trong báo cáo). Số liệu gốc: `doc/experiments/2026-12-17_nm0_proposal/analysis.py` → `analysis.json`.
 
@@ -56,7 +57,7 @@ chưa chốt thì dùng mặc định và ghi rõ trong tài liệu thí nghiệ
 | D4 | Mật độ | 50 % (W = 4, ngân sách 8) và 25 % (W = 2, ngân sách 4) | |
 | D5 ★ | Ngưỡng độ chính xác (chip int8, `hardware_exact_psum`, 10.000 ảnh) | **Chốt 2026-12-21 (Q0): giữ mặc định.** 50 %: giảm ≤ 0,5 điểm so với gốc (chip ≥ 90,17 %); 25 %: giảm ≤ 1,5 điểm (chip ≥ 89,17 %) | Gốc đo lại ở bước 0: 90,67 %. Tham chiếu không cấu trúc đo lại ở bước 0 (cùng toolchain, có `act_round`): w50_ft 90,49 %, w70_ft 89,81 %, w80_ft 88,26 % (bản 19/12 ghi 90,57 / 89,36 / 88,04 là số đo với toolchain cũ, làm tròn floor). Lý do giữ: ngưỡng đặt trước khi có kết quả; một lần đo trên 10.000 ảnh chỉ phân biệt được hai model chênh nhau hơn khoảng 0,4 điểm (khoảng tin cậy 95 % của hiệu, mục 5 "Kết quả P0 và G0"), nên không siết chặt hơn. Có dùng mức 25 % hay không quyết ở Q1, theo số chu kỳ đo được |
 | D6 | Điểm số để chọn weight giữ lại | \|weight sau khi gộp BatchNorm\| = \|w · γ / √(var + ε)\| | Một cột trộn nhiều filter có hệ số BN khác nhau, nên so trên weight đã gộp (đúng với analysis.py) |
-| D7 | Cách huấn luyện | 50 %: mặt nạ cố định, 3 epoch, lr 0,01 (giống w50_ft). 25 %: thử 3 cách (mục P0.4), lấy cách tốt nhất | Kết quả P0.5: 25 % lấy SR-STE (`nm25_sr`, 10 + 2 epoch, lr 0,02). Chưa tách được phần lợi do SR-STE hay do số epoch / lr: phép thử phụ P0.7 |
+| D7 | Cách huấn luyện | 50 %: mặt nạ cố định, 3 epoch, lr 0,01 (giống w50_ft). 25 %: thử 3 cách (mục P0.4), lấy cách tốt nhất | Kết quả P0.5: 25 % lấy SR-STE (`nm25_sr`, 10 + 2 epoch, lr 0,02). P0.7 (2026-12-21): khoảng 0,97 trong 1,30 điểm lợi là do 12 epoch / lr 0,02; SR-STE thêm 0,33 [−0,17; +0,83], không phân biệt được với 0. Cho model khác: mặc định mặt nạ cố định với đủ epoch, SR-STE là lựa chọn thứ hai |
 | D8 | Phương án C áp ở mức | Một độ dài khối cho cả layer | Với model theo quy tắc, mọi PE đều chạm cùng giới hạn nên mức layer là đủ |
 | D9 ★ | Bật phương án C mặc định? | Không: sau P1 vẫn tắt mặc định, chủ dự án quyết | Cờ `OPENEYE_WGHT_BLOCK=longest` |
 | D10 | Đổi nhãn filter, mặt nạ lồng nhau (báo cáo mục 6.4, 6.5) | Ngoài phạm vi P0/P1 (chỉ cần khi chạy trên bản dựng khác) | Làm sau, mục 8 |
@@ -308,7 +309,7 @@ Chọn `nm25_sr` trên tập test không làm lệch kết luận: nó hơn hai 
 - `nm50_ft` (50 %) và `nm25_sr` (25 %): số chu kỳ ở P1.6, ứng viên cho Q1; chạy thêm ở cổng khớp từng bit P1.5.
 - `nm50_os`, `nm25_os`: chỉ cho cổng khớp từng bit P1.5 (không dùng cho số chu kỳ, xem P1.6).
 
-**Dev sửa trong tài liệu P0:** hai câu "25 %: cần SR-STE (12 epoch)" (mục 0) và "Cách 3 epoch đơn giản (`nm25_ft`,
+**Dev sửa trong tài liệu P0** (xong 2026-12-21, mục 0.2 và 6.4 của tài liệu P0)**:** hai câu "25 %: cần SR-STE (12 epoch)" (mục 0) và "Cách 3 epoch đơn giản (`nm25_ft`,
 `nm25_g`) không đủ" (mục 6.4) chưa được chứng minh: phần lợi có thể do số epoch / lr. Viết lại thành: "SR-STE (12 epoch, lr 0,02) hơn mặt nạ cố định 3 epoch (lr 0,01) 1,3 điểm;
 chưa tách được phần lợi do SR-STE hay do số epoch / lr (P0.7)".
 
@@ -352,6 +353,19 @@ không cùng lúc với các lần chạy Verilator của P1.5 (tranh CPU, số 
 **Xong khi:** `eval/nm25_ft12.json`, kết quả `paired.py`, một mục trong tài liệu P0, và câu về SR-STE (mục trên) sửa
 theo kết quả.
 
+**Kết quả (xong 2026-12-21, tài liệu P0 mục 7).** Ghi trước khi chạy (16:19:48), huấn luyện 19 phút (16:19:51 → 16:38:50).
+`nm25_ft12`: float 89,62 %, chip **89,43 %**, 0 cột vi phạm (float, int8, kiểm độc lập).
+
+| So sánh (chip, cùng 10.000 ảnh) | Chênh | Khoảng tin cậy 95 % |
+|---|---|---|
+| `nm25_sr` − `nm25_ft12` (do SR-STE) | +0,33 | [−0,17; +0,83] |
+| `nm25_ft12` − `nm25_ft` (do 12 epoch / lr 0,02) | +0,97 | [+0,51; +1,43] |
+
+Khoảng tin cậy của hiệu do SR-STE chứa 0, nên theo cách đọc đã ghi: phần lợi chủ yếu do số epoch / lr, mặt nạ cố định
+đủ cho 25 % nếu huấn luyện đủ lâu. SR-STE có đổi 23,2 % vị trí giữ lại, nhưng lợi ích của nó, nếu có, không quá khoảng
+0,8 điểm. `nm25_ft12` cũng đạt ngưỡng D5 (89,43 ≥ 89,17); P1 vẫn dùng `nm25_sr` như đã ghi trước. Giới hạn: một seed,
+một model, một mức thưa.
+
 ---
 
 ## 6. P1: khối weight dài bằng khối mã hoá dài nhất (phương án C), không sửa RTL
@@ -378,8 +392,8 @@ theo kết quả.
 2. `ConvWghtStreamMapper`: tách đoạn tạo `columns` trong `write_wght_data_storage` thành
    `pe_columns(cl_x, cl_y, router)`; `write_wght_data_storage` gọi lại hàm này.
 
-**Xong khi:** 822 unit test pass, và stream của 3 layer bất kỳ (ví dụ conv 1, 5, 8 của VGG16-narrow) giống hệt từng word
-trước và sau khi tách (so bằng test hoặc bằng script).
+**Xong khi:** toàn bộ unit test pass (907 sau P0, đo 21/12), và stream của 3 layer bất kỳ (ví dụ conv 1, 5, 8 của
+VGG16-narrow) giống hệt từng word trước và sau khi tách (so bằng test hoặc bằng script).
 
 ### P1.2 Tính khối dài nhất — 1 ngày
 Thêm `longest_wght_block(params, layer_params, weights)` (trong `wght_stream_mapper.py`): đi đúng các vòng của
@@ -411,7 +425,7 @@ Thêm `longest_wght_block(params, layer_params, weights)` (trong `wght_stream_ma
 5. `trans_cycles_wght` sau khi tính lại = `needed_wght_transmissions × khối × ceil(NUM_GLB_WGHT · Clusters · WGHT_Trans_Bitwidth / DMA_BITWIDTH)`.
 6. Chế độ (1,0) (`WGHT_SPARSITY_EN=0`): cờ không có tác dụng.
 
-**Xong khi:** test mới pass; tổng unit test = 822 + số test mới, tất cả pass.
+**Xong khi:** test mới pass; tổng unit test = 907 (sau P0) + số test mới, tất cả pass.
 
 ### P1.5 Cổng RTL khớp từng bit — chủ yếu thời gian máy
 
@@ -496,7 +510,7 @@ script và kết quả.
 | Q0 | Trước P0 | Chủ dự án | Chốt D5 (ngưỡng độ chính xác); commit cây làm việc (bước 0). **Xong 2026-12-21:** D5 giữ mặc định (chip ≥ 90,17 % / ≥ 89,17 %) |
 | G0 | Cuối P0 | Dev đo, chủ dự án duyệt | Nhóm cột đúng; 0 vi phạm; độ chính xác 50 % / 25 %. **Duyệt 2026-12-21:** `nm50_ft` 90,43 %, `nm25_sr` 89,76 % (mục 5, "Kết quả P0 và G0") |
 | G1 | Cuối P1 | Dev đo, chủ dự án duyệt | RTL khớp từng bit với khối ngắn; hồi quy; số chu kỳ |
-| Q1 | Sau G1 | Chủ dự án | Bật phương án C mặc định (D9)? Làm P2 (sửa RTL)? Chỉ 50 % hay cả 25 % (mức 25 % đổi khoảng 0,9 điểm độ chính xác lấy số chu kỳ đo ở P1.6)? Kết quả P0.7 (nếu đã chạy) |
+| Q1 | Sau G1 | Chủ dự án | Bật phương án C mặc định (D9)? Làm P2 (sửa RTL)? Chỉ 50 % hay cả 25 % (mức 25 % đổi khoảng 0,9 điểm độ chính xác lấy số chu kỳ đo ở P1.6)? Kết quả P0.7: mặt nạ cố định 12 epoch ≈ SR-STE (chênh 0,33 điểm, không phân biệt được) |
 
 ---
 
@@ -514,7 +528,7 @@ script và kết quả.
 ## 9. Thứ tự, phụ thuộc và thời gian (ước lượng thô)
 
 ```
-Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► P0.3 (srste) ─► P0.4 ─► P0.5 ─► P0.6 ─► G0 ──────────┬─► P0.7 (tuỳ chọn, không chặn P1)
+Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► P0.3 (srste) ─► P0.4 ─► P0.5 ─► P0.6 ─► G0 ──────────┬─► P0.7 (xong 2026-12-21)
                                                      │                                                        │
                                                      │                                                        │ nm50_ft, nm25_sr (G0 duyệt 2026-12-21)
                                                      │                                                        ▼
@@ -526,7 +540,7 @@ Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► 
 | Bước 0 | 0,5 ngày | ~30 phút (4 lần đo độ chính xác) |
 | P0.1–P0.3 | 4 ngày | — |
 | P0.4–P0.6 | 1 ngày | ~1,5 giờ huấn luyện + ~1 giờ đo (thực tế: ~1,2 giờ huấn luyện, ~30 phút đo 4 cái một lúc) |
-| P0.7 (tuỳ chọn) | 0,25 ngày | ~30 phút huấn luyện + ~15 phút đo; không cùng lúc với P1.5 |
+| P0.7 (tuỳ chọn) | 0,25 ngày | ~30 phút huấn luyện + ~15 phút đo; không cùng lúc với P1.5 (thực tế: 19 phút + 4 phút, máy rảnh, 8 luồng) |
 | P1.1–P1.4 | 3,5 ngày | — |
 | P1.5 | 0,5 ngày theo dõi | ~1,2 giờ VGG16 (Verilator, 18 lần chạy) + 2 × 3–4 giờ hồi quy (Icarus) + ~5 phút 12 ca mốc |
 | P1.6–P1.7 | 1 ngày | — |
@@ -544,8 +558,8 @@ Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► 
 - [ ] `doc/experiments/<ngày>_nm0_p1.md` + thư mục (script, log, `profile.json`, kết quả hồi quy)
 - [ ] Dòng nhật ký trong `README_FI.md` cho P0 và P1 (P0 xong 2026-12-21)
 - [x] Bảng G0 điền đủ (2026-12-20); chủ dự án chốt D5 và duyệt G0 2026-12-21 (`nm50_ft`, `nm25_sr`)
-- [ ] Tài liệu P0: sửa câu kết luận về SR-STE (mục 5, "Kết quả P0 và G0")
-- [ ] P0.7 `nm25_ft12` (tuỳ chọn): `eval/nm25_ft12.json`, kết quả `paired.py`, một mục trong tài liệu P0
+- [x] Tài liệu P0: sửa câu kết luận về SR-STE (mục 5, "Kết quả P0 và G0") (2026-12-21)
+- [x] P0.7 `nm25_ft12` (tuỳ chọn): `eval/nm25_ft12.json`, kết quả `paired.py`, một mục trong tài liệu P0 (2026-12-21, mục 7)
 - [ ] Bảng G1 điền đủ; danh sách câu hỏi cho Q1
 
 ---
