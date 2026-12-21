@@ -70,7 +70,7 @@ class WghtStreamMapper(object):
         layer_params: Layer-specific parameters (kernel size, channels, filters, etc.)
         layer_repetition (int): Current iteration index for multi-transmission layers
         dram_weights: Source weight tensor from DRAM storage
-        sparse_data (int): Flag indicating sparse encoding (1) or dense (0)
+        sparse_data (int): 0; 1 (the old weight format, set_sparse_stream) is refused when the stream is made
         storage (list): Temporary storage for stream construction
 
     """
@@ -88,7 +88,7 @@ class WghtStreamMapper(object):
             layer_params: Layer configuration (kernel, channels, strides, etc.)
             layer_repetition (int): Current repetition index for this layer
             dram_layer_content: Weight tensor from DRAM storage
-            sparse_data (int): Enable sparse encoding (1) or use dense format (0)
+            sparse_data (int): 0; 1 (the old weight format, set_sparse_stream) is refused when the stream is made
 
         """
         self.params = params
@@ -205,7 +205,20 @@ class WghtStreamMapper(object):
                 - new_addr_spad: Updated address pointers for sparse data
                 - new_data_spad: Sparse-encoded weights with offset information
 
+        Refused (ValueError), every weight mapper: this is the pre-2025-09 format, whose stream carried an address SPad
+        per PE. Since 78e56b9 the PE builds its addresses from the overhead fields (data_pipeline_wght.v), since
+        c1fec2f6 write_wght_pe returns the data SPad alone (a call here failed with a TypeError), and since bug #22
+        (08f0889) write_wght_data_storage encodes conv weights the way the RTL decodes them whenever WGHT_SPARSITY_EN =
+        1. Even given [addr, data] this encoding breaks the current rules (no padding slot, no column end entry,
+        empty columns dropped, no FILLER). doc/experiments/2026-12-21_nm0_p1.md section 4.
+
         """
+        raise ValueError(
+            "sparse_data = 1 (sparse_wghts of write_stream, USE_SPARSE_WEIGHTS of the parallel-port testbench) is the "
+            "weight format before 2025-09, with an address SPad in the stream; the RTL no longer takes it. Pass 0: "
+            "with WGHT_SPARSITY_EN = 1 the weights are already zero-compressed (CSC, write_wght_data_storage, bug "
+            "#22). For weights with zeros set them in DRAM (USE_SPARSE_WGHTS of OpenEye_FPGA_tb, "
+            "OPENEYE_WGHT_ZERO_FRACTION). doc/experiments/2026-12-21_nm0_p1.md section 4")
         layer_params = self.layer_params
         params = self.params
 
@@ -607,7 +620,7 @@ class ConvWghtStreamMapper(WghtStreamMapper):
             layer_params: Conv2D layer parameters
             layer_repetition (int): Current repetition index
             dram_layer_content: Weight tensor from DRAM
-            sparse_data (int): Enable sparse encoding (1) or use dense format (0)
+            sparse_data (int): 0; 1 (the old weight format, set_sparse_stream) is refused when the stream is made
 
         """
         super().__init__(params, layer_params, layer_repetition, dram_layer_content, sparse_data)
@@ -877,7 +890,7 @@ class DenseWghtStreamMapper(WghtStreamMapper):
             layer_params: Dense layer parameters
             layer_repetition (int): Current repetition index
             dram_layer_content: Weight matrix from DRAM [output_features][input_features]
-            sparse_data (int): Enable sparse encoding (1) or use dense format (0)
+            sparse_data (int): 0; 1 (the old weight format, set_sparse_stream) is refused when the stream is made
 
         """
         super().__init__(params, layer_params, layer_repetition, dram_layer_content, sparse_data)
@@ -1094,7 +1107,7 @@ class DwWghtStreamMapper(WghtStreamMapper):
             layer_params: Depthwise convolution layer parameters
             layer_repetition (int): Current repetition index
             dram_layer_content: Weight tensor from DRAM [channels][kernel_h][kernel_w]
-            sparse_data (int): Enable sparse encoding (1) or use dense format (0)
+            sparse_data (int): 0; 1 (the old weight format, set_sparse_stream) is refused when the stream is made
 
         """
         super().__init__(params, layer_params, layer_repetition, dram_layer_content, sparse_data)

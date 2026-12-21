@@ -3,7 +3,8 @@ path (WghtStreamMapper.set_sparse_stream) on today's toolchain. VGG16-narrow nm2
 conv 1, conv 8 and the Dense layer, sparse_data 0 (the path every run uses) and 1. Also: what set_sparse_stream would
 make of a conv PE block if it were handed the [addr, data] pair it expects (the address SPad rebuilt with the dead
 write_wght_addr_storage), checked against the rules of conv_wght_encoding (bug #22); the activation side of the same
-flag (conv 0); the signatures the parallel-port testbench still calls.
+flag (conv 0); the signatures the parallel-port testbench still calls. sparse_data_bug.txt is the output before
+guard A (set_sparse_stream refuses since 2026-12-21, section 4.8); guard_sparse_data_after.txt the output after.
 From the repository root: venv/bin/python doc/experiments/2026-12-21_nm0_p1/sparse_data_bug.py"""
 import os, sys, traceback
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[os.pardir] * 3))
@@ -36,11 +37,16 @@ lp = lps[convs[1]]
 m = wsm.ConvWghtStreamMapper(params, lp, 0, dram.weights[convs[1]], 1)
 data = m.write_dense_wght_data_storage(0, 0, 0)                 # every weight in its slot (what it used to receive)
 addr = wsm.WghtStreamMapper.write_wght_addr_storage(m, 0, 0, 0, data)
-addr_spad, words = m.set_sparse_stream([addr, data])
-entries = [e for w in words for e in w]
-print(f"old re-encoding of conv 1, PE (0, 0, 0): address SPad {addr}, {len(words)} words; "
-      f"largest overhead {max(e[1] for e in entries)} (field holds 0 ... {cwe.OVERHEAD_MAX}); "
-      f"all-zero words {sum(1 for w in words if all(v == 0 and o == 0 for v, o in w))}")
+try:
+    addr_spad, words = m.set_sparse_stream([addr, data])
+    entries = [e for w in words for e in w]
+    print(f"old re-encoding of conv 1, PE (0, 0, 0): address SPad {addr}, {len(words)} words; "
+          f"largest overhead {max(e[1] for e in entries)} (field holds 0 ... {cwe.OVERHEAD_MAX}); "
+          f"all-zero words {sum(1 for w in words if all(v == 0 and o == 0 for v, o in w))}")
+except ValueError:
+    # guard A (2026-12-21) refuses set_sparse_stream; the numbers from before it are in sparse_data_bug.txt
+    print("old re-encoding of conv 1, PE (0, 0, 0): refused by the guard (set_sparse_stream raises ValueError); "
+          "before the guard: 23 words, sparse_data_bug.txt")
 columns = m.pe_columns(0, 0, 0)
 print(f"bug #22 encoding of the same PE: {cwe.encoded_words(columns, 2)} words, "
       f"{len(columns)} columns of {len(columns[0])}; block {m.pe_words()} words")
