@@ -431,8 +431,8 @@ Thêm `longest_wght_block(params, layer_params, weights)` (trong `wght_stream_ma
 
 **Xong khi:** test mới pass; tổng unit test = 907 (sau P0) + số test mới, tất cả pass.
 
-(2026-12-21: ý 3, 4, 5, 6 đã có test từ P1.2 / P1.3, tài liệu P1 mục 3.3 và 5.4; còn ý 1 và unit test cho ý 2. Mốc
-unit test sau P1.3: 941.)
+(2026-12-21: xong. Ý 3, 4, 5, 6 có test từ P1.2 / P1.3, ý 1 và 2 thêm ở P1.4; `test/test_wght_block.py` 38 test, unit
+test 949 pass. Tài liệu P1 mục 6.)
 
 ### P1.5 Cổng RTL khớp từng bit — chủ yếu thời gian máy
 
@@ -561,7 +561,7 @@ Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► 
 
 - [x] `tools/nm0_geometry.py`, `geometry_base.json` (P0.1, 2026-12-19)
 - [x] `models/nm0_mask.py`; `models/train_cifar.py` có `--nm0*` (P0.2, P0.3)
-- [ ] `test/test_nm0_groups.py`, `test/test_nm0_mask.py`, test huấn luyện, `test/test_wght_block.py` (P0 xong: ba file đầu, test huấn luyện = `test/test_train_nm0.py`; còn `test_wght_block.py` của P1; phần P1.2 có từ 2026-12-21, 17 test)
+- [x] `test/test_nm0_groups.py`, `test/test_nm0_mask.py`, test huấn luyện, `test/test_wght_block.py` (P0 xong: ba file đầu, test huấn luyện = `test/test_train_nm0.py`; `test_wght_block.py` của P1 xong 2026-12-21 ở P1.4, 38 test)
 - [x] `conv_wght_encoding.encoded_words`, `ConvWghtStreamMapper.pe_columns`, `longest_wght_block`, cờ `OPENEYE_WGHT_BLOCK` (P1.1 xong 2026-12-21: `encoded_words`, `pe_columns`; P1.2 xong 2026-12-21: `longest_wght_block`; P1.3 xong 2026-12-21: cờ `OPENEYE_WGHT_BLOCK=longest`, `set_wght_block`; `doc/experiments/2026-12-21_nm0_p1.md`)
 - [x] `doc/experiments/<ngày>_nm0_p0.md` + thư mục (script, log, `eval/*.json`): `doc/experiments/2026-12-19_nm0_p0.md`, tổng kết ở mục 0
 - [ ] `doc/experiments/<ngày>_nm0_p1.md` + thư mục (script, log, `profile.json`, kết quả hồi quy) (bắt đầu: `doc/experiments/2026-12-21_nm0_p1.md`)

@@ -19,6 +19,13 @@ P1.3 part (the flag OPENEYE_WGHT_BLOCK=longest, test_utils_main.set_wght_block, 
     trans_cycles_psum keep their values (set_bias_per_filter changes trans_cycles_psum after calculate_transmission_cycles);
   * no effect on dense weights (WGHT_SPARSITY_EN = 0), pooling and Dense layers; an unknown flag value, the flag with
     OPENEYE_WGHT_LAYOUT=dense and a block outside 1 ... dense are refused; write_stream logs the block.
+P1.4 part (the plan's items 3-6 are the tests above):
+  * item 1: encoded_words = the words encode_columns writes before its first FILLER word, on random PEs whose columns
+    include all-zero columns, columns with only the last position non-zero, columns ending in zeros, zero-free columns
+    and runs of more than 15 zeros; no encoded word is a FILLER or an all-zero word; a block one word shorter is
+    refused;
+  * item 2: without zero weights the flag changes nothing on conv 1-12: block = dense, same registers, same stream
+    (conv 0 is the exception, its padding channel: test_conv0_padding_channel_shortens_the_block).
 VGG16-narrow untrained (the block depends on the zero pattern, not on the training) on the platform of the model runs
 (tools/nm0_geometry.build_layers); weights set directly in the DRAM layout [c][f][column][row]. Python only, no RTL.
 """
@@ -360,3 +367,87 @@ def test_write_stream_uses_and_logs_the_block(vgg, vgg_dram, monkeypatch, caplog
         in caplog.text
     wght = strdic.stream_parallel_dict["wght"]
     assert len(streams[0][wght]) == lp.needed_wght_transmissions * block * dma_words_per_pe_word(params)
+
+
+# ---------------------------------------------------------------- P1.4: items 1 and 2 of the plan
+
+FILLER_WORD = [list(e) for e in cwe.FILLER]
+ZERO_WORD = [[0, 0], [0, 0]]
+
+
+def random_column(rng, length, kind):
+    """One column of the given kind; values are non-zero int8 where non-zero."""
+    def nonzero(n):
+        return (rng.integers(1, 128, size=n) * rng.choice([-1, 1], size=n)).tolist()
+    if kind == "zero":
+        return [0] * length
+    if kind == "last_only":
+        return [0] * (length - 1) + nonzero(1)
+    if kind == "full":
+        return nonzero(length)
+    column = [v if rng.random() < rng.uniform(0.1, 0.9) else 0 for v in nonzero(length)]
+    if kind == "last_zero":
+        column[-1] = 0
+        if rng.random() < 0.5 and length > 2:
+            column[-2] = 0
+    return column
+
+
+KINDS = ("zero", "last_only", "last_zero", "full", "random")
+
+
+def encoded_prefix(spad, block_words):
+    """Words before the first FILLER word of an encode_columns block (block_words when there is none)."""
+    return next((i for i, word in enumerate(spad[:block_words]) if word == FILLER_WORD), block_words)
+
+
+@pytest.mark.parametrize("length", [16, 15, 9, 4, 40])
+def test_encoded_words_is_the_block_before_filler(length):
+    """Plan P1.4 item 1. Column lengths: 16 (M0 of the model runs), odd ones, a short one, and 40 (runs of more than
+    15 zeros, cut by (0, 15) entries)."""
+    rng = np.random.default_rng(length)
+    seen, checked = set(), 0
+    for _ in range(300):
+        kinds = [KINDS[k] for k in rng.integers(0, len(KINDS), size=int(rng.integers(1, 13)))]
+        columns = [random_column(rng, length, kind) for kind in kinds]
+        try:
+            words = cwe.encoded_words(columns, 2)
+        except ValueError:
+            # a column the RTL cannot take without an all-zero word (e.g. [1, 2, 0]): encode_columns refuses it too
+            with pytest.raises(ValueError, match="all-zero word"):
+                cwe.encode_columns(columns, 2, 10 ** 4, 10 ** 4)
+            continue
+        seen.update(kinds)
+        checked += 1
+        for extra in (0, 1, 3):
+            block = words + extra
+            spad = cwe.encode_columns(columns, 2, block, block + 2)
+            assert encoded_prefix(spad, block) == words
+            assert spad[words:block] == [FILLER_WORD] * extra
+            assert all(word not in (FILLER_WORD, ZERO_WORD) for word in spad[:words])
+        with pytest.raises(ValueError, match="encoded columns need %d words" % words):
+            cwe.encode_columns(columns, 2, words - 1, words + 2)
+    assert seen == set(KINDS) and checked > 200
+
+
+@pytest.mark.parametrize("conv", CONVS)
+def test_no_zero_weights_flag_on_equals_flag_off(vgg, vgg_dram, conv, monkeypatch):
+    """Plan P1.4 item 2: without zero weights the longest block is the dense one, so the flag leaves the registers and
+    every section of the stream as they are."""
+    model, lps, params, geometry = vgg
+    monkeypatch.delenv("OPENEYE_WGHT_LAYOUT", raising=False)
+    g = geometry[conv]
+    lp = copy.deepcopy(lps[g["layer"]])
+    n = g["layer"]
+    content = [vgg_dram.fmap[n], dram_weights(torch_weights(g, lp, np.random.default_rng(200 + conv)), lp),
+               vgg_dram.bias[n]]
+    monkeypatch.delenv("OPENEYE_WGHT_BLOCK", raising=False)
+    off_lp = copy.deepcopy(lp)
+    assert tum.set_wght_block(params, off_lp, content[1]) is None
+    regs_off, stream_off = registers_and_stream(params, off_lp, content, monkeypatch)
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "longest")
+    assert tum.set_wght_block(params, lp, content[1]) == math.ceil(lp.used_wght_per_PE / params.PARALLEL_MACS)
+    assert lp.trans_cycles_wght == off_lp.trans_cycles_wght
+    regs_on, stream_on = registers_and_stream(params, lp, content, monkeypatch)
+    assert regs_on == regs_off
+    assert stream_on == stream_off
