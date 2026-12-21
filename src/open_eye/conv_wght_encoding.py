@@ -22,6 +22,8 @@ encode_columns writes only what the RTL decodes correctly:
   4. the rest of the PE block is filled with FILLER (value 0, three positions per word): it only forms columns the PE
      never reads and leaves no all-zero word in the block.
 Without zero weights the result is the dense layout, i.e. the stream is the same as before.
+encoded_words gives the length of steps 1-3 (the encoded columns, padding slots included, no FILLER): the shortest
+block that holds the columns (N:M0 plan, doc/experiments/2026-12-17_nm0_proposal/plan.md, step P1.1).
 """
 
 OVERHEAD_MAX = 15                       # 4-bit overhead field
@@ -58,11 +60,9 @@ def column_entries(column):
     return entries
 
 
-def encode_columns(columns, parallel_macs, block_words, spad_words):
-    """SPad list [[value, overhead], [value, overhead]] per word for one PE.
-
-    columns: the weights of each column; block_words: words the RTL takes per PE (ceil(used_wght_per_PE / 2));
-    spad_words: length of the returned list (the rest is zero, beyond the block)."""
+def _column_words(columns, parallel_macs):
+    """The encoded columns as SPad words [[value, overhead], [value, overhead]], in order, each column from a word
+    boundary (its padding slot included); no FILLER."""
     if parallel_macs != 2:
         raise ValueError("data_pipeline_wght decodes two entries per word")
     spad = []
@@ -71,6 +71,21 @@ def encode_columns(columns, parallel_macs, block_words, spad_words):
         if len(entries) % 2:
             entries.append([0, 0])      # padding slot
         spad.extend([entries[i], entries[i + 1]] for i in range(0, len(entries), 2))
+    return spad
+
+
+def encoded_words(columns, parallel_macs):
+    """Words the encoded columns of one PE take (padding slots included, FILLER not): the shortest block that holds
+    them. encode_columns refuses a block shorter than this."""
+    return len(_column_words(columns, parallel_macs))
+
+
+def encode_columns(columns, parallel_macs, block_words, spad_words):
+    """SPad list [[value, overhead], [value, overhead]] per word for one PE.
+
+    columns: the weights of each column; block_words: words the RTL takes per PE (ceil(used_wght_per_PE / 2));
+    spad_words: length of the returned list (the rest is zero, beyond the block)."""
+    spad = _column_words(columns, parallel_macs)
     if len(spad) > block_words:
         raise ValueError("encoded columns need %d words, the PE block has %d" % (len(spad), block_words))
     spad.extend([list(e) for e in FILLER] for _ in range(block_words - len(spad)))

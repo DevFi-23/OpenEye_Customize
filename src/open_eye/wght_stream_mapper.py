@@ -633,17 +633,13 @@ class ConvWghtStreamMapper(WghtStreamMapper):
             list: Weight data SPAD as 3D array [words][parallel_macs][value, overhead]
 
         """
-        layer_params = self.layer_params
         macs = self.params.PARALLEL_MACS
         dense = self.write_dense_wght_data_storage(cl_x, cl_y, router)
         if not getattr(self.params, "WGHT_SPARSITY_EN", 1):
             # Dense weights (WGHT_SPARSITY_EN = 0): the PE reads every weight in its slot, no zero compression and no
             # overhead field (WGHT_WOH_Bitwidth = WGHT_Bitwidth); the column encoding of bug #22 is for CSC weights
             return dense
-        column_length = math.ceil(layer_params.used_wght_per_PE / layer_params.used_iact_per_PE)
-        words_per_column = math.ceil(column_length / macs)      # every column starts at a word boundary
-        columns = [[entry[0] for word in dense[k * words_per_column:(k + 1) * words_per_column] for entry in word]
-                   [:column_length] for k in range(layer_params.used_iact_per_PE)]
+        columns = self.pe_columns(cl_x, cl_y, router, dense)
         block_words = self.pe_words()
         layout = os.environ.get("OPENEYE_WGHT_LAYOUT", "")
         if layout in ("dense", "dense_nocheck"):
@@ -659,6 +655,32 @@ class ConvWghtStreamMapper(WghtStreamMapper):
                                  % (cl_x, cl_y, router, zero_words))
             return spad
         return cwe.encode_columns(columns, macs, block_words, len(dense))
+
+    def pe_columns(self, cl_x, cl_y, router, dense=None):
+        """The weight columns of one PE in the current pass (self.layer_repetition): one per iact position (k =
+        0 ... used_iact_per_PE - 1), each the weights of its filters in order (column_length of them), taken from the
+        dense layout of write_dense_wght_data_storage. These are the columns write_wght_data_storage encodes
+        (conv_wght_encoding.encode_columns); conv_wght_encoding.encoded_words of them is the PE's encoded block length
+        (N:M0 plan, step P1.1).
+
+        Args:
+            cl_x (int): Cluster X coordinate
+            cl_y (int): Cluster Y coordinate
+            router (int): Router/PE ID within the cluster
+            dense: the PE's dense layout if already computed (write_wght_data_storage passes it), else computed here
+
+        Returns:
+            list: used_iact_per_PE lists of column_length weight values
+
+        """
+        layer_params = self.layer_params
+        macs = self.params.PARALLEL_MACS
+        if dense is None:
+            dense = self.write_dense_wght_data_storage(cl_x, cl_y, router)
+        column_length = math.ceil(layer_params.used_wght_per_PE / layer_params.used_iact_per_PE)
+        words_per_column = math.ceil(column_length / macs)      # every column starts at a word boundary
+        return [[entry[0] for word in dense[k * words_per_column:(k + 1) * words_per_column] for entry in word]
+                [:column_length] for k in range(layer_params.used_iact_per_PE)]
 
     def write_dense_wght_data_storage(self, cl_x, cl_y, router):
         """Populate Conv2D weight data SPAD from DRAM for a specific PE, every weight in its slot (zeros included).
