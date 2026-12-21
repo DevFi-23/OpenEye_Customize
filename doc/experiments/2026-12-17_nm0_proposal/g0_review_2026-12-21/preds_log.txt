@@ -1,0 +1,7 @@
+cifar10_vgg16_narrow_model.pth chip 90.67 float 90.72
+nm50_ft.pth chip 90.42999999999999 float 90.47
+nm25_sr.pth chip 89.75999999999999 float 89.73
+nm25_ft.pth chip 88.46000000000001 float 88.49000000000001
+nm25_g.pth chip 88.75999999999999 float 88.72
+w50_ft.pth chip 90.49000000000001 float 90.68
+w70_ft.pth chip 89.81 float 89.75999999999999

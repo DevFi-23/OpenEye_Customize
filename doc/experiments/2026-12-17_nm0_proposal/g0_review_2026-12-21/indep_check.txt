@@ -1,0 +1,6 @@
+nm50_os: budget 8, columns over budget 0, worst cost 8, worst int8 words 4 (W 4), zeros conv1-12 50.00 %, conv0 zeros 0.00 %, Dense zeros 0.00 %, epochs 0, method fixed, float acc in ckpt 79.25
+nm25_os: budget 4, columns over budget 0, worst cost 4, worst int8 words 2 (W 2), zeros conv1-12 75.00 %, conv0 zeros 0.00 %, Dense zeros 0.00 %, epochs 0, method fixed, float acc in ckpt 10.00
+nm50_ft: budget 8, columns over budget 0, worst cost 8, worst int8 words 4 (W 4), zeros conv1-12 50.00 %, conv0 zeros 0.00 %, Dense zeros 0.00 %, epochs 3, method fixed, float acc in ckpt 90.47
+nm25_ft: budget 4, columns over budget 0, worst cost 4, worst int8 words 2 (W 2), zeros conv1-12 75.00 %, conv0 zeros 0.00 %, Dense zeros 0.00 %, epochs 3, method fixed, float acc in ckpt 88.49
+nm25_g: budget 4, columns over budget 0, worst cost 4, worst int8 words 2 (W 2), zeros conv1-12 75.00 %, conv0 zeros 0.00 %, Dense zeros 0.00 %, epochs 3, method fixed, float acc in ckpt 88.72
+nm25_sr: budget 4, columns over budget 0, worst cost 4, worst int8 words 2 (W 2), zeros conv1-12 75.00 %, conv0 zeros 0.00 %, Dense zeros 0.00 %, epochs 12, method srste, float acc in ckpt 89.73

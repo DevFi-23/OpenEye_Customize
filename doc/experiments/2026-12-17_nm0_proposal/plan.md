@@ -1,6 +1,9 @@
 # Kế hoạch triển khai N:M0 (giới hạn số weight khác 0 trong mỗi cột của PE): P0 và P1
 
 Người viết: chủ dự án + Claude, 2026-12-19. Người thực hiện: dev được giao.
+**Cập nhật 2026-12-21 (sau khi soát P0):** chủ dự án chốt D5 (giữ mặc định) và duyệt G0 với `nm50_ft`, `nm25_sr`
+(mục 5, "Kết quả P0 và G0"); P1.5 / P1.6 đo chu kỳ trên hai checkpoint này thay vì `nm50_os` / `nm25_os`; thêm phép
+thử phụ P0.7; bỏ cách chọn công thức trên 5.000 ảnh train (P0.4).
 Tài liệu gốc: `doc/reports/2026-12-17_DeXuat_NM0/DeXuat_NM0_OpenEye_2026-12-17.docx` (gọi tắt là **báo cáo**; số mục bên dưới
 là số mục trong báo cáo). Số liệu gốc: `doc/experiments/2026-12-17_nm0_proposal/analysis.py` → `analysis.json`.
 
@@ -32,7 +35,8 @@ hoá dài nhất của layer (phương án C) thay vì độ dài dense.
 | P1 | Độ dài khối = khối mã hoá dài nhất, bật bằng `OPENEYE_WGHT_BLOCK=longest` | Đường toolchain mới + test; số chu kỳ đo trên RTL | G1: RTL khớp từng bit với khối ngắn; hồi quy không đổi khi tắt cờ; số chu kỳ đo được |
 
 P1 **không cần chờ** P0 huấn luyện xong: để kiểm RTL khớp từng bit chỉ cần mặt nạ vừa chiếu (`--epochs 0`), không cần độ
-chính xác. Xem thứ tự ở mục 9.
+chính xác. Xem thứ tự ở mục 9. Còn **số chu kỳ** (P1.6) thì đo trên checkpoint đã huấn luyện và đã duyệt ở G0 (`nm50_ft`,
+`nm25_sr`, có từ 2026-12-20), vì activation của mạng chỉ chiếu khác mạng sẽ dùng.
 
 **Ước lượng cần kiểm ở P1** (báo cáo mục 7.2, mô hình, chưa đo): một lượt kiểu L3 205 → 135 (50 %) / 113 (25 %) chu kỳ; cả
 mạng ảnh 0 chế độ (1,1): 931.228 → ≈ 639.430 (−31 %) / ≈ 538.655 (−42 %).
@@ -50,9 +54,9 @@ chưa chốt thì dùng mặc định và ghi rõ trong tài liệu thí nghiệ
 | D2 | Bản dựng phần cứng | `test_onnx_model_flow.PLATFORM`: CLUSTER_ROWS 2, CLUSTER_COLUMNS 2, NUM_GLB_PSUM 4, NUM_GLB_WGHT 3, chế độ (1,1) | Ở bản dựng này mọi conv có M0 = 16, K = 1 (conv 0–3), 2 (conv 4–6), 4 (conv 7–12) |
 | D3 | Layer áp quy tắc | Conv 1–12 | Conv 0 (3 kênh, có kênh đệm) giữ dense; layer Dense cuối giữ dense (đường FC bỏ qua số 0 của weight) |
 | D4 | Mật độ | 50 % (W = 4, ngân sách 8) và 25 % (W = 2, ngân sách 4) | |
-| D5 ★ | Ngưỡng độ chính xác (chip int8, `hardware_exact_psum`, 10.000 ảnh) | 50 %: giảm ≤ 0,5 điểm so với gốc; 25 %: giảm ≤ 1,5 điểm | Gốc đo lại ở bước P0.0 (dự kiến 90,67 %). Tham chiếu không cấu trúc: w50_ft 90,57 %, w70_ft 89,36 %, w80_ft 88,04 % (đo với toolchain cũ, làm tròn floor; đo lại ở P0.0) |
+| D5 ★ | Ngưỡng độ chính xác (chip int8, `hardware_exact_psum`, 10.000 ảnh) | **Chốt 2026-12-21 (Q0): giữ mặc định.** 50 %: giảm ≤ 0,5 điểm so với gốc (chip ≥ 90,17 %); 25 %: giảm ≤ 1,5 điểm (chip ≥ 89,17 %) | Gốc đo lại ở bước 0: 90,67 %. Tham chiếu không cấu trúc đo lại ở bước 0 (cùng toolchain, có `act_round`): w50_ft 90,49 %, w70_ft 89,81 %, w80_ft 88,26 % (bản 19/12 ghi 90,57 / 89,36 / 88,04 là số đo với toolchain cũ, làm tròn floor). Lý do giữ: ngưỡng đặt trước khi có kết quả; một lần đo trên 10.000 ảnh chỉ phân biệt được hai model chênh nhau hơn khoảng 0,4 điểm (khoảng tin cậy 95 % của hiệu, mục 5 "Kết quả P0 và G0"), nên không siết chặt hơn. Có dùng mức 25 % hay không quyết ở Q1, theo số chu kỳ đo được |
 | D6 | Điểm số để chọn weight giữ lại | \|weight sau khi gộp BatchNorm\| = \|w · γ / √(var + ε)\| | Một cột trộn nhiều filter có hệ số BN khác nhau, nên so trên weight đã gộp (đúng với analysis.py) |
-| D7 | Cách huấn luyện | 50 %: mặt nạ cố định, 3 epoch, lr 0,01 (giống w50_ft). 25 %: thử 3 cách (mục P0.4), lấy cách tốt nhất | |
+| D7 | Cách huấn luyện | 50 %: mặt nạ cố định, 3 epoch, lr 0,01 (giống w50_ft). 25 %: thử 3 cách (mục P0.4), lấy cách tốt nhất | Kết quả P0.5: 25 % lấy SR-STE (`nm25_sr`, 10 + 2 epoch, lr 0,02). Chưa tách được phần lợi do SR-STE hay do số epoch / lr: phép thử phụ P0.7 |
 | D8 | Phương án C áp ở mức | Một độ dài khối cho cả layer | Với model theo quy tắc, mọi PE đều chạm cùng giới hạn nên mức layer là đủ |
 | D9 ★ | Bật phương án C mặc định? | Không: sau P1 vẫn tắt mặc định, chủ dự án quyết | Cờ `OPENEYE_WGHT_BLOCK=longest` |
 | D10 | Đổi nhãn filter, mặt nạ lồng nhau (báo cáo mục 6.4, 6.5) | Ngoài phạm vi P0/P1 (chỉ cần khi chạy trên bản dựng khác) | Làm sau, mục 8 |
@@ -217,7 +221,7 @@ Script `doc/experiments/<ngày>_nm0_p0/make_variants.sh`, làm theo mẫu `doc/e
 
 | Tên | Lệnh (`--init` = checkpoint gốc, `--nm0-geometry geometry_base.json`) | Để làm gì | Thời gian |
 |---|---|---|---|
-| `nm50_os` | `--nm0 0.5 --epochs 0` | mức sau chiếu; dùng cho P1 | < 1 phút |
+| `nm50_os` | `--nm0 0.5 --epochs 0` | mức sau chiếu; dùng cho cổng khớp từng bit P1.5 | < 1 phút |
 | `nm25_os` | `--nm0 0.25 --epochs 0` | như trên | < 1 phút |
 | `nm50_ft` | `--nm0 0.5 --epochs 3 --lr 0.01` | ứng viên 50 % (cùng công thức với w50_ft) | ~4 phút |
 | `nm25_ft` | `--nm0 0.25 --epochs 3 --lr 0.01` | 25 %, cách đơn giản nhất | ~4 phút |
@@ -229,8 +233,14 @@ Script `doc/experiments/<ngày>_nm0_p0/make_variants.sh`, làm theo mẫu `doc/e
 - 2:4 dọc chiều kênh vào C (kiểu tensor core của NVIDIA, báo cáo mục 3.7): cần thêm một hàm nhóm theo C trong
   `nm0_mask.py`; tên `c24_ft`. Có thể bỏ nếu thiếu thời gian (ghi rõ trong tài liệu).
 
-Nếu thử nhiều hơn 3 công thức cho mức 25 % thì chọn công thức trên 5.000 ảnh cuối của tập train (tách ra làm tập kiểm
-định), không chọn trên tập test.
+Mức 25 % thử đúng 3 công thức, chọn trên tập test (P0.4 đã làm vậy). **Sửa 2026-12-21:** bản 19/12 ghi "thử nhiều hơn
+3 công thức thì chọn trên 5.000 ảnh cuối của tập train". Cách này **không dùng được**: checkpoint gốc và mọi bản tinh
+chỉnh đều huấn luyện trên đủ 50.000 ảnh train (`train_cifar.py` nạp `range(50000)`), nên 5.000 ảnh đó không phải dữ
+liệu model chưa thấy. Thay bằng:
+- công thức thêm sau G0 (ví dụ P0.7) là **phép thử phụ**: ghi trong tài liệu, trước khi chạy, rằng nó không thay
+  checkpoint đã duyệt, dù kết quả thế nào;
+- nếu sau này thật sự phải chọn giữa nhiều công thức thì huấn luyện lại từ đầu (cả checkpoint gốc) trên 45.000 ảnh, giữ
+  5.000 ảnh còn lại làm tập kiểm định.
 
 **Xong khi:** mọi checkpoint có trong `variants_log.txt` với dòng `saved ...`, và `violations == 0` (bước 4 của P0.3 đã chặn).
 
@@ -261,6 +271,86 @@ Nếu thử nhiều hơn 3 công thức cho mức 25 % thì chọn công thức 
 `doc/experiments/<ngày>_nm0_p0.md`: mục tiêu, lệnh đã chạy, bảng P0.5, thời gian chạy, quyết định. Một dòng vào
 `README_FI.md`. Commit: `nm0_mask.py`, `train_cifar.py`, `tools/nm0_geometry.py`, các test, script và JSON trong thư mục
 thí nghiệm (không commit `.pth`).
+
+### Kết quả P0 và G0 (chủ dự án duyệt 2026-12-21)
+
+Dev làm P0.1–P0.6 ngày 19–21/12 (commit `ab634af` … `bc5168f`, tài liệu `doc/experiments/2026-12-19_nm0_p0.md`).
+Không có thay đổi nào trong `hdl/` hay `src/`.
+
+| Cổng | Kết quả |
+|---|---|
+| G0a | `test_nm0_groups.py` 21 / 21; toàn bộ unit test **907 passed** (chạy lại 21/12, 87 s) |
+| G0b | 0 cột vi phạm sau lượng tử ở cả 7 checkpoint `nm*`; theo bộ mã hoá thật, cột dài nhất đúng W word (4 / 2) |
+| G0c (D5 đã chốt) | `nm50_ft` chip **90,43 %** ≥ 90,17; `nm25_sr` chip **89,76 %** ≥ 89,17 |
+
+**Kiểm độc lập** (soát 21/12, script và kết quả trong `doc/experiments/2026-12-17_nm0_proposal/g0_review_2026-12-21/`):
+- `indep_check.py`: lấy K, M0 từ `analysis.json` (không qua `geometry_base.json` của P0.1), viết lại riêng cách nhóm
+  cột và cách tính chi phí. Cả 6 checkpoint `nm*` (`_os`, `_ft`, `_g`, `_sr`): 0 cột vượt ngân sách, cột dài nhất 4 / 2
+  word với int8 xấp xỉ (một thang lượng tử mỗi tensor), conv 0 và Dense vẫn dense (`indep_check.txt`).
+- `preds.py`: đo lại độ chính xác chip trên 10.000 ảnh bằng một lần chạy riêng: base 90,67, `nm50_ft` 90,43, `nm25_sr`
+  89,76, `nm25_ft` 88,46, `nm25_g` 88,76, `w50_ft` 90,49, `w70_ft` 89,81. Khớp từng số với `eval/*.json` của dev
+  (`preds_log.txt`).
+- `paired.py`: so từng cặp trên cùng 10.000 ảnh (`paired.json`):
+
+| So sánh (chip) | Chênh (điểm) | Khoảng tin cậy 95 % | z (McNemar) | Đọc |
+|---|---|---|---|---|
+| `nm50_ft` − base | −0,24 | [−0,62; +0,14] | −1,2 | không phân biệt được với gốc |
+| `nm50_ft` − `w50_ft` | −0,06 | [−0,40; +0,28] | −0,3 | quy tắc cột ≈ không cấu trúc ở 50 % |
+| `nm25_sr` − base | −0,91 | [−1,40; −0,42] | −3,6 | giảm thật, cận dưới vẫn trên ngưỡng −1,5 |
+| `nm25_sr` − `nm25_ft` | +1,30 | [+0,77; +1,83] | +4,8 | hơn thật |
+| `nm25_sr` − `nm25_g` | +1,00 | [+0,47; +1,53] | +3,7 | hơn thật |
+| `nm25_g` − `nm25_ft` | +0,30 | [−0,14; +0,74] | +1,3 | không phân biệt được |
+| `nm25_sr` − `w70_ft` | −0,05 | [−0,56; +0,46] | −0,2 | 75 % số 0 theo cột ≈ 70 % không cấu trúc |
+
+Chọn `nm25_sr` trên tập test không làm lệch kết luận: nó hơn hai công thức kia xa hơn nhiều so với mức nhiễu.
+
+**Checkpoint dùng tiếp:**
+- `nm50_ft` (50 %) và `nm25_sr` (25 %): số chu kỳ ở P1.6, ứng viên cho Q1; chạy thêm ở cổng khớp từng bit P1.5.
+- `nm50_os`, `nm25_os`: chỉ cho cổng khớp từng bit P1.5 (không dùng cho số chu kỳ, xem P1.6).
+
+**Dev sửa trong tài liệu P0:** hai câu "25 %: cần SR-STE (12 epoch)" (mục 0) và "Cách 3 epoch đơn giản (`nm25_ft`,
+`nm25_g`) không đủ" (mục 6.4) chưa được chứng minh: phần lợi có thể do số epoch / lr. Viết lại thành: "SR-STE (12 epoch, lr 0,02) hơn mặt nạ cố định 3 epoch (lr 0,01) 1,3 điểm;
+chưa tách được phần lợi do SR-STE hay do số epoch / lr (P0.7)".
+
+### P0.7 Phép thử phụ `nm25_ft12` (tuỳ chọn, không chặn P1) — 0,25 ngày + khoảng 45 phút máy
+
+**Mục tiêu.** `nm25_sr` khác `nm25_ft` ở ba chỗ: cách giữ mặt nạ (SR-STE / cố định), số epoch (12 / 3) và lr đỉnh
+(0,02 / 0,01). Thời gian mỗi epoch như nhau (khoảng 2,4 phút), nên SR-STE tốn hơn chỉ vì chạy nhiều epoch hơn. Phép thử
+này cho biết mức 25 % cần SR-STE hay chỉ cần huấn luyện lâu hơn với mặt nạ cố định. Kết quả dùng để chọn cách huấn
+luyện cho model khác và cho mức thưa cao hơn.
+
+**Ghi vào tài liệu P0 trước khi chạy:** `nm25_ft12` là phép thử phụ, **không** thay `nm25_sr` cho P1, dù kết quả thế
+nào (P0.4: không có tập kiểm định riêng).
+
+**Việc.**
+1. Thêm vào `make_variants.sh`, ngay trước dòng `echo "== done ..."` (checkpoint đã có thì script bỏ qua), rồi chạy lại
+   script:
+   ```bash
+   one nm25_ft12 $BASE --nm0 0.25 --epochs 12 --lr 0.02
+   ```
+   Cùng seed 0, cùng lịch lr one-cycle trải trên 12 epoch như `nm25_sr` (10 epoch SR-STE + 2 epoch cố định); chỉ khác
+   cách giữ mặt nạ.
+2. `bash doc/experiments/2026-12-19_nm0_p0/eval_variants.sh nm25_ft12` (ra `eval/nm25_ft12.json`);
+   `check_variants.py` và `check_int8_rule.py` với đối số `doc/demo_notebooks/vgg16_narrow_nm0/nm25_ft12.pth`: 0 cột vi
+   phạm.
+3. So từng ảnh với `nm25_sr` bằng script của mục trên:
+   ```bash
+   P=<thư mục tạm>; R=doc/experiments/2026-12-17_nm0_proposal/g0_review_2026-12-21
+   for n in nm25_sr nm25_ft12; do OMP_NUM_THREADS=3 venv/bin/python $R/preds.py doc/demo_notebooks/vgg16_narrow_nm0/$n.pth $P/$n; done
+   venv/bin/python $R/paired.py $P nm25_sr:nm25_ft12 nm25_ft12:nm25_ft
+   ```
+
+**Đọc kết quả** (khoảng tin cậy 95 % của hiệu `nm25_sr − nm25_ft12`):
+- chứa 0 (thường khi `nm25_ft12` nằm trong khoảng ±0,4 điểm quanh 89,76): phần lợi chủ yếu do số epoch / lr; mặt nạ cố
+  định đủ cho 25 % nếu huấn luyện đủ lâu;
+- dương, không chứa 0 (ví dụ `nm25_ft12` thấp hơn khoảng 1 điểm): SR-STE thật sự giúp;
+- âm, không chứa 0 (`nm25_ft12` tốt hơn): ghi lại và báo chủ dự án ở Q1; P1 vẫn dùng `nm25_sr` (đã ghi trước).
+
+**Thời gian và quy tắc chạy:** huấn luyện khoảng 30 phút (12 epoch × 95–168 s), đo khoảng 15 phút. Chạy khi máy rảnh,
+không cùng lúc với các lần chạy Verilator của P1.5 (tranh CPU, số thời gian sai lệch).
+
+**Xong khi:** `eval/nm25_ft12.json`, kết quả `paired.py`, một mục trong tài liệu P0, và câu về SR-STE (mục trên) sửa
+theo kết quả.
 
 ---
 
@@ -325,11 +415,12 @@ Thêm `longest_wght_block(params, layer_params, weights)` (trong `wght_stream_ma
 
 ### P1.5 Cổng RTL khớp từng bit — chủ yếu thời gian máy
 
-Checkpoint dùng cho cổng (không cần độ chính xác cao):
+Checkpoint dùng cho cổng (trừ `nm50_ft`, `nm25_sr`, không cần độ chính xác cao):
 
 | Checkpoint | Vì sao |
 |---|---|
 | `nm50_os`, `nm25_os` | khối đều, đầy đến giới hạn (48 / 24 word) |
+| `nm50_ft`, `nm25_sr` (đã duyệt ở G0; thêm 2026-12-21) | cũng đầy đến giới hạn, với activation thật của model sẽ dùng; số chu kỳ của P1.6 lấy từ hai checkpoint này |
 | `edge50`, `edge25` (tạo mới, xem dưới) | mỗi cột có đúng `ngân sách − 1` giá trị khác 0 và vị trí cuối bằng 0 (cần ô kết thúc cột, chạm đúng giới hạn), khoảng 10 % cột toàn 0 |
 | `w80_ft` (đã có, không cấu trúc) | khối mỗi PE dài ngắn khác nhau, nhiều FILLER |
 | `base` (gốc) | cờ bật thì khối phải = dense: số chu kỳ phải **bằng hệt** khi tắt cờ |
@@ -340,17 +431,19 @@ không quan trọng, chỉ cần kiểm số liệu chip khớp tham chiếu.
 
 **Chạy (mỗi lệnh một tag riêng; tối đa khoảng 6 lần chạy cùng lúc):**
 ```bash
-for n in nm50_os nm25_os edge50 edge25 w80_ft base; do for img in 0 1; do
-  OPENEYE_WGHT_BLOCK=longest OPENEYE_SIM=verilator OPENEYE_PROFILE=1 OPENEYE_RUN_TAG=_p1_${n}_on \
+for n in nm50_os nm25_os nm50_ft nm25_sr edge50 edge25 w80_ft base; do for img in 0 1; do
+  OPENEYE_WGHT_BLOCK=longest OPENEYE_SIM=verilator OPENEYE_PROFILE=1 OPENEYE_RUN_TAG=_p1_${n}_on_${img} \
   OPENEYE_VGG16_CHECKPOINT=<đường dẫn .pth của $n> \
   venv/bin/python -m pytest -q -p no:cacheprovider "test/cocotb_fpga/test_real_model.py::test_real_vgg16_narrow[$img]"
 done; done
 ```
-(Làm thành script theo mẫu `doc/experiments/2026-12-10_sparsity_sweep/rtl_variants.sh`. Tag phải khác nhau giữa các lần
-chạy song song, nên thêm `$img` vào tag. Mỗi ảnh khoảng 5,5 phút nếu chạy riêng, khoảng 23 phút khi 6 lần chạy song song.
-Chép `profile.json` trong thư mục tạm ra thư mục thí nghiệm.)
+(Làm thành script theo mẫu `doc/experiments/2026-12-10_sparsity_sweep/rtl_variants.sh`, chạy tối đa 6 lần cùng lúc. Tag
+phải khác nhau giữa các lần chạy song song, nên tag có cả `$img`. Mỗi ảnh khoảng 5,5 phút nếu chạy riêng, khoảng 23 phút
+khi 6 lần chạy song song. Chép `profile.json` trong thư mục tạm ra thư mục thí nghiệm.)
 
-Chạy thêm **cờ tắt** cho `nm50_os`, `nm25_os` (để có số chu kỳ cùng model, khối dense).
+Chạy thêm **cờ tắt**, ảnh 0, cho `nm50_ft` và `nm25_sr` (tag `_p1_${n}_off_0`), để có số chu kỳ cùng model với khối
+dense. Tổng cộng 16 + 2 = 18 lần chạy, khoảng 1,2 giờ khi 6 lần song song. (Bản 19/12 chạy cờ tắt cho `nm50_os`,
+`nm25_os`; đổi 2026-12-21, lý do ở P1.6.)
 
 Khi một layer sai: chạy lại riêng layer đó
 `OPENEYE_WGHT_BLOCK=longest OPENEYE_SIM=verilator OPENEYE_LAYER_ONLY=<n> ... test_real_vgg16_narrow[0]`, hoặc
@@ -373,10 +466,19 @@ sửa RTL**; báo chủ dự án.
 - G1d: unit test pass.
 
 ### P1.6 Đo và so với ước lượng — 0,5 ngày
-Từ `profile.json` (ảnh 0, chế độ (1,1)), lập bảng cho `base`, `nm50_os`, `nm25_os` (cờ tắt / bật):
+Từ `profile.json` (ảnh 0, chế độ (1,1)), lập bảng cho `base`, `nm50_ft`, `nm25_sr` (cờ tắt / bật):
 - tổng chu kỳ; các pha `compute`, `load_wght`, `convert_iact`, `writeback`, `pooling`;
+- **mức giảm của phương án C trên cùng một model** = cờ tắt − cờ bật. Đây là số chính để kết luận: nó không lẫn ảnh
+  hưởng của activation khác nhau giữa các model;
 - chu kỳ một lượt của conv 3 (L3), so với ước lượng 205 → 135 / 113;
-- tổng chu kỳ so với ước lượng ≈ 639.430 / ≈ 538.655.
+- tổng chu kỳ so với ước lượng ≈ 639.430 / ≈ 538.655. Ước lượng tính trên activation của `base`; activation của hai
+  checkpoint đã huấn luyện gần như vậy (số 0 theo MAC, `eval/<tên>.json` → `act_zero_fraction_mac`: base 48,97 %,
+  `nm50_ft` 48,58 %, `nm25_sr` 47,23 %), nên so được.
+
+**Vì sao không đo trên `nm50_os` / `nm25_os`** (đổi 2026-12-21): mạng chỉ chiếu có activation khác hẳn mạng đã huấn
+luyện (số 0 theo MAC: `nm50_os` 45,88 %, `nm25_os` 36,95 %), mà pha compute bỏ qua activation 0. Đo trên chúng thì
+compute dài hơn thật, số chu kỳ không đại diện cho model sẽ dùng. Hai checkpoint này vẫn là ca của cổng khớp từng bit
+(P1.5); số chu kỳ cờ bật của chúng (có sẵn từ P1.5) chỉ ghi kèm, không dùng để kết luận.
 
 Nếu số đo chỉ được dưới một nửa mức giảm ước lượng thì phân tích vì sao (pha nào không co) trước khi đề xuất P2.
 
@@ -391,10 +493,10 @@ script và kết quả.
 
 | Điểm | Khi nào | Ai quyết | Nội dung |
 |---|---|---|---|
-| Q0 | Trước P0 | Chủ dự án | Chốt D5 (ngưỡng độ chính xác); commit cây làm việc (bước 0) |
-| G0 | Cuối P0 | Dev đo, chủ dự án duyệt | Nhóm cột đúng; 0 vi phạm; độ chính xác 50 % / 25 % |
+| Q0 | Trước P0 | Chủ dự án | Chốt D5 (ngưỡng độ chính xác); commit cây làm việc (bước 0). **Xong 2026-12-21:** D5 giữ mặc định (chip ≥ 90,17 % / ≥ 89,17 %) |
+| G0 | Cuối P0 | Dev đo, chủ dự án duyệt | Nhóm cột đúng; 0 vi phạm; độ chính xác 50 % / 25 %. **Duyệt 2026-12-21:** `nm50_ft` 90,43 %, `nm25_sr` 89,76 % (mục 5, "Kết quả P0 và G0") |
 | G1 | Cuối P1 | Dev đo, chủ dự án duyệt | RTL khớp từng bit với khối ngắn; hồi quy; số chu kỳ |
-| Q1 | Sau G1 | Chủ dự án | Bật phương án C mặc định (D9)? Làm P2 (sửa RTL)? Chỉ 50 % hay cả 25 %? |
+| Q1 | Sau G1 | Chủ dự án | Bật phương án C mặc định (D9)? Làm P2 (sửa RTL)? Chỉ 50 % hay cả 25 % (mức 25 % đổi khoảng 0,9 điểm độ chính xác lấy số chu kỳ đo ở P1.6)? Kết quả P0.7 (nếu đã chạy) |
 
 ---
 
@@ -412,8 +514,10 @@ script và kết quả.
 ## 9. Thứ tự, phụ thuộc và thời gian (ước lượng thô)
 
 ```
-Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► P0.3 (srste) ─► P0.4 ─► P0.5 ─► P0.6 ─► G0
-                                                     │
+Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► P0.3 (srste) ─► P0.4 ─► P0.5 ─► P0.6 ─► G0 ──────────┬─► P0.7 (tuỳ chọn, không chặn P1)
+                                                     │                                                        │
+                                                     │                                                        │ nm50_ft, nm25_sr (G0 duyệt 2026-12-21)
+                                                     │                                                        ▼
                                                      └─► nm50_os, nm25_os ─► P1.1 ─► P1.2 ─► P1.3 ─► P1.4 ─► P1.5 ─► P1.6 ─► P1.7 ─► G1
 ```
 
@@ -421,9 +525,10 @@ Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► 
 |---|---|---|
 | Bước 0 | 0,5 ngày | ~30 phút (4 lần đo độ chính xác) |
 | P0.1–P0.3 | 4 ngày | — |
-| P0.4–P0.6 | 1 ngày | ~1,5 giờ huấn luyện + ~1 giờ đo |
+| P0.4–P0.6 | 1 ngày | ~1,5 giờ huấn luyện + ~1 giờ đo (thực tế: ~1,2 giờ huấn luyện, ~30 phút đo 4 cái một lúc) |
+| P0.7 (tuỳ chọn) | 0,25 ngày | ~30 phút huấn luyện + ~15 phút đo; không cùng lúc với P1.5 |
 | P1.1–P1.4 | 3,5 ngày | — |
-| P1.5 | 0,5 ngày theo dõi | ~1 giờ VGG16 (Verilator) + 2 × 3–4 giờ hồi quy (Icarus) + ~5 phút 12 ca mốc |
+| P1.5 | 0,5 ngày theo dõi | ~1,2 giờ VGG16 (Verilator, 18 lần chạy) + 2 × 3–4 giờ hồi quy (Icarus) + ~5 phút 12 ca mốc |
 | P1.6–P1.7 | 1 ngày | — |
 | **Tổng** | **khoảng 10 ngày công** (P0 và P1 song song được, xem sơ đồ) | |
 
@@ -438,7 +543,10 @@ Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► 
 - [x] `doc/experiments/<ngày>_nm0_p0.md` + thư mục (script, log, `eval/*.json`): `doc/experiments/2026-12-19_nm0_p0.md`, tổng kết ở mục 0
 - [ ] `doc/experiments/<ngày>_nm0_p1.md` + thư mục (script, log, `profile.json`, kết quả hồi quy)
 - [ ] Dòng nhật ký trong `README_FI.md` cho P0 và P1 (P0 xong 2026-12-21)
-- [ ] Bảng G0, G1 điền đủ; danh sách câu hỏi cho Q1 (G0 xong 2026-12-20: đạt với ngưỡng D5 mặc định, chờ duyệt)
+- [x] Bảng G0 điền đủ (2026-12-20); chủ dự án chốt D5 và duyệt G0 2026-12-21 (`nm50_ft`, `nm25_sr`)
+- [ ] Tài liệu P0: sửa câu kết luận về SR-STE (mục 5, "Kết quả P0 và G0")
+- [ ] P0.7 `nm25_ft12` (tuỳ chọn): `eval/nm25_ft12.json`, kết quả `paired.py`, một mục trong tài liệu P0
+- [ ] Bảng G1 điền đủ; danh sách câu hỏi cho Q1
 
 ---
 
@@ -453,7 +561,9 @@ Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► 
 | Tỉ lệ \|w\| giữ lại sau chiếu (M0 = 16) | 50 %: 77,5 % (không cấu trúc 80,9 %); 25 %: 47,2 % (54,0 %) | `analysis.json` → `l1_kept` |
 | Checkpoint không cấu trúc vi phạm quy tắc 50 % | w50_ft 50,3 % số cột, w70_ft 8,6 %, w80_ft 1,5 % | `analysis.json` → `violations` |
 | Khối dài nhất / dense của checkpoint không cấu trúc (phương án C) | w50_ft 69 %, w70_ft 52 %, w90_ft 29 % | `analysis.json` → `unstructured_blocks` (xấp xỉ cách chia kênh cho PE) |
-| Unit test | 822 passed (19/12) | Bước 0 |
+| Checkpoint đã duyệt ở G0: chip / float | `nm50_ft` 90,43 / 90,47 %; `nm25_sr` 89,76 / 89,73 % | `doc/experiments/2026-12-19_nm0_p0/eval/*.json` |
+| Số 0 của activation theo MAC (`act_zero_fraction_mac`) | base 48,97 %; `nm50_ft` 48,58 %; `nm25_sr` 47,23 %; `nm50_os` 45,88 %; `nm25_os` 36,95 % | như trên |
+| Unit test | 822 passed (19/12); 907 sau P0 (21/12) | Bước 0; mục 5, "Kết quả P0 và G0" |
 | Hồi quy RTL | 287 / 287 PASS (08/12) | README_FI mục hồi quy |
 
 ## Phụ lục B. Quy tắc cột và cách mã hoá (để tự kiểm)
