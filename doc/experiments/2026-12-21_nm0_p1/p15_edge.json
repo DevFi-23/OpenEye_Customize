@@ -1,0 +1,592 @@
+{
+ "edge50": {
+  "make": {
+   "file": "doc/demo_notebooks/vgg16_narrow_nm0/edge50.pth",
+   "float_accuracy": 12.64,
+   "layers": [
+    {
+     "conv": 1,
+     "K": 1,
+     "M0": 16,
+     "budget": 8,
+     "columns": 576,
+     "zero_columns": 58,
+     "kept": 3626,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 2,
+     "K": 1,
+     "M0": 16,
+     "budget": 8,
+     "columns": 1152,
+     "zero_columns": 115,
+     "kept": 7259,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 3,
+     "K": 1,
+     "M0": 16,
+     "budget": 8,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 14518,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 4,
+     "K": 2,
+     "M0": 16,
+     "budget": 8,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 14518,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 5,
+     "K": 2,
+     "M0": 16,
+     "budget": 8,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 14518,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 6,
+     "K": 2,
+     "M0": 16,
+     "budget": 8,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 14518,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 7,
+     "K": 4,
+     "M0": 16,
+     "budget": 8,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 14518,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 8,
+     "K": 4,
+     "M0": 16,
+     "budget": 8,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 14518,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 9,
+     "K": 4,
+     "M0": 16,
+     "budget": 8,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 14518,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 10,
+     "K": 4,
+     "M0": 16,
+     "budget": 8,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 14518,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 11,
+     "K": 4,
+     "M0": 16,
+     "budget": 8,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 14518,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 12,
+     "K": 4,
+     "M0": 16,
+     "budget": 8,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 14518,
+     "raised_to_one_step": 0
+    }
+   ]
+  },
+  "check": [
+   {
+    "conv": 0,
+    "same_as_base": true,
+    "longest": 75,
+    "independent": 75,
+    "shortest": 72,
+    "dense": 96,
+    "expected_rule": null
+   },
+   {
+    "conv": 1,
+    "columns": 576,
+    "zero_columns": 58,
+    "edge_columns": 518,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 36,
+    "dense": 96,
+    "expected_rule": 48.0
+   },
+   {
+    "conv": 2,
+    "columns": 1152,
+    "zero_columns": 115,
+    "edge_columns": 1037,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 30,
+    "dense": 96,
+    "expected_rule": 48.0
+   },
+   {
+    "conv": 3,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 33,
+    "dense": 96,
+    "expected_rule": 48.0
+   },
+   {
+    "conv": 4,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 33,
+    "dense": 96,
+    "expected_rule": 48.0
+   },
+   {
+    "conv": 5,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 36,
+    "dense": 96,
+    "expected_rule": 48.0
+   },
+   {
+    "conv": 6,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 36,
+    "dense": 96,
+    "expected_rule": 48.0
+   },
+   {
+    "conv": 7,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 33,
+    "dense": 96,
+    "expected_rule": 48.0
+   },
+   {
+    "conv": 8,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 36,
+    "dense": 96,
+    "expected_rule": 48.0
+   },
+   {
+    "conv": 9,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 30,
+    "dense": 96,
+    "expected_rule": 48.0
+   },
+   {
+    "conv": 10,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 36,
+    "dense": 96,
+    "expected_rule": 48.0
+   },
+   {
+    "conv": 11,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 33,
+    "dense": 96,
+    "expected_rule": 48.0
+   },
+   {
+    "conv": 12,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 8,
+    "longest": 48,
+    "independent": 48,
+    "shortest": 36,
+    "dense": 96,
+    "expected_rule": 48.0
+   }
+  ]
+ },
+ "edge25": {
+  "make": {
+   "file": "doc/demo_notebooks/vgg16_narrow_nm0/edge25.pth",
+   "float_accuracy": 10.0,
+   "layers": [
+    {
+     "conv": 1,
+     "K": 1,
+     "M0": 16,
+     "budget": 4,
+     "columns": 576,
+     "zero_columns": 58,
+     "kept": 1554,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 2,
+     "K": 1,
+     "M0": 16,
+     "budget": 4,
+     "columns": 1152,
+     "zero_columns": 115,
+     "kept": 3111,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 3,
+     "K": 1,
+     "M0": 16,
+     "budget": 4,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 6222,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 4,
+     "K": 2,
+     "M0": 16,
+     "budget": 4,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 6222,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 5,
+     "K": 2,
+     "M0": 16,
+     "budget": 4,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 6222,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 6,
+     "K": 2,
+     "M0": 16,
+     "budget": 4,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 6222,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 7,
+     "K": 4,
+     "M0": 16,
+     "budget": 4,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 6222,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 8,
+     "K": 4,
+     "M0": 16,
+     "budget": 4,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 6222,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 9,
+     "K": 4,
+     "M0": 16,
+     "budget": 4,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 6222,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 10,
+     "K": 4,
+     "M0": 16,
+     "budget": 4,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 6222,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 11,
+     "K": 4,
+     "M0": 16,
+     "budget": 4,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 6222,
+     "raised_to_one_step": 0
+    },
+    {
+     "conv": 12,
+     "K": 4,
+     "M0": 16,
+     "budget": 4,
+     "columns": 2304,
+     "zero_columns": 230,
+     "kept": 6222,
+     "raised_to_one_step": 0
+    }
+   ]
+  },
+  "check": [
+   {
+    "conv": 0,
+    "same_as_base": true,
+    "longest": 75,
+    "independent": 75,
+    "shortest": 72,
+    "dense": 96,
+    "expected_rule": null
+   },
+   {
+    "conv": 1,
+    "columns": 576,
+    "zero_columns": 58,
+    "edge_columns": 518,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 20,
+    "dense": 96,
+    "expected_rule": 24.0
+   },
+   {
+    "conv": 2,
+    "columns": 1152,
+    "zero_columns": 115,
+    "edge_columns": 1037,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 18,
+    "dense": 96,
+    "expected_rule": 24.0
+   },
+   {
+    "conv": 3,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 19,
+    "dense": 96,
+    "expected_rule": 24.0
+   },
+   {
+    "conv": 4,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 19,
+    "dense": 96,
+    "expected_rule": 24.0
+   },
+   {
+    "conv": 5,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 20,
+    "dense": 96,
+    "expected_rule": 24.0
+   },
+   {
+    "conv": 6,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 20,
+    "dense": 96,
+    "expected_rule": 24.0
+   },
+   {
+    "conv": 7,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 19,
+    "dense": 96,
+    "expected_rule": 24.0
+   },
+   {
+    "conv": 8,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 20,
+    "dense": 96,
+    "expected_rule": 24.0
+   },
+   {
+    "conv": 9,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 18,
+    "dense": 96,
+    "expected_rule": 24.0
+   },
+   {
+    "conv": 10,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 20,
+    "dense": 96,
+    "expected_rule": 24.0
+   },
+   {
+    "conv": 11,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 19,
+    "dense": 96,
+    "expected_rule": 24.0
+   },
+   {
+    "conv": 12,
+    "columns": 2304,
+    "zero_columns": 230,
+    "edge_columns": 2074,
+    "other_columns": 0,
+    "cost_max": 4,
+    "longest": 24,
+    "independent": 24,
+    "shortest": 20,
+    "dense": 96,
+    "expected_rule": 24.0
+   }
+  ]
+ }
+}

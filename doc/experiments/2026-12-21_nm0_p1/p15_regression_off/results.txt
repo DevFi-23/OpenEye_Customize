@@ -1,0 +1,55 @@
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[1-8] ======================== 1 passed in 259.30s (0:04:19) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[1-1] ======================== 1 passed in 259.78s (0:04:19) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[1-2] ======================== 1 passed in 261.41s (0:04:21) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[2-8] ======================== 1 passed in 263.47s (0:04:23) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[2-2] ======================== 1 passed in 263.99s (0:04:23) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_single_layer[2-1] ======================== 1 passed in 265.15s (0:04:25) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact3_ch1-1-1] ======================== 1 passed in 263.46s (0:04:23) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact3_ch1-1-8] ======================== 1 passed in 263.14s (0:04:23) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact1_ch4-1-1] ======================== 1 passed in 262.58s (0:04:22) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact1_ch4-1-8] ======================== 1 passed in 262.01s (0:04:22) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact3_ch1-2-8] ======================== 1 passed in 267.24s (0:04:27) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact3_ch1-2-1] ======================== 1 passed in 269.28s (0:04:29) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact1_ch4-2-1] ======================== 1 passed in 267.57s (0:04:27) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_const_two_layers[iact1_ch4-2-8] ======================== 1 passed in 268.58s (0:04:28) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_ramp_writeback[4-32] ======================== 1 passed in 270.05s (0:04:30) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_ramp_writeback[4-20] ======================== 1 passed in 271.89s (0:04:31) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_ramp_writeback[8-32] ======================== 1 passed in 270.29s (0:04:30) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_ramp_writeback[8-20] ======================== 1 passed in 271.00s (0:04:30) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_input_mapping[1-1] ======================== 1 passed in 253.67s (0:04:13) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_channel_order ======================== 1 passed in 262.38s (0:04:22) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_input_mapping[1-3] ======================== 1 passed in 258.26s (0:04:18) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_input_mapping[4-1] ======================== 1 passed in 259.20s (0:04:19) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_input_mapping[4-3] ======================== 1 passed in 257.40s (0:04:17) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_single_channel_writeback[1] ======================== 1 passed in 263.54s (0:04:23) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_single_channel_writeback[3] ======================== 1 passed in 266.54s (0:04:26) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_input[1-1] ======================== 1 passed in 260.96s (0:04:20) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_input[3-1] ======================== 1 passed in 263.10s (0:04:23) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_input[1-4] ======================== 1 passed in 266.72s (0:04:26) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_input[3-4] ======================== 1 passed in 266.39s (0:04:26) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_ramp[1-3] ======================== 1 passed in 261.54s (0:04:21) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_bias_order[2_kernels] ============================== 1 passed in 18.07s ==============================
+test/cocotb_fpga/test_conv_const.py::test_conv_bias_order[4_kernels] ============================== 1 passed in 17.03s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-1] ============================== 1 passed in 16.53s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-2] ============================== 1 passed in 16.92s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-3] ============================== 1 passed in 18.68s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-4] ============================== 1 passed in 18.66s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-5] ============================== 1 passed in 17.30s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[1-8] ============================== 1 passed in 17.69s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-1] ============================== 1 passed in 13.85s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-2] ============================== 1 passed in 13.77s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-3] ============================== 1 passed in 14.58s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-4] ============================== 1 passed in 14.43s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-5] ============================== 1 passed in 21.22s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_iact_channel_mapping[3-8] ============================== 1 passed in 21.06s ==============================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_ramp[1-4] ======================== 1 passed in 251.85s (0:04:11) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_ramp[3-3] ======================== 1 passed in 254.06s (0:04:14) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_ramp[3-4] ======================== 1 passed in 255.12s (0:04:15) =========================
+test/cocotb_fpga/test_conv_const.py::test_conv_tall_writeback ======================== 1 passed in 263.72s (0:04:23) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_mnist_conv[conv1_28x28_c1_f32] ======================== 1 passed in 150.38s (0:02:30) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[8x4_c8_f4] ============================== 1 passed in 27.37s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[8x4_c8_f64] ========================= 1 passed in 85.73s (0:01:25) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[8x4_c32_f32] ======================== 1 passed in 130.61s (0:02:10) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_mnist_conv1_with_padding ======================== 1 passed in 257.48s (0:04:17) =========================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[20x8_c1_f8] ============================== 1 passed in 37.61s ==============================
+test/cocotb_fpga/test_mnist_layers.py::test_random_data[8x4_c64_f64] ======================== 1 passed in 451.41s (0:07:31) =========================

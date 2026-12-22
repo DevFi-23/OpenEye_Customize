@@ -1,0 +1,14 @@
+2026-12-21 21:22:32 start at 2ad643f + working tree, steps: rtl base_off base_on reg_off reg_on unit
+2026-12-21 22:02:59 rtl: 20 rc 0, 0 other, of 20 (p15_rtl_log.txt)
+2026-12-21 22:06:50 base_off: exit 0 (12 PASS, 0 FAIL); cases with a cycle change (per comparison): 0
+2026-12-21 22:10:44 base_on: exit 0 (12 PASS, 0 FAIL); cases with a cycle change (per comparison): 0
+2026-12-21 22:46:29 STOPPED at the owner's request (machine shutdown) during reg_off: 55 of 291 done (55 passed, 0 other; conv_const 36, mnist_layers 19), the 6 running then killed (test_mnist_layers: test_mnist_conv conv2_14x14_c32_f64, conv3_7x7_c64_f64; test_random_data 14x14_c32_f32, mnist_conv2_14x14_c32_f64, 28x28_c1_f32, 40x8_c1_f8), 236 left in p15_regression_off/remaining_ids.txt; not run yet: reg_on, unit. Resume: p15_verify.sh reg_off_rest reg_on unit
+2026-12-22 08:58:24 start at 2ad643f + working tree, steps: reg_off_rest reg_on unit
+2026-12-22 12:08:17 reg_off_rest: rest: 236 run, 234 passed, 2 skipped, 0 other; 155 Dense layers checked (0 FAIL); 0 weight block lines, 0 shorter than dense
+; total: 291 run, 289 passed, 2 skipped, 0 other; 155 Dense layers checked (0 FAIL); 0 weight block lines, 0 shorter than dense
+2026-12-22 15:43:16 reg_on: 291 run, 289 passed, 2 skipped, 0 other; 155 Dense layers checked (0 FAIL); 244 weight block lines, 1 shorter than dense
+2026-12-22 15:44:54 unit: exit 0, ================= 949 passed, 62 warnings in 92.75s (0:01:32) ==================
+2026-12-22 15:44:54 done
+2026-12-22 16:00:46 start at 2ad643f + working tree, steps: reg_on_z50
+2026-12-22 19:11:00 reg_on_z50: 291 run, 289 passed, 2 skipped, 0 other; 155 Dense layers checked (0 FAIL); 244 weight block lines, 159 shorter than dense
+2026-12-22 19:11:00 done

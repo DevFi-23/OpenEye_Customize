@@ -422,7 +422,9 @@ Thêm `longest_wght_block(params, layer_params, weights)` (trong `wght_stream_ma
    cuối khác 0, cột có vị trí cuối bằng 0).
 2. Layer không có weight 0: cờ bật → khối = độ dài dense; stream giống hệt khi cờ tắt. **Trừ conv 0** (sửa 2026-12-21,
    tài liệu P1 mục 3.2): 3 kênh đệm thành 4 (#45), 3 trong 12 cột mỗi PE toàn 0 và chỉ cần 1 word, nên khối = 75 / 96
-   ngay cả khi không có weight 0; dùng conv 1–12 cho ý này.
+   ngay cả khi không có weight 0; dùng conv 1–12 cho ý này. (2026-12-22: số 75 chỉ đúng trên đường Python không đệm;
+   testbench đặt weight kênh đệm = 1, `channel_pad.fill_padding_channels`, nên trên chip conv 0 vẫn 96, tài liệu P1
+   mục 7.3. Ý này của unit test vẫn đúng.)
 3. Layer có weight chiếu theo quy tắc 50 % / 25 % (dùng `nm0_mask.project` trên weight ngẫu nhiên khác 0): khối =
    `used_iact_per_PE × W` (12 × 4 = 48, 12 × 2 = 24 ở VGG16-narrow).
 4. Cờ tắt: `wght_words_per_pe` và stream không đổi, kể cả khi có weight 0.
@@ -444,7 +446,7 @@ Checkpoint dùng cho cổng (trừ `nm50_ft`, `nm25_sr`, không cần độ chí
 | `nm50_ft`, `nm25_sr` (đã duyệt ở G0; thêm 2026-12-21) | cũng đầy đến giới hạn, với activation thật của model sẽ dùng; số chu kỳ của P1.6 lấy từ hai checkpoint này |
 | `edge50`, `edge25` (tạo mới, xem dưới) | mỗi cột có đúng `ngân sách − 1` giá trị khác 0 và vị trí cuối bằng 0 (cần ô kết thúc cột, chạm đúng giới hạn), khoảng 10 % cột toàn 0 |
 | `w80_ft` (đã có, không cấu trúc) | khối mỗi PE dài ngắn khác nhau, nhiều FILLER |
-| `base` (gốc) | cờ bật: conv 1–12 khối = dense, số chu kỳ các layer này phải **bằng hệt** khi tắt cờ; conv 0 khối 75 / 96 (kênh đệm, sửa 2026-12-21), ít chu kỳ hơn |
+| `base` (gốc) | cờ bật: khối = dense ở mọi conv (trong testbench weight kênh đệm conv 0 = 1, nên conv 0 cũng 96; tài liệu P1 mục 7.3), số chu kỳ cả mạng phải **bằng hệt** khi tắt cờ |
 
 `edge50` / `edge25`: script `doc/experiments/<ngày>_nm0_p1/make_edge.py` chép checkpoint gốc, áp mặt nạ biên lên
 `model_state_dict` (weight đã gộp, thứ mà `load_trained` đọc) **và** lên `bn_state_dict`, lưu cùng định dạng. Độ chính xác
@@ -475,17 +477,27 @@ sửa RTL**; báo chủ dự án.
 1. Cờ tắt: bộ hồi quy 287 test (danh sách 24 file trong hàm `regression` của `doc/experiments/2026-12-07_bug27/verify.sh`,
    Icarus, `xargs -P 6`, **không** đặt `OPENEYE_SKIP_FC_WRITE_CHECK`) → 287 / 287 PASS. Khoảng 3–4 giờ.
 2. Cờ bật: cùng bộ → tất cả PASS. Những ca có weight 0 (`USE_SPARSE_WGHTS=1` của testbench, `OPENEYE_WGHT_ZERO_FRACTION`,
-   `src/open_eye/DRAM.py`) sẽ chạy với khối ngắn, nên đây là phép thử rộng cho P1.
+   `src/open_eye/DRAM.py`) sẽ chạy với khối ngắn, nên đây là phép thử rộng cho P1. (2026-12-22: sai. 24 file đều đặt
+   `USE_SPARSE_WGHTS=0`, không file nào đặt `OPENEYE_WGHT_ZERO_FRACTION`, và `DRAMContents` thay số 0 ngẫu nhiên bằng ±1;
+   243 / 244 layer conv có khối = dense, chỉ 1 layer 95 / 96. Bộ này chỉ chứng minh cờ bật không làm hỏng gì; khối ngắn
+   được thử ở các lần chạy VGG16-narrow. Đã chạy thêm cùng bộ với cờ bật + `OPENEYE_WGHT_ZERO_FRACTION=0.5`: 289 pass +
+   2 bỏ qua / 291, 159 / 244 layer conv có khối ngắn, trên mọi nền tảng của bộ. Tài liệu P1 mục 7.6.)
 3. 12 ca mốc chu kỳ, cờ tắt:
    `OPENEYE_SIM=verilator venv/bin/python tools/run_profile.py --jobs 4 --compare doc/perf/baseline_2026-11-18` → không
    đổi chu kỳ nào.
 
 **Cổng G1** (đủ cả bốn):
 - G1a: mọi lần chạy VGG16-narrow ở trên PASS (17 layer khớp từng bit, nhãn đúng với tham chiếu).
-- G1b: `base` cờ bật = cờ tắt, đúng từng chu kỳ, ở conv 1–12 và các layer không phải conv; conv 0 ít chu kỳ hơn (khối
-  96 → 75 word). Bản 19/12 ghi "cả mạng đúng từng chu kỳ": sai vì conv 0, sửa 2026-12-21 (tài liệu P1 mục 3.2).
-- G1c: hồi quy cờ tắt 287 / 287, cờ bật tất cả PASS; 12 ca mốc không đổi.
+- G1b: `base` cờ bật = cờ tắt, đúng từng chu kỳ trên cả mạng. (2026-12-21 từng sửa thành "conv 1–12, conv 0 ít chu kỳ
+  hơn" theo đường Python; 2026-12-22 trả lại bản 19/12: testbench đệm conv 0 bằng weight 1 nên conv 0 cũng không đổi,
+  tài liệu P1 mục 7.3.)
+- G1c: hồi quy cờ tắt tất cả PASS (287 test ngày 2026-12-07; 291 ngày 2026-12-22, trong đó 2 test VGG16 bỏ qua trên
+  Icarus), cờ bật tất cả PASS; 12 ca mốc không đổi.
 - G1d: unit test pass.
+
+(2026-12-22: **G1 đạt cả bốn**, tài liệu P1 mục 7. G1a 20 / 20 lần chạy PASS; G1b 170 / 170 giá trị profile bằng hệt;
+G1c hồi quy cờ tắt và cờ bật 289 pass + 2 bỏ qua / 291 (thêm: cờ bật + một nửa weight conv bằng 0, cũng 289 + 2, 159 / 244
+layer có khối ngắn), 12 ca mốc không đổi; G1d 949 pass.)
 
 ### P1.6 Đo và so với ước lượng — 0,5 ngày
 Từ `profile.json` (ảnh 0, chế độ (1,1)), lập bảng cho `base`, `nm50_ft`, `nm25_sr` (cờ tắt / bật):
@@ -495,8 +507,8 @@ Từ `profile.json` (ảnh 0, chế độ (1,1)), lập bảng cho `base`, `nm50
 - chu kỳ một lượt của conv 3 (L3), so với ước lượng 205 → 135 / 113;
 - tổng chu kỳ so với ước lượng ≈ 639.430 / ≈ 538.655. Ước lượng tính trên activation của `base`; activation của hai
   checkpoint đã huấn luyện gần như vậy (số 0 theo MAC, `eval/<tên>.json` → `act_zero_fraction_mac`: base 48,97 %,
-  `nm50_ft` 48,58 %, `nm25_sr` 47,23 %), nên so được. Cờ bật cũng làm khối conv 0 ngắn đi ở mọi model (96 → 75 word,
-  kênh đệm, tài liệu P1 mục 3.2): tách phần conv 0 ra khi so với ước lượng.
+  `nm50_ft` 48,58 %, `nm25_sr` 47,23 %), nên so được. (Ghi chú 2026-12-21 "tách phần conv 0" bỏ đi 2026-12-22: trong
+  testbench conv 0 không ngắn đi, tài liệu P1 mục 7.3.)
 
 **Vì sao không đo trên `nm50_os` / `nm25_os`** (đổi 2026-12-21): mạng chỉ chiếu có activation khác hẳn mạng đã huấn
 luyện (số 0 theo MAC: `nm50_os` 45,88 %, `nm25_os` 36,95 %), mà pha compute bỏ qua activation 0. Đo trên chúng thì
