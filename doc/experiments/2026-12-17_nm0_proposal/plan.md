@@ -517,6 +517,17 @@ compute dài hơn thật, số chu kỳ không đại diện cho model sẽ dùn
 
 Nếu số đo chỉ được dưới một nửa mức giảm ước lượng thì phân tích vì sao (pha nào không co) trước khi đề xuất P2.
 
+(2026-12-22: **P1.6 xong**, tài liệu P1 mục 8. Ảnh 0, chế độ (1,1):
+
+- Phương án C trên cùng model: `nm50_ft` 806.724 → 645.971 (**−19,9 %**), `nm25_sr` 743.349 → 546.281 (**−26,5 %**).
+  Nạp weight −50 / −75 % ở conv 1–12; compute −15,6 đến −18,8 % mỗi conv.
+- So với `base` (934.170): −30,9 % / −41,5 %, ước lượng −31,3 % / −42,2 %. Đạt 98,5 % mức giảm ước lượng (ước lượng đã
+  quy về `base` hôm nay).
+- Một lượt L3, cùng cách đo với 205: 204,6 → 136,7 / 114,8. Lượt thật (bỏ lượt cuối, kéo tới hết writeback):
+  196,5 → 128,6 / 106,7.
+- Phần gửi iact (72) thành giới hạn dưới của lượt khi bật cờ. Vì vậy cờ bớt cùng ~24 chu kỳ mỗi lượt ở 50 % và 25 %.
+  Mức 25 % chỉ hơn nhờ MAC ngắn hơn và nạp weight ít hơn.)
+
 ### P1.7 Tài liệu và commit — 0,5 ngày
 `doc/experiments/<ngày>_nm0_p1.md`: những gì đã sửa (file, hàm), danh sách nơi đọc `trans_cycles_wght` (P1.3 bước 3), bảng
 G1, bảng P1.6, các ca lỗi nếu có. Một dòng vào `README_FI.md`. Commit theo từng bước P1.1 → P1.4, thêm một commit cho

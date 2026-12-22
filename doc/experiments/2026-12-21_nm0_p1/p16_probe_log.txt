@@ -1,0 +1,6 @@
+nm25_sr on: RESULT p16_nm25_sr_on: PASS (635 s) layer 3: weight block 24 of 96 words 
+nm50_ft on: RESULT p16_nm50_ft_on: PASS (733 s) layer 3: weight block 48 of 96 words 
+nm25_sr off: RESULT p16_nm25_sr_off: PASS (778 s) no block line
+nm50_ft off: RESULT p16_nm50_ft_off: PASS (827 s) no block line
+base off: RESULT p16_base_off: PASS (901 s) no block line
+done

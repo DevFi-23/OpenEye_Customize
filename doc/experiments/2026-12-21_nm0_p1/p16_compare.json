@@ -1,0 +1,380 @@
+{
+ "A": {
+  "base_off": {
+   "load_wght": 149580,
+   "compute": 686272,
+   "convert_iact": 54406,
+   "writeback": 30692,
+   "pooling": 11264,
+   "other": 1956,
+   "total": 934170
+  },
+  "base_on": {
+   "load_wght": 149580,
+   "compute": 686272,
+   "convert_iact": 54406,
+   "writeback": 30692,
+   "pooling": 11264,
+   "other": 1956,
+   "total": 934170
+  },
+  "nm50_ft_off": {
+   "load_wght": 149580,
+   "compute": 558826,
+   "convert_iact": 54406,
+   "writeback": 30692,
+   "pooling": 11264,
+   "other": 1956,
+   "total": 806724
+  },
+  "nm50_ft_on": {
+   "load_wght": 76620,
+   "compute": 471609,
+   "convert_iact": 54406,
+   "writeback": 30116,
+   "pooling": 11264,
+   "other": 1956,
+   "total": 645971
+  },
+  "nm25_sr_off": {
+   "load_wght": 149580,
+   "compute": 495451,
+   "convert_iact": 54406,
+   "writeback": 30692,
+   "pooling": 11264,
+   "other": 1956,
+   "total": 743349
+  },
+  "nm25_sr_on": {
+   "load_wght": 40140,
+   "compute": 408687,
+   "convert_iact": 54406,
+   "writeback": 29828,
+   "pooling": 11264,
+   "other": 1956,
+   "total": 546281
+  }
+ },
+ "B": {
+  "base": {
+   "load_wght": 0,
+   "compute": 0,
+   "convert_iact": 0,
+   "writeback": 0,
+   "pooling": 0,
+   "other": 0,
+   "total": 0
+  },
+  "nm50_ft": {
+   "load_wght": -72960,
+   "compute": -87217,
+   "convert_iact": 0,
+   "writeback": -576,
+   "pooling": 0,
+   "other": 0,
+   "total": -160753
+  },
+  "nm25_sr": {
+   "load_wght": -109440,
+   "compute": -86764,
+   "convert_iact": 0,
+   "writeback": -864,
+   "pooling": 0,
+   "other": 0,
+   "total": -197068
+  }
+ },
+ "C": {
+  "nm50_ft": {
+   "estimate": 639430,
+   "estimate_base": 931228,
+   "estimate_scaled": 641450,
+   "measured_on": 645971,
+   "measured_off": 806724,
+   "base": 934170,
+   "estimate_change": -31.33475368008694,
+   "measured_change": -30.85080873930869,
+   "measured_vs_estimate_scaled": 0.7047887639163785,
+   "zero_weights": -127446,
+   "option_c": -160753
+  },
+  "nm25_sr": {
+   "estimate": 538655,
+   "estimate_base": 931228,
+   "estimate_scaled": 540357,
+   "measured_on": 546281,
+   "measured_off": 743349,
+   "base": 934170,
+   "estimate_change": -42.1564858444978,
+   "measured_change": -41.52231392573086,
+   "measured_vs_estimate_scaled": 1.0963578683377988,
+   "zero_weights": -190821,
+   "option_c": -197068
+  }
+ },
+ "D": {
+  "nm50_ft": [
+   {
+    "layer": 0,
+    "compute_off": 22930,
+    "compute_on": 22930,
+    "load_wght_off": 960,
+    "load_wght_on": 960
+   },
+   {
+    "layer": 1,
+    "compute_off": 153738,
+    "compute_on": 129438,
+    "load_wght_off": 7680,
+    "load_wght_on": 3840
+   },
+   {
+    "layer": 3,
+    "compute_off": 77986,
+    "compute_on": 65838,
+    "load_wght_off": 15360,
+    "load_wght_on": 7680
+   },
+   {
+    "layer": 4,
+    "compute_off": 146050,
+    "compute_on": 121874,
+    "load_wght_off": 30720,
+    "load_wght_on": 15360
+   },
+   {
+    "layer": 6,
+    "compute_off": 36522,
+    "compute_on": 30524,
+    "load_wght_off": 15360,
+    "load_wght_on": 7680
+   },
+   {
+    "layer": 7,
+    "compute_off": 34426,
+    "compute_on": 28476,
+    "load_wght_off": 15360,
+    "load_wght_on": 7680
+   },
+   {
+    "layer": 8,
+    "compute_off": 34570,
+    "compute_on": 28618,
+    "load_wght_off": 15360,
+    "load_wght_on": 7680
+   },
+   {
+    "layer": 10,
+    "compute_off": 8758,
+    "compute_on": 7308,
+    "load_wght_off": 7680,
+    "load_wght_on": 3840
+   },
+   {
+    "layer": 11,
+    "compute_off": 8162,
+    "compute_on": 6718,
+    "load_wght_off": 7680,
+    "load_wght_on": 3840
+   },
+   {
+    "layer": 12,
+    "compute_off": 8222,
+    "compute_on": 6781,
+    "load_wght_off": 7680,
+    "load_wght_on": 3840
+   },
+   {
+    "layer": 13,
+    "compute_off": 8550,
+    "compute_on": 7102,
+    "load_wght_off": 7680,
+    "load_wght_on": 3840
+   },
+   {
+    "layer": 14,
+    "compute_off": 8642,
+    "compute_on": 7193,
+    "load_wght_off": 7680,
+    "load_wght_on": 3840
+   },
+   {
+    "layer": 15,
+    "compute_off": 8886,
+    "compute_on": 7425,
+    "load_wght_off": 7680,
+    "load_wght_on": 3840
+   }
+  ],
+  "nm25_sr": [
+   {
+    "layer": 0,
+    "compute_off": 22868,
+    "compute_on": 22868,
+    "load_wght_off": 960,
+    "load_wght_on": 960
+   },
+   {
+    "layer": 1,
+    "compute_off": 132634,
+    "compute_on": 108376,
+    "load_wght_off": 7680,
+    "load_wght_on": 1920
+   },
+   {
+    "layer": 3,
+    "compute_off": 66746,
+    "compute_on": 54638,
+    "load_wght_off": 15360,
+    "load_wght_on": 3840
+   },
+   {
+    "layer": 4,
+    "compute_off": 129594,
+    "compute_on": 105454,
+    "load_wght_off": 30720,
+    "load_wght_on": 7680
+   },
+   {
+    "layer": 6,
+    "compute_off": 32282,
+    "compute_on": 26328,
+    "load_wght_off": 15360,
+    "load_wght_on": 3840
+   },
+   {
+    "layer": 7,
+    "compute_off": 31460,
+    "compute_on": 25564,
+    "load_wght_off": 15360,
+    "load_wght_on": 3840
+   },
+   {
+    "layer": 8,
+    "compute_off": 31410,
+    "compute_on": 25510,
+    "load_wght_off": 15360,
+    "load_wght_on": 3840
+   },
+   {
+    "layer": 10,
+    "compute_off": 7894,
+    "compute_on": 6470,
+    "load_wght_off": 7680,
+    "load_wght_on": 1920
+   },
+   {
+    "layer": 11,
+    "compute_off": 7734,
+    "compute_on": 6325,
+    "load_wght_off": 7680,
+    "load_wght_on": 1920
+   },
+   {
+    "layer": 12,
+    "compute_off": 7732,
+    "compute_on": 6327,
+    "load_wght_off": 7680,
+    "load_wght_on": 1920
+   },
+   {
+    "layer": 13,
+    "compute_off": 7840,
+    "compute_on": 6422,
+    "load_wght_off": 7680,
+    "load_wght_on": 1920
+   },
+   {
+    "layer": 14,
+    "compute_off": 7900,
+    "compute_on": 6480,
+    "load_wght_off": 7680,
+    "load_wght_on": 1920
+   },
+   {
+    "layer": 15,
+    "compute_off": 7962,
+    "compute_on": 6530,
+    "load_wght_off": 7680,
+    "load_wght_on": 1920
+   }
+  ]
+ },
+ "E": {
+  "base_off": {
+   "profile_per_pass": 196.341796875,
+   "probe_passes": 512,
+   "pass_cycles": 196.48140900195693,
+   "pass_cycles_all": 204.56640625,
+   "wght_send": 98.0,
+   "iact_send": 72.0,
+   "pe_mac": 87.4774951076321,
+   "psum_read": 15.968688845401173,
+   "wght_send|iact_send": 72.0,
+   "compute_mac_share": 0.44530325186268366,
+   "model_pass": 205.0,
+   "model_wght_send": 98.0,
+   "model_mac": 88.0
+  },
+  "nm50_ft_off": {
+   "profile_per_pass": 152.31640625,
+   "probe_passes": 512,
+   "pass_cycles": 152.43248532289627,
+   "pass_cycles_all": 160.541015625,
+   "wght_send": 98.0,
+   "iact_send": 72.0,
+   "pe_mac": 43.42857142857143,
+   "psum_read": 15.968688845401173,
+   "wght_send|iact_send": 72.0,
+   "compute_mac_share": 0.2849742261431539,
+   "model_pass": 161.0,
+   "model_wght_send": 98,
+   "model_mac": 44.0
+  },
+  "nm50_ft_on": {
+   "profile_per_pass": 128.58984375,
+   "probe_passes": 512,
+   "pass_cycles": 128.61056751467711,
+   "pass_cycles_all": 136.720703125,
+   "wght_send": 50.0,
+   "iact_send": 72.0,
+   "pe_mac": 43.42857142857143,
+   "psum_read": 15.968688845401173,
+   "wght_send|iact_send": 47.81800391389432,
+   "compute_mac_share": 0.33755581882803243,
+   "model_pass": 135.0,
+   "model_wght_send": 50.0,
+   "model_mac": 44.0
+  },
+  "nm25_sr_off": {
+   "profile_per_pass": 130.36328125,
+   "probe_passes": 512,
+   "pass_cycles": 130.46771037181995,
+   "pass_cycles_all": 138.587890625,
+   "wght_send": 98.0,
+   "iact_send": 72.0,
+   "pe_mac": 21.46379647749511,
+   "psum_read": 15.968688845401173,
+   "wght_send|iact_send": 72.0,
+   "compute_mac_share": 0.16456416863931922,
+   "model_pass": 139.0,
+   "model_wght_send": 98,
+   "model_mac": 22.0
+  },
+  "nm25_sr_on": {
+   "profile_per_pass": 106.71484375,
+   "probe_passes": 512,
+   "pass_cycles": 106.6771037181996,
+   "pass_cycles_all": 114.798828125,
+   "wght_send": 26.0,
+   "iact_send": 72.0,
+   "pe_mac": 21.46379647749511,
+   "psum_read": 15.968688845401173,
+   "wght_send|iact_send": 23.786692759295498,
+   "compute_mac_share": 0.2010322486181778,
+   "model_pass": 113.0,
+   "model_wght_send": 26.0,
+   "model_mac": 22.0
+  }
+ }
+}
