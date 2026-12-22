@@ -533,6 +533,9 @@ Nếu số đo chỉ được dưới một nửa mức giảm ước lượng t
 G1, bảng P1.6, các ca lỗi nếu có. Một dòng vào `README_FI.md`. Commit theo từng bước P1.1 → P1.4, thêm một commit cho
 script và kết quả.
 
+(2026-12-22: **P1.7 xong, P1 hoàn tất**, tài liệu P1 mục 9: thay đổi theo file / hàm, cách dùng cờ, bảng G1, bảng P1.6,
+6 lỗi và phát hiện (không có lỗi RTL mới), commit từng bước `c3174a5` → `17f5469`, số liệu cho Q1. Unit test 949 passed.)
+
 ---
 
 ## 7. Bảng cổng và điểm quyết định

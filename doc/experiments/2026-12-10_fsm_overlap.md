@@ -99,6 +99,11 @@ Lượt tính (trung bình; một lượt = từ một sườn lên của `wght_
 | L11 | 64 | 152 | 98 | 72 | 38 | 16 | 25,9 % |
 | L16 | 15 | 93 | 38 | 36 | 26 | 6 | 28,6 % |
 
+(Ghi chú 2026-12-22: lượt cuối của mỗi layer kéo tới hết pha writeback, khoảng 4.300 chu kỳ ở L3. Vì vậy cột "Chu kỳ /
+lượt" là trung bình gồm cả phần đó, cao hơn lượt thật: L3 thật 196,5 chu kỳ (trung bình 511 lượt đầu, khớp compute / 512
+của profile) so với 205 ở đây. Các cột gửi weight / gửi iact / MAC / đọc psum không bị ảnh hưởng đáng kể. Xem
+`2026-12-21_nm0_p1.md` mục 8.3.)
+
 ## 4. Trả lời
 
 - **Giữa các phase: nối tiếp.** FSM chính là một thanh ghi trạng thái; mỗi chu kỳ đúng một trạng thái. Nạp qua DMA

@@ -25,7 +25,9 @@ P1.4 part (the plan's items 3-6 are the tests above):
     and runs of more than 15 zeros; no encoded word is a FILLER or an all-zero word; a block one word shorter is
     refused;
   * item 2: without zero weights the flag changes nothing on conv 1-12: block = dense, same registers, same stream
-    (conv 0 is the exception, its padding channel: test_conv0_padding_channel_shortens_the_block).
+    (conv 0 is the exception, its padding channel: test_conv0_padding_channel_shortens_the_block; only with an
+    all-zero padding channel, as here: the cocotb testbench sets its weights to channel_pad.PAD_WEIGHT = 1, so on the
+    RTL conv 0 keeps the dense block unless its own weights have zeros).
 VGG16-narrow untrained (the block depends on the zero pattern, not on the training) on the platform of the model runs
 (tools/nm0_geometry.build_layers); weights set directly in the DRAM layout [c][f][column][row]. Python only, no RTL.
 """
@@ -148,7 +150,10 @@ def test_no_zero_weights_give_the_dense_block(vgg, conv, monkeypatch):
 
 def test_conv0_padding_channel_shortens_the_block(vgg, monkeypatch):
     """Conv 0 has 3 input channels padded to 4 (#45): the columns of the padding channel are all zero and encode to
-    one word, so even without zero weights its block is shorter than the dense one (75 of 96 words here)."""
+    one word, so even without zero weights its block is shorter than the dense one (75 of 96 words here).
+    This is the Python path (DRAMContents, padding channel all zero). The cocotb testbench fills the padding channel's
+    weights with channel_pad.PAD_WEIGHT = 1 (channel_pad.fill_padding_channels, bug #22), so there the block stays 96
+    (doc/experiments/2026-12-21_nm0_p1.md, section 7.3)."""
     params, lp, g = layer(vgg, 0)
     monkeypatch.delenv("OPENEYE_WGHT_LAYOUT", raising=False)
     assert g["channels"] == 3 and lp.input_shape[3] == 4
