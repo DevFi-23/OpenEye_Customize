@@ -23,6 +23,8 @@
 #             DRAMContents.apply_wght_zero_fraction): short blocks on every platform of the regression (added
 #             2026-12-22, the owner's choice: the plain regression has no weight zeros, 243 / 244 blocks dense)
 #   unit      Python unit tests                                                G1d: all pass (949)
+# Flag off = OPENEYE_WGHT_BLOCK=dense since 2026-12-23, when longest became the default (doc section 10); the runs of
+# 2026-12-21/22 had the flag unset, which was the dense block then.
 D=doc/experiments/2026-12-21_nm0_p1
 cd "$(dirname "$0")/../../.."
 export PATH=$PWD/venv/bin:$PATH PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
@@ -84,10 +86,10 @@ for step in $STEPS; do
         for w in 1 2 3 4 5 6; do bash $D/p15_rtl.sh > /dev/null 2>&1 & sleep 20; done
         wait
         log "rtl: $(grep -c ': rc 0,' $D/p15_rtl_log.txt) rc 0, $(grep -vc ': rc 0,' $D/p15_rtl_log.txt) other, of $(grep -c . $D/p15_rtl_log.txt) (p15_rtl_log.txt)";;
-    base_off) log "base_off: $(profile base_off)";;
+    base_off) log "base_off: $(export OPENEYE_WGHT_BLOCK=dense; profile base_off)";;
     base_on) log "base_on: $(export OPENEYE_WGHT_BLOCK=longest; profile base_on)";;
-    reg_off) log "reg_off: $(regression $D/p15_regression_off)";;
-    reg_off_rest) log "reg_off_rest: $(rest $D/p15_regression_off)";;
+    reg_off) log "reg_off: $(export OPENEYE_WGHT_BLOCK=dense; regression $D/p15_regression_off)";;
+    reg_off_rest) log "reg_off_rest: $(export OPENEYE_WGHT_BLOCK=dense; rest $D/p15_regression_off)";;
     reg_on_z50) log "reg_on_z50: $(export OPENEYE_WGHT_BLOCK=longest OPENEYE_WGHT_ZERO_FRACTION=0.5; regression $D/p15_regression_on_z50)";;
     reg_on) log "reg_on: $(export OPENEYE_WGHT_BLOCK=longest; regression $D/p15_regression_on)";;
     unit)

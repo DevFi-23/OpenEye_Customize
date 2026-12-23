@@ -167,19 +167,22 @@ def _write_stream_layer(params, layer_params, dram_layer_content, return_dict, l
 
 def set_wght_block(params, layer_params, weights, layer_number=None):
     """Block length of a convolution's weights under OPENEYE_WGHT_BLOCK (N:M0 plan,
-    doc/experiments/2026-12-17_nm0_proposal/plan.md, step P1.3; doc/experiments/2026-12-21_nm0_p1.md section 5).
+    doc/experiments/2026-12-17_nm0_proposal/plan.md, step P1.3; doc/experiments/2026-12-21_nm0_p1.md sections 5, 10).
 
-    OPENEYE_WGHT_BLOCK unset (or empty): every PE block is the dense one, ceil(used_wght_per_PE / PARALLEL_MACS) words,
-    as before; nothing changes. OPENEYE_WGHT_BLOCK=longest, Conv2D layer (not depthwise, Dense, GEMM or pooling) with
-    CSC weights (WGHT_SPARSITY_EN = 1 in params, the layer's own view in a runtime build): the block is the longest
-    encoded block of the layer's weights (wght_stream_mapper.longest_wght_block), stored in
-    layer_params.wght_block_words, which wght_words_per_pe returns (status field used_wght_per_PE, the PE blocks of the
-    stream); trans_cycles_wght is recomputed to match (calculate_wght_transmission_cycles). In serial mode
-    LayerMapper.make_stream sets trans_cycles_wght to the stream length anyway.
+    OPENEYE_WGHT_BLOCK=longest, the default since 2026-12-23 (also when unset or empty; plan decision D9): for a Conv2D
+    layer (not depthwise, Dense, GEMM or pooling) with CSC weights (WGHT_SPARSITY_EN = 1 in params, the layer's own view
+    in a runtime build) the block is the longest encoded block of the layer's weights
+    (wght_stream_mapper.longest_wght_block), stored in layer_params.wght_block_words, which wght_words_per_pe returns
+    (status field used_wght_per_PE, the PE blocks of the stream); trans_cycles_wght is recomputed to match
+    (calculate_wght_transmission_cycles). In serial mode LayerMapper.make_stream sets trans_cycles_wght to the stream
+    length anyway. Without zero weights this is the dense block and the stream is the same.
+    OPENEYE_WGHT_BLOCK=dense: every PE block is the dense one, ceil(used_wght_per_PE / PARALLEL_MACS) words, whatever
+    the zeros (the only behaviour until 2026-12-21, the default until 2026-12-23).
+    The experiment hook OPENEYE_WGHT_LAYOUT=dense / dense_nocheck streams every weight and needs the dense block: it gets
+    it when OPENEYE_WGHT_BLOCK is unset, and is refused together with an explicit longest.
 
     Runs in the parent process before the per-repetition children, so every repetition streams the same block. A
-    wght_block_words left on the same layer_params by an earlier call with the flag on is removed when the flag is off
-    or does not apply.
+    wght_block_words left on the same layer_params by an earlier call is removed when the dense block applies.
 
     Args:
         params: OpenEye parameters of the layer (write_stream's params)
@@ -191,18 +194,19 @@ def set_wght_block(params, layer_params, weights, layer_number=None):
         int or None: the block length set, None when the dense block applies
     """
     mode = os.environ.get("OPENEYE_WGHT_BLOCK", "")
-    if mode not in ("", "longest"):
-        raise ValueError("OPENEYE_WGHT_BLOCK=%s: use longest, or leave it unset for the dense block" % mode)
+    if mode not in ("", "longest", "dense"):
+        raise ValueError("OPENEYE_WGHT_BLOCK=%s: use longest (the default) or dense" % mode)
+    layout = os.environ.get("OPENEYE_WGHT_LAYOUT", "")
+    dense_layout = layout in ("dense", "dense_nocheck")
     name = str(layer_params.layer_name)
     conv = "Conv" in name and "Depthwise" not in name
     csc = bool(int(getattr(params, "WGHT_SPARSITY_EN", getattr(params, "SPARSITY_EN", 1))))
-    if mode != "longest" or not conv or not csc:
+    if mode == "dense" or (mode == "" and dense_layout) or not conv or not csc:
         if getattr(layer_params, "wght_block_words", None) is not None:
             del layer_params.wght_block_words
             layer_params.calculate_wght_transmission_cycles(params)
         return None
-    layout = os.environ.get("OPENEYE_WGHT_LAYOUT", "")
-    if layout in ("dense", "dense_nocheck"):
+    if dense_layout:
         raise ValueError("OPENEYE_WGHT_BLOCK=longest measures the CSC blocks; OPENEYE_WGHT_LAYOUT=%s lays out every "
                          "weight (dense columns), which a shorter block cannot hold: unset one of the two" % layout)
     from open_eye.wght_stream_mapper import longest_wght_block

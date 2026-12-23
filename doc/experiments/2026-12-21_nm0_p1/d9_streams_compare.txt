@@ -1,0 +1,12 @@
+# default (flag unset) vs p13_streams_on.json (longest, 30d8e5f)
+base: 17 layers, weight words 149370, 9 s
+nm50_ft: 17 layers, weight words 76410, 4 s
+nm25_sr: 17 layers, weight words 39930, 3 s
+w80_ft: 17 layers, weight words 62480, 4 s
+identical: every section of every layer (68 layers)
+# off (OPENEYE_WGHT_BLOCK=dense) vs p13_streams_off.json (unset, 30d8e5f)
+base: 17 layers, weight words 149580, 9 s
+nm50_ft: 17 layers, weight words 149580, 4 s
+nm25_sr: 17 layers, weight words 149580, 4 s
+w80_ft: 17 layers, weight words 149580, 5 s
+identical: every section of every layer (68 layers)

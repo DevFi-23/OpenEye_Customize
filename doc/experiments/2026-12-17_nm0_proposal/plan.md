@@ -33,7 +33,7 @@ hoá dài nhất của layer (phương án C) thay vì độ dài dense.
 | Pha | Làm gì | Ra gì | Cổng (phải đạt mới đi tiếp) |
 |---|---|---|---|
 | P0 | Mặt nạ theo cột + huấn luyện lại VGG16-narrow ở 50 % và 25 % | Checkpoint `nm50_*`, `nm25_*`; độ chính xác int8 trên 10.000 ảnh | G0: nhóm cột khớp mapper; 0 cột vi phạm sau lượng tử; độ chính xác đạt ngưỡng (mục 2) |
-| P1 | Độ dài khối = khối mã hoá dài nhất, bật bằng `OPENEYE_WGHT_BLOCK=longest` | Đường toolchain mới + test; số chu kỳ đo trên RTL | G1: RTL khớp từng bit với khối ngắn; hồi quy không đổi khi tắt cờ; số chu kỳ đo được |
+| P1 | Độ dài khối = khối mã hoá dài nhất, bật bằng `OPENEYE_WGHT_BLOCK=longest` (mặc định từ 2026-12-23, D9) | Đường toolchain mới + test; số chu kỳ đo trên RTL | G1: RTL khớp từng bit với khối ngắn; hồi quy không đổi khi tắt cờ; số chu kỳ đo được |
 
 P1 **không cần chờ** P0 huấn luyện xong: để kiểm RTL khớp từng bit chỉ cần mặt nạ vừa chiếu (`--epochs 0`), không cần độ
 chính xác. Xem thứ tự ở mục 9. Còn **số chu kỳ** (P1.6) thì đo trên checkpoint đã huấn luyện và đã duyệt ở G0 (`nm50_ft`,
@@ -59,7 +59,7 @@ chưa chốt thì dùng mặc định và ghi rõ trong tài liệu thí nghiệ
 | D6 | Điểm số để chọn weight giữ lại | \|weight sau khi gộp BatchNorm\| = \|w · γ / √(var + ε)\| | Một cột trộn nhiều filter có hệ số BN khác nhau, nên so trên weight đã gộp (đúng với analysis.py) |
 | D7 | Cách huấn luyện | 50 %: mặt nạ cố định, 3 epoch, lr 0,01 (giống w50_ft). 25 %: thử 3 cách (mục P0.4), lấy cách tốt nhất | Kết quả P0.5: 25 % lấy SR-STE (`nm25_sr`, 10 + 2 epoch, lr 0,02). P0.7 (2026-12-21): khoảng 0,97 trong 1,30 điểm lợi là do 12 epoch / lr 0,02; SR-STE thêm 0,33 [−0,17; +0,83], không phân biệt được với 0. Cho model khác: mặc định mặt nạ cố định với đủ epoch, SR-STE là lựa chọn thứ hai |
 | D8 | Phương án C áp ở mức | Một độ dài khối cho cả layer | Với model theo quy tắc, mọi PE đều chạm cùng giới hạn nên mức layer là đủ |
-| D9 ★ | Bật phương án C mặc định? | Không: sau P1 vẫn tắt mặc định, chủ dự án quyết | Cờ `OPENEYE_WGHT_BLOCK=longest` |
+| D9 ★ | Bật phương án C mặc định? | **Chốt 2026-12-23 (Q1): có.** (Đề xuất ban đầu: không, sau P1 vẫn tắt.) | Không đặt cờ = `longest`; tắt bằng `OPENEYE_WGHT_BLOCK=dense`. Tài liệu P1 mục 10 |
 | D10 | Đổi nhãn filter, mặt nạ lồng nhau (báo cáo mục 6.4, 6.5) | Ngoài phạm vi P0/P1 (chỉ cần khi chạy trên bản dựng khác) | Làm sau, mục 8 |
 
 ---
@@ -545,7 +545,7 @@ script và kết quả.
 | Q0 | Trước P0 | Chủ dự án | Chốt D5 (ngưỡng độ chính xác); commit cây làm việc (bước 0). **Xong 2026-12-21:** D5 giữ mặc định (chip ≥ 90,17 % / ≥ 89,17 %) |
 | G0 | Cuối P0 | Dev đo, chủ dự án duyệt | Nhóm cột đúng; 0 vi phạm; độ chính xác 50 % / 25 %. **Duyệt 2026-12-21:** `nm50_ft` 90,43 %, `nm25_sr` 89,76 % (mục 5, "Kết quả P0 và G0") |
 | G1 | Cuối P1 | Dev đo, chủ dự án duyệt | RTL khớp từng bit với khối ngắn; hồi quy; số chu kỳ |
-| Q1 | Sau G1 | Chủ dự án | Bật phương án C mặc định (D9)? Làm P2 (sửa RTL)? Chỉ 50 % hay cả 25 % (mức 25 % đổi khoảng 0,9 điểm độ chính xác lấy số chu kỳ đo ở P1.6)? Kết quả P0.7: mặt nạ cố định 12 epoch ≈ SR-STE (chênh 0,33 điểm, không phân biệt được) |
+| Q1 | Sau G1 | Chủ dự án | Bật phương án C mặc định (D9)? **Có, 2026-12-23.** Còn chờ quyết: Làm P2 (sửa RTL)? Chỉ 50 % hay cả 25 % (mức 25 % đổi khoảng 0,9 điểm độ chính xác lấy số chu kỳ đo ở P1.6)? Kết quả P0.7: mặt nạ cố định 12 epoch ≈ SR-STE (chênh 0,33 điểm, không phân biệt được) |
 
 ---
 
@@ -590,8 +590,8 @@ Bước 0 ─► P0.1 ─► P0.2 ─► P0.3 (fixed + --epochs 0) ─┬─► 
 - [x] `test/test_nm0_groups.py`, `test/test_nm0_mask.py`, test huấn luyện, `test/test_wght_block.py` (P0 xong: ba file đầu, test huấn luyện = `test/test_train_nm0.py`; `test_wght_block.py` của P1 xong 2026-12-21 ở P1.4, 38 test)
 - [x] `conv_wght_encoding.encoded_words`, `ConvWghtStreamMapper.pe_columns`, `longest_wght_block`, cờ `OPENEYE_WGHT_BLOCK` (P1.1 xong 2026-12-21: `encoded_words`, `pe_columns`; P1.2 xong 2026-12-21: `longest_wght_block`; P1.3 xong 2026-12-21: cờ `OPENEYE_WGHT_BLOCK=longest`, `set_wght_block`; `doc/experiments/2026-12-21_nm0_p1.md`)
 - [x] `doc/experiments/<ngày>_nm0_p0.md` + thư mục (script, log, `eval/*.json`): `doc/experiments/2026-12-19_nm0_p0.md`, tổng kết ở mục 0
-- [ ] `doc/experiments/<ngày>_nm0_p1.md` + thư mục (script, log, `profile.json`, kết quả hồi quy) (bắt đầu: `doc/experiments/2026-12-21_nm0_p1.md`)
-- [ ] Dòng nhật ký trong `README_FI.md` cho P0 và P1 (P0 xong 2026-12-21)
+- [x] `doc/experiments/<ngày>_nm0_p1.md` + thư mục (script, log, `profile.json`, kết quả hồi quy): `doc/experiments/2026-12-21_nm0_p1.md` (xong 2026-12-22, mục 9)
+- [x] Dòng nhật ký trong `README_FI.md` cho P0 và P1 (P0 xong 2026-12-21, P1 xong 2026-12-22)
 - [x] Bảng G0 điền đủ (2026-12-20); chủ dự án chốt D5 và duyệt G0 2026-12-21 (`nm50_ft`, `nm25_sr`)
 - [x] Tài liệu P0: sửa câu kết luận về SR-STE (mục 5, "Kết quả P0 và G0") (2026-12-21)
 - [x] P0.7 `nm25_ft12` (tuỳ chọn): `eval/nm25_ft12.json`, kết quả `paired.py`, một mục trong tài liệu P0 (2026-12-21, mục 7)

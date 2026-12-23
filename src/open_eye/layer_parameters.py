@@ -174,11 +174,12 @@ def wght_words_per_pe(layer_params, params):
     doc/experiments/2026-11-10_bug46_47.md section 5; refused by check_dense_wght_slots from 2026-11-10 to 2026-12-05).
 
     CSC weights: the encoded columns (conv_wght_encoding.encode_columns) must fit ceil(used_wght_per_PE /
-    PARALLEL_MACS) words, unchanged; a layer whose columns need more stops in the encoder (ValueError). With
-    OPENEYE_WGHT_BLOCK=longest (N:M0 plan, doc/experiments/2026-12-17_nm0_proposal/plan.md, step P1.3)
-    test_utils_main.set_wght_block stores the longest encoded block of the layer's weights in
-    layer_params.wght_block_words (wght_stream_mapper.longest_wght_block): the block is then that long, every PE block
-    still holds its columns, and the stream and the load phase shrink with the zero weights."""
+    PARALLEL_MACS) words, unchanged; a layer whose columns need more stops in the encoder (ValueError). By default
+    (OPENEYE_WGHT_BLOCK unset or longest; dense keeps the dense block; N:M0 plan,
+    doc/experiments/2026-12-17_nm0_proposal/plan.md, step P1.3 and decision D9) test_utils_main.set_wght_block stores
+    the longest encoded block of the layer's weights in layer_params.wght_block_words
+    (wght_stream_mapper.longest_wght_block): the block is then that long, every PE block still holds its columns, and
+    the stream and the load phase shrink with the zero weights."""
     macs = params.PARALLEL_MACS
     packed = math.ceil(layer_params.used_wght_per_PE / macs)
     if int(getattr(params, "WGHT_SPARSITY_EN", getattr(params, "SPARSITY_EN", 1))):

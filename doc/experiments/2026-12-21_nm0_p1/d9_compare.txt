@@ -1,0 +1,6 @@
+base: flag unset (2026-12-23) against longest (P1.5): 1131 values, 0 different
+nm50_ft: flag unset (2026-12-23) against longest (P1.5): 1131 values, 0 different
+nm25_sr: flag unset (2026-12-23) against longest (P1.5): 1131 values, 0 different
+w95_ft_dense    total  719375  load_wght 149580  compute 471477
+w95_ft_default  total  516044  load_wght  34680  compute 384002
+w90_ft_default  total  537285  load_wght  44340  compute 395499

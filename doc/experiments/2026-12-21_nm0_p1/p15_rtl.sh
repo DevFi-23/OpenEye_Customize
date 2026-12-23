@@ -2,8 +2,9 @@
 # N:M0 P1.5 (plan doc/experiments/2026-12-17_nm0_proposal/plan.md): VGG16-narrow on the RTL (Verilator, profiler),
 # test_real_model.py::test_real_vgg16_narrow[<image>], one checkpoint, flag and image per job:
 #   on  = OPENEYE_WGHT_BLOCK=longest (each CSC conv's weight block = its longest encoded block, P1.3)
-#   off = the flag unset (dense block, today's streams)
-# Jobs <name>:<on|off>:<image>: the 8 checkpoints of the gate x images 0, 1 with the flag on; flag off on image 0 of
+#   off = OPENEYE_WGHT_BLOCK=dense (the dense block; when P1.5 ran, 2026-12-21, this was the unset flag)
+#   default = the flag unset (longest since 2026-12-23, doc section 10)
+# Jobs <name>:<on|off|default>:<image>: the 8 checkpoints of the gate x images 0, 1 with the flag on; flag off on image 0 of
 # nm50_ft and nm25_sr (P1.6); flag off on images 0 and 1 of base (G1b, base on = off outside conv 0, on the same
 # build and day; added to the plan's 18 runs).
 # Several workers can run at once: a job is taken with an atomic mkdir of p15_rtl/.lock_<job>; each job has its own
@@ -35,7 +36,8 @@ for job in $JOBS; do
   esac
   case $flag in
     on) flag_env="OPENEYE_WGHT_BLOCK=longest";;
-    off) flag_env="OPENEYE_WGHT_BLOCK=";;
+    off) flag_env="OPENEYE_WGHT_BLOCK=dense";;
+    default) flag_env="-u OPENEYE_WGHT_BLOCK";;
     *) echo "$name: unknown flag $flag" >> $D/p15_rtl_log.txt; rmdir $O/.lock_$name; continue;;
   esac
   tag=_p1_$name

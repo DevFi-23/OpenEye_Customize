@@ -1,0 +1,2 @@
+cifar10_vgg16_narrow_model.pth: 17 layers, set_wght_block 0.60 s; write_stream dense 2.80 s, longest 3.46 s
+vgg16_narrow_nm0/nm25_sr.pth: 17 layers, set_wght_block 0.55 s; write_stream dense 2.87 s, longest 2.82 s

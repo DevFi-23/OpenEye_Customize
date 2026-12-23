@@ -15,7 +15,7 @@ mkdir -p $O
 export PATH=$PWD/venv/bin:$PATH
 unset OPENEYE_WGHT_BLOCK OPENEYE_WGHT_ZERO_FRACTION OPENEYE_LAYER_ONLY OPENEYE_RUN_TAG OPENEYE_SIM OPENEYE_MEM
 one() {   # name checkpoint flag
-  local tag=p16_$1_$3 start=$(date +%s) flag=""
+  local tag=p16_$1_$3 start=$(date +%s) flag="OPENEYE_WGHT_BLOCK=dense"   # unset until 2026-12-23, when longest became the default
   [ $3 = on ] && flag="OPENEYE_WGHT_BLOCK=longest"
   r=$(env $flag timeout 10800 python $F/run_probe.py $tag $2 0 3 2>&1 | grep RESULT)
   cp test/.temp/probe_overlap_$tag/overlap.json $O/$1_$3.json 2>/dev/null

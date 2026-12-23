@@ -1,9 +1,11 @@
 """N:M0 P1.3 (plan doc/experiments/2026-12-17_nm0_proposal/plan.md): the whole test_utils_main.write_stream output of
 every layer of VGG16-narrow (17 layers, every repetition, every section: status registers, iact, wght, psum,
-quantize), platform of the model runs, with OPENEYE_WGHT_BLOCK unset or =longest. Records per layer the length and
+quantize), platform of the model runs, with OPENEYE_WGHT_BLOCK dense, longest or unset. Records per layer the length and
 SHA-256 of each section, the block (wght_block_words) and trans_cycles_wght of the parent's layer_params afterwards.
 
-  --flag off|on    OPENEYE_WGHT_BLOCK unset / =longest
+  --flag off|on|default   OPENEYE_WGHT_BLOCK = dense / longest / unset. Since 2026-12-23 unset means longest (doc section
+                   10); until then unset was the dense block and "dense" did not exist, so code before that date needs
+                   --flag default for the flag-off streams.
   --out FILE       write the JSON
   --compare FILE   exit 1 unless every stream equals FILE's (flag off: before / after the P1.3 change)
   --analyse OFF ON compare a flag-off and a flag-on JSON of the same code (no run)
@@ -45,10 +47,9 @@ def run(name, path, flag):
     _net, _ckpt, model, lps, params = geo.build_checkpoint(path)
     dram = DRAM.DRAMContents(model, lps)
     dram.write_initial_data_to_dram(model, lps, 0, 0, seed=0)   # the input image is random: fix it
-    if flag == "on":
-        os.environ["OPENEYE_WGHT_BLOCK"] = "longest"
-    else:
-        os.environ.pop("OPENEYE_WGHT_BLOCK", None)
+    os.environ.pop("OPENEYE_WGHT_BLOCK", None)
+    if flag != "default":
+        os.environ["OPENEYE_WGHT_BLOCK"] = {"on": "longest", "off": "dense"}[flag]
     handler = Lines()
     logging.getLogger("cocotb").addHandler(handler)
     logging.getLogger("cocotb").setLevel(logging.INFO)
@@ -112,7 +113,7 @@ def analyse(off_file, on_file):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--flag", choices=("off", "on"))
+    parser.add_argument("--flag", choices=("off", "on", "default"))
     parser.add_argument("--out")
     parser.add_argument("--compare")
     parser.add_argument("--analyse", nargs=2, metavar=("OFF", "ON"))

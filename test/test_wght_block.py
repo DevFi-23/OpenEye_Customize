@@ -12,13 +12,16 @@ P1.2 part (this file grows in P1.4):
   * a layer's weight stream does not depend on the layer_repetition its mapper is built with (get_wght_stream sets it
     to every pass in turn), so one block length per layer is valid for every repetition;
   * dense weights (WGHT_SPARSITY_EN = 0) are refused, and so is a block longer than the dense one.
-P1.3 part (the flag OPENEYE_WGHT_BLOCK=longest, test_utils_main.set_wght_block, layer_parameters.wght_words_per_pe):
+P1.3 part (OPENEYE_WGHT_BLOCK, test_utils_main.set_wght_block, layer_parameters.wght_words_per_pe). Since 2026-12-23
+longest is the default (plan decision D9): "flag on" = unset, empty or longest, "flag off" = dense:
+  * unset and empty give the block, registers and stream of longest; with OPENEYE_WGHT_LAYOUT=dense and the flag unset
+    the dense block applies;
   * flag off: nothing set, block, trans_cycles_wght and registers as before; a block left by an earlier call is removed;
   * flag on: the block is longest_wght_block, trans_cycles_wght = passes x block x DMA words per PE word = the weight
     stream's length; of all status registers only used_wght_per_PE and trans_cycles_wght change; trans_cycles_iact /
     trans_cycles_psum keep their values (set_bias_per_filter changes trans_cycles_psum after calculate_transmission_cycles);
-  * no effect on dense weights (WGHT_SPARSITY_EN = 0), pooling and Dense layers; an unknown flag value, the flag with
-    OPENEYE_WGHT_LAYOUT=dense and a block outside 1 ... dense are refused; write_stream logs the block.
+  * no effect on dense weights (WGHT_SPARSITY_EN = 0), pooling and Dense layers; an unknown flag value, an explicit
+    longest with OPENEYE_WGHT_LAYOUT=dense and a block outside 1 ... dense are refused; write_stream logs the block.
 P1.4 part (the plan's items 3-6 are the tests above):
   * item 1: encoded_words = the words encode_columns writes before its first FILLER word, on random PEs whose columns
     include all-zero columns, columns with only the last position non-zero, columns ending in zeros, zero-free columns
@@ -226,7 +229,7 @@ def test_block_longer_than_dense_is_refused(vgg, monkeypatch):
         wsm.longest_wght_block(params, lp, weights)
 
 
-# ---------------------------------------------------------------- P1.3: the flag OPENEYE_WGHT_BLOCK=longest
+# ---------------------------------------------------------------- P1.3: OPENEYE_WGHT_BLOCK (default: longest)
 
 @pytest.fixture(scope="module")
 def vgg_dram(vgg):
@@ -269,8 +272,52 @@ def dma_words_per_pe_word(params):
     return math.ceil(params.NUM_GLB_WGHT * params.Clusters * params.WGHT_Trans_Bitwidth / params.DMA_BITWIDTH)
 
 
-def test_flag_off_changes_nothing(vgg, vgg_dram, monkeypatch):
+@pytest.mark.parametrize("value", (None, ""))
+def test_longest_is_the_default(vgg, vgg_dram, value, monkeypatch):
+    """Unset or empty: same block, registers and stream as OPENEYE_WGHT_BLOCK=longest, shorter than the dense block."""
+    monkeypatch.delenv("OPENEYE_WGHT_LAYOUT", raising=False)
+    params, lp, content, budget = projected_layer(vgg, vgg_dram, 8, 0.25)
+    explicit = copy.deepcopy(lp)
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "longest")
+    block = tum.set_wght_block(params, explicit, content[1])
+    if value is None:
+        monkeypatch.delenv("OPENEYE_WGHT_BLOCK")
+    else:
+        monkeypatch.setenv("OPENEYE_WGHT_BLOCK", value)
+    assert tum.set_wght_block(params, lp, content[1]) == block < math.ceil(lp.used_wght_per_PE / params.PARALLEL_MACS)
+    assert lp.trans_cycles_wght == explicit.trans_cycles_wght
+    assert registers_and_stream(params, lp, content, monkeypatch) \
+        == registers_and_stream(params, explicit, content, monkeypatch)
+
+
+@pytest.mark.parametrize("layout", ("dense", "dense_nocheck"))
+@pytest.mark.parametrize("value", (None, "dense"))
+def test_dense_layout_gets_the_dense_block(vgg, vgg_dram, layout, value, monkeypatch):
+    """The experiment hook OPENEYE_WGHT_LAYOUT streams every weight: the default must not shorten its block, and must
+    not refuse it either (only an explicit longest does, test_bad_values_are_refused)."""
+    params, lp, content, budget = projected_layer(vgg, vgg_dram, 1, 0.25)
+    before = lp.trans_cycles_wght
+    monkeypatch.setenv("OPENEYE_WGHT_LAYOUT", layout)
+    if value is None:
+        monkeypatch.delenv("OPENEYE_WGHT_BLOCK", raising=False)
+    else:
+        monkeypatch.setenv("OPENEYE_WGHT_BLOCK", value)
+    assert tum.set_wght_block(params, lp, content[1]) is None
+    assert not hasattr(lp, "wght_block_words") and lp.trans_cycles_wght == before
+
+
+def test_all_zero_weights_give_one_word_per_column(vgg, vgg_dram, monkeypatch):
+    """The shortest block: a convolution whose weights are all zero still sends one (end) word per column, never an
+    empty block."""
     monkeypatch.delenv("OPENEYE_WGHT_BLOCK", raising=False)
+    monkeypatch.delenv("OPENEYE_WGHT_LAYOUT", raising=False)
+    params, lp, content, budget = projected_layer(vgg, vgg_dram, 5, 0.25)
+    zeros = (np.asarray(content[1]) * 0).tolist()
+    assert tum.set_wght_block(params, lp, zeros) == lp.used_iact_per_PE
+
+
+def test_flag_off_changes_nothing(vgg, vgg_dram, monkeypatch):
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "dense")
     params, lp, content, budget = projected_layer(vgg, vgg_dram, 1, 0.25)
     before = lp.trans_cycles_wght
     assert tum.set_wght_block(params, lp, content[1]) is None
@@ -298,7 +345,7 @@ def test_only_the_block_registers_change(vgg, vgg_dram, conv, monkeypatch):
     trans_cycles_wght change; the weight stream is passes x block x DMA words long, the other sections are equal."""
     monkeypatch.delenv("OPENEYE_WGHT_LAYOUT", raising=False)
     params, lp, content, budget = projected_layer(vgg, vgg_dram, conv, 0.5)
-    monkeypatch.delenv("OPENEYE_WGHT_BLOCK", raising=False)
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "dense")
     off_lp = copy.deepcopy(lp)
     tum.set_wght_block(params, off_lp, content[1])
     regs_off, stream_off = registers_and_stream(params, off_lp, content, monkeypatch)
@@ -323,7 +370,7 @@ def test_flag_off_after_on_removes_the_block(vgg, vgg_dram, monkeypatch):
     monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "longest")
     assert tum.set_wght_block(params, lp, content[1]) < math.ceil(lp.used_wght_per_PE / params.PARALLEL_MACS)
     assert lp.trans_cycles_wght < dense_cycles
-    monkeypatch.delenv("OPENEYE_WGHT_BLOCK")
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "dense")
     assert tum.set_wght_block(params, lp, content[1]) is None
     assert not hasattr(lp, "wght_block_words") and lp.trans_cycles_wght == dense_cycles
 
@@ -361,8 +408,8 @@ def test_bad_values_are_refused(vgg, vgg_dram, monkeypatch):
 
 
 def test_write_stream_uses_and_logs_the_block(vgg, vgg_dram, monkeypatch, caplog):
-    """The whole path: write_stream sets the block in the parent, the child streams it."""
-    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "longest")
+    """The whole path with the default (flag unset): write_stream sets the block in the parent, the child streams it."""
+    monkeypatch.delenv("OPENEYE_WGHT_BLOCK", raising=False)
     monkeypatch.delenv("OPENEYE_WGHT_LAYOUT", raising=False)
     params, lp, content, budget = projected_layer(vgg, vgg_dram, 8, 0.25)
     with caplog.at_level(logging.INFO, logger="cocotb"), geo.platform_env():
@@ -446,7 +493,7 @@ def test_no_zero_weights_flag_on_equals_flag_off(vgg, vgg_dram, conv, monkeypatc
     n = g["layer"]
     content = [vgg_dram.fmap[n], dram_weights(torch_weights(g, lp, np.random.default_rng(200 + conv)), lp),
                vgg_dram.bias[n]]
-    monkeypatch.delenv("OPENEYE_WGHT_BLOCK", raising=False)
+    monkeypatch.setenv("OPENEYE_WGHT_BLOCK", "dense")
     off_lp = copy.deepcopy(lp)
     assert tum.set_wght_block(params, off_lp, content[1]) is None
     regs_off, stream_off = registers_and_stream(params, off_lp, content, monkeypatch)
