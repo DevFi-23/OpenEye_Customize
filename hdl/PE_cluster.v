@@ -168,6 +168,9 @@ module PE_cluster #(
     // 1: each layer chooses dense activations / dense weights in its config words (pe_ctrl.v,
     // doc/experiments/2026-12-05_runtime_sparsity.md); the two flags above then say what the hardware can hold.
     parameter  SPARSITY_RUNTIME_EN    = 0,
+    // != 0: a layer can load a pass while the previous one computes, 1: its activations, 2: also its weights (pe_ctrl.v,
+    // doc/experiments/2026-12-23_p2_design.md); pe_b only
+    parameter  PASS_OVERLAP           = 0,
     parameter  TOP_CLUSTER            = 1,
     // Approach 3: set to 1 to add horizontal iact pass-through ports for systolic GEMM
     parameter  SYSTOLIC_GEMM_EN       = 0,
@@ -235,7 +238,10 @@ module PE_cluster #(
     output [                      PE_ROWS-1:0]   iact_pass_ready_o,
     output [   DATA_IACT_BITWIDTH*PE_ROWS-1:0]   iact_pass_data_o,
     output [                      PE_ROWS-1:0]   iact_pass_enable_o,
-    input  [                      PE_ROWS-1:0]   iact_pass_ready_i
+    input  [                      PE_ROWS-1:0]   iact_pass_ready_i,
+
+    // every PE of the cluster is idle (PASS_OVERLAP >= 2, else constant 0; pass_sequencer.v)
+    output                                        pes_idle_o
 );
 
   ///#######################
@@ -292,6 +298,12 @@ module PE_cluster #(
       assign rst_nw = rst_ni;
     end
 
+`ifdef USE_PE_SIMPLE
+    if (PASS_OVERLAP != 0) begin : gen_no_pass_overlap
+      initial $fatal(1, "PE_cluster: PASS_OVERLAP needs pe_b, not PE_simple");
+    end
+`endif
+
     for (i = 0; i < PE_COLUMNS; i = i + 1) begin : gen_X
       for (j = 0; j < PE_ROWS; j = j + 1) begin : gen_Y
         wire [TRANS_BITWIDTH_PSUM-1 : 0] psum_data_i_w;
@@ -302,6 +314,7 @@ module PE_cluster #(
         wire                             psum_ready_o_w;
         wire [         NUM_GLB_IACT-1:0] iact_ready_o_w;
         wire                             wght_ready_o_w;
+        wire                             free_next_o_w;
         // Approach 3: horizontal iact pass-through wires within each row
         wire [DATA_IACT_BITWIDTH-1:0]    iact_pass_data_i_w;
         wire                             iact_pass_enable_i_w;
@@ -326,6 +339,7 @@ module PE_cluster #(
             .IACT_SPARSITY_EN      (IACT_SPARSITY_EN),
             .WGHT_SPARSITY_EN      (WGHT_SPARSITY_EN),
             .SPARSITY_RUNTIME_EN   (SPARSITY_RUNTIME_EN),
+            .PASS_OVERLAP          (PASS_OVERLAP),
 `endif
             .SYSTOLIC_GEMM_EN      (SYSTOLIC_GEMM_EN),
             .DATA_IACT_BITWIDTH    (DATA_IACT_BITWIDTH),
@@ -369,8 +383,36 @@ module PE_cluster #(
             .iact_pass_data_o  (iact_pass_data_o_w),
             .iact_pass_enable_o(iact_pass_enable_o_w),
             .iact_pass_ready_i (iact_pass_ready_i_w)
+`ifndef USE_PE_SIMPLE
+            , .free_next_o     (free_next_o_w)
+`endif
         );
+`ifdef USE_PE_SIMPLE
+        assign free_next_o_w = 1'b0;
+`endif
       end
+    end
+
+    // Every PE of the cluster is idle (PASS_OVERLAP >= 2, for pass_sequencer): a register behind the AND of the PEs'
+    // free_next_o, so it is high in exactly the cycles in which all are idle, plus the first cycle of a pass
+    wire [PES-1:0] pe_free_next;
+    for (i = 0; i < PE_COLUMNS; i = i + 1) begin : gen_free_col
+      for (j = 0; j < PE_ROWS; j = j + 1) begin : gen_free_row
+        assign pe_free_next[i+j*PE_COLUMNS] = gen_X[i].gen_Y[j].free_next_o_w;
+      end
+    end
+    if (PASS_OVERLAP >= 2) begin : gen_pes_idle
+      reg pes_idle_q;
+      always @(posedge clk_i or negedge rst_nw) begin
+        if (!rst_nw) pes_idle_q <= 1'b0;
+        else         pes_idle_q <= &pe_free_next;
+      end
+      assign pes_idle_o = pes_idle_q;
+    end else begin : gen_no_pes_idle
+      assign pes_idle_o = 1'b0;
+      /* verilator lint_off UNUSEDSIGNAL */
+      wire unused_free_next = &pe_free_next;
+      /* verilator lint_on UNUSEDSIGNAL */
     end
 
     // Approach 3: wire horizontal iact pass-through chains along each row

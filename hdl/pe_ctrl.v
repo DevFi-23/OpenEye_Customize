@@ -31,12 +31,20 @@
 /// (stream_data[8]) on hardware built for the sparse format; csc_o / iact_sparse_o give the format of the layer to the
 /// blocks, and the timing above follows it. With SPARSITY_RUNTIME_EN = 0 both bits are ignored and the formats are the
 /// build parameters, as before.
+/// Overlapped passes (PASS_OVERLAP != 0, stage PA1 of P2, doc/experiments/2026-12-23_p2_design.md section 4): stream_data[7]
+/// marks a layer whose next activations arrive while the PE computes (two banks in pe_iact_unit). The iact ready then
+/// stays high, and an empty pass does not hold the weight ready low: OpenEye_FPGA learns of a new pass from
+/// pass_sequencer, not from the fall of the ready signals (bug #31). Everything else keeps the timing above.
+/// PASS_OVERLAP >= 2 (stage PA2): pe_wght_unit has two banks too, so in such a layer the weight ready stays high as well.
+/// free_next_o: the PE is idle in the next cycle unless a pass starts now (no pass computing, waiting for its read-out or
+/// being read out); PE_cluster collects it for pass_sequencer, which starts the next pass from it.
 /// State codes on state_o are PE.v's (0 IDLE, 1-5 LOADING, 6 CALCULATING, 7 WAIT, 8 SEND, 9 EMPTY) so that the
 /// testbench monitors keep working.
 module pe_ctrl #(
     parameter integer CSC_TIMING      = 1,    // 1: PE.v's sparse FSM timing (CSC weights), 0: its dense FSM timing
     parameter integer IACT_SPARSE     = CSC_TIMING,  // sparse activations: the pass ends after its last beat
     parameter integer SPARSITY_RUNTIME_EN = 0,      // 1: the layer's configuration can turn either format dense
+    parameter integer PASS_OVERLAP    = 0,    // != 0: stream_data[7] lets a layer load a pass during the previous one
     parameter integer PARALLEL_MACS   = 2,
     parameter integer FILTERS_M0_BITS = 8,
     parameter integer IACT_ADDR_DATA  = 4,
@@ -75,6 +83,7 @@ module pe_ctrl #(
     output reg                        wght_ready_o,
     output reg                        psum_select_o,
     input                             psum_enable_i,
+    output                            free_next_o,       // idle in the next cycle, a pass starting now left aside
     output     [                 3:0] state_o
 );
 
@@ -113,6 +122,9 @@ module pe_ctrl #(
   assign cfg_raw_wght_o      = stream_data[26];
   assign csc                 = (CSC_TIMING != 0) & ~(RUNTIME & stream_data[8]);
   assign iact_sparse         = (IACT_SPARSE != 0) & ~(RUNTIME & stream_data[17]);
+  // the layer's passes overlap: the next activations go to the other bank, so the PE can always take them
+  wire   overlap             = (PASS_OVERLAP != 0) & stream_data[7];
+  wire   overlap_wght        = (PASS_OVERLAP >= 2) & stream_data[7];   // ... and the next weights
   assign csc_o               = csc;
   assign iact_sparse_o       = iact_sparse;
   /* verilator lint_off UNUSEDSIGNAL */
@@ -180,14 +192,14 @@ module pe_ctrl #(
             pass_start_o  <= 1'b1;
             cnt           <= '0;
             dense_beats   <= n_pass * wpc;
-            iact_ready_o  <= 1'b0;
-            wght_ready_o  <= 1'b0;
+            iact_ready_o  <= overlap;
+            wght_ready_o  <= overlap_wght;
             psum_select_o <= 1'b0;
           end else if (empty_pass) begin
             state         <= S_EMPTY;
             hold          <= EMPTY_PASS_HOLD;
-            iact_ready_o  <= 1'b0;
-            wght_ready_o  <= 1'b0;
+            iact_ready_o  <= overlap;
+            wght_ready_o  <= overlap;
             psum_select_o <= 1'b1;
           end
         end
@@ -235,6 +247,7 @@ module pe_ctrl #(
   assign run_o        = ~((state == S_RUN) & (csc ? (cnt < CW'(4)) : (cnt < CW'(1))));
   assign clear_used_o = idle;
   assign rd_en_o      = psum_enable_i & (state != S_RUN);
+  assign free_next_o  = ~psum_enable_i & ((state == S_IDLE) | (state == S_SEND));
 
   // PE.v state codes for observation
   assign state_o = (state == S_IDLE)  ? 4'd0 :
@@ -248,6 +261,10 @@ module pe_ctrl #(
   always @(posedge clk_i) begin
     if (psum_enable_i && state == S_RUN) begin
       $error("pe_ctrl: psum_enable_i while the PE computes");
+    end
+    // the banks swap when the pass starts, so with overlapped passes the start must not wait for the PE
+    if (overlap && compute_i && !idle) begin
+      $error("pe_ctrl: start of an overlapped pass while the PE is busy (state %0d)", state);
     end
   end
 `endif

@@ -142,6 +142,7 @@ module OpenEye_Parallel #(
     parameter  IACT_SPARSITY_EN    = SPARSITY_EN,  // iact zero compression (OpenEye_FPGA.v, step S1)
     parameter  WGHT_SPARSITY_EN    = SPARSITY_EN,  // weight zero compression (CSC columns)
     parameter  SPARSITY_RUNTIME_EN = 0,  // 1: iact_dense_i / wght_dense_i choose the formats per layer (pe_b)
+    parameter  PASS_OVERLAP        = 0,  // != 0: pass_overlap_i layers load a pass during the previous one (OpenEye_FPGA.v)
     parameter  DATA_IACT_BITWIDTH  = 8,
     parameter  DATA_PSUM_BITWIDTH  = 20,
     parameter  DATA_WGHT_BITWIDTH  = 8,
@@ -200,6 +201,12 @@ module OpenEye_Parallel #(
     // THIRD_PARAMS config words (pe_ctrl stream_data[17] / [8]).
     input                                                      iact_dense_i,
     input                                                      wght_dense_i,
+    // Overlapped passes (PASS_OVERLAP, doc/experiments/2026-12-23_p2_design.md): pass_overlap_i marks such a layer,
+    // wght_once_i that its weights are sent for the first pass only. pass_start_o: a pass started two cycles ago
+    // (pass_sequencer.v; constant 0 in every other layer). Ignored with PASS_OVERLAP = 0.
+    input                                                      pass_overlap_i,
+    input                                                      wght_once_i,
+    output                                                     pass_start_o,
     input      [               $clog2(DATA_PSUM_BITWIDTH)-1:0] fraction_bit_i,
     input      [                                         17:0] needed_cycles_i,
     input      [                $clog2(CLUSTER_COLUMNS+1)-1:0] needed_x_cls_i,
@@ -280,6 +287,9 @@ module OpenEye_Parallel #(
   wire [                    CLUSTERS*NUM_GLB_WGHT-1:0] wght_enable_i_w;
   wire                                                 compute_i_w;
   reg                                                  start_new_cycle;
+  wire                                                 pass_overlap = (PASS_OVERLAP != 0) & pass_overlap_i;
+  wire                                                 seq_start;
+  wire [                                 CLUSTERS-1:0] pes_idle;   // per cluster: all PEs idle (PASS_OVERLAP >= 2)
   wire                                                 status_reg_enable_i_w;
   wire                                                 data_mode_i_w;
   wire                                                 gemm_mode_i_w;
@@ -299,6 +309,7 @@ module OpenEye_Parallel #(
   reg                                                  raw_wght_i_reg;
   reg                                                  iact_dense_i_reg;
   reg                                                  wght_dense_i_reg;
+  reg                                                  pass_overlap_reg;
   reg  [                                         19:0] needed_cycles_i_reg;
   reg  [                   $clog2(CLUSTER_ROWS+1)-1:0] needed_y_cls_i_reg;
   reg  [                    $clog2(PSUM_PER_PE+1)-1:0] filters_reg;
@@ -397,7 +408,9 @@ module OpenEye_Parallel #(
           // to avoid changing the cycle count consumers rely on elsewhere.
           enable_stream_reg      <= 1;
           // bit 8: dense weights in this layer (runtime formats; pe_ctrl stream_data[8])
-          data_stream_reg        <= {3'd0, wght_dense_i_reg, {(8 - $clog2(PSUM_PER_PE + 1)) {1'd0}}, filters_reg};
+          // bit 7: overlapped passes in this layer (PASS_OVERLAP; pe_ctrl stream_data[7], above the filter count)
+          data_stream_reg        <= {3'd0, wght_dense_i_reg, {(8 - $clog2(PSUM_PER_PE + 1)) {1'd0}}, filters_reg} |
+                                    {4'd0, pass_overlap_reg, 7'd0};
           fsm_transmission_state <= IDLE_TRANSMI;
         end
         default: begin
@@ -427,6 +440,7 @@ module OpenEye_Parallel #(
       raw_wght_i_reg                 <= 0;
       iact_dense_i_reg               <= 0;
       wght_dense_i_reg               <= 0;
+      pass_overlap_reg               <= 0;
       needed_cycles_i_reg            <= 0;
       needed_y_cls_i_reg             <= 0;
       filters_reg                    <= 0;
@@ -451,6 +465,7 @@ module OpenEye_Parallel #(
       raw_wght_i_reg              <= raw_wght_i;
       iact_dense_i_reg            <= iact_dense_i;
       wght_dense_i_reg            <= wght_dense_i;
+      pass_overlap_reg            <= pass_overlap;
       needed_cycles_i_reg         <= {2'b00, needed_cycles_i};
       needed_y_cls_i_reg          <= needed_y_cls_i;
       filters_reg                 <= filters_i;
@@ -497,7 +512,16 @@ module OpenEye_Parallel #(
         COMPUTING: begin
           compute_cluster_i_reg <= 0;
           cycle_break_counter   <= 0;
-          if (psum_transmitted_i & (iact_enable_i == 0) & (wght_enable_i == 0)) begin
+          if (pass_overlap) begin
+            // overlapped passes: pass_sequencer says when the next pass can start
+            if (seq_start) begin
+              finished_cycles       <= finished_cycles + 1;
+              compute_cluster_i_reg <= compute_mask_reg;
+              if (finished_cycles == needed_cycles_i_reg - 1) begin
+                fsm_current_state <= MAIN_IDLE;
+              end
+            end
+          end else if (psum_transmitted_i & (iact_enable_i == 0) & (wght_enable_i == 0)) begin
             cycle_break_counter <= cycle_break_counter + 1;
             if (cycle_break_counter >= ({{(8 - $clog2(CLUSTER_ROWS + 1)) {1'b0}}, needed_y_cls_i_reg} << 1)) begin
               cycle_break_counter <= 0;
@@ -556,6 +580,37 @@ module OpenEye_Parallel #(
     end
   end
   
+
+  generate
+    if (PASS_OVERLAP != 0) begin : gen_pass_sequencer
+      pass_sequencer #(
+          .YCLS_WIDTH($clog2(CLUSTER_ROWS + 1))
+      ) pass_sequencer (
+          .clk_i             (clk_i),
+          .rst_ni            (rst_n),
+          .layer_start_i     (status_reg_enable_i_w),
+          .overlap_i         (pass_overlap),
+          .run_i             (fsm_current_state == COMPUTING),
+          .iact_send_i       (|iact_enable_i),
+          .wght_send_i       (|wght_enable_i),
+          .wght_once_i       (wght_once_i),
+          .psum_transmitted_i(psum_transmitted_i),
+          // PASS_OVERLAP >= 2: the next pass starts once the PEs are free, unless a kernel spans several cluster rows
+          // (router_configurator then moves the psum routers at the start of a pass, so the psums must be back)
+          .early_i           ((PASS_OVERLAP >= 2) & (needed_y_cls_i_reg == 1)),
+          .pes_idle_i        (&pes_idle),
+          .needed_y_cls_i    (needed_y_cls_i_reg),
+          .start_o           (seq_start),
+          .pass_start_o      (pass_start_o)
+      );
+    end else begin : gen_no_pass_sequencer
+      assign seq_start    = 1'b0;
+      assign pass_start_o = 1'b0;
+      /* verilator lint_off UNUSEDSIGNAL */
+      wire unused_wght_once = wght_once_i | (&pes_idle);
+      /* verilator lint_on UNUSEDSIGNAL */
+    end
+  endgenerate
 
   ///#######################
   ///Wires
@@ -672,6 +727,7 @@ module OpenEye_Parallel #(
             .IACT_SPARSITY_EN  (IACT_SPARSITY_EN),
             .WGHT_SPARSITY_EN  (WGHT_SPARSITY_EN),
             .SPARSITY_RUNTIME_EN(SPARSITY_RUNTIME_EN),
+            .PASS_OVERLAP      (PASS_OVERLAP),
             .DATA_IACT_BITWIDTH(DATA_IACT_BITWIDTH),
             .DATA_PSUM_BITWIDTH(DATA_PSUM_BITWIDTH),
             .DATA_WGHT_BITWIDTH(DATA_WGHT_BITWIDTH),
@@ -800,7 +856,8 @@ module OpenEye_Parallel #(
             .af_cluster_mode_i  (af_cluster_mode_reg),
             .delay_psum_glb_i   (delay_psum_glb_reg),
             .enable_stream_i    (enable_stream_reg),
-            .data_stream_i      (data_stream_reg)
+            .data_stream_i      (data_stream_reg),
+            .pes_idle_o         (pes_idle[clusters_x+clusters_y*CLUSTER_COLUMNS])
         );
 
       end

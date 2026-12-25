@@ -47,6 +47,10 @@
 /// stores every word (its raw mode, same write timing), the F stage stays idle and E reads the dense columns (with
 /// JUMP when the layer's activations are sparse); the lanes stay 12 bits wide (the weight value in the low 8, the
 /// overhead 0). iact_sparse_i only matters for dense weights (JUMP). With WGHT_SPARSITY_EN = 0, csc_i is ignored.
+/// PASS_OVERLAP >= 2 (stage PA2 of P2, doc/experiments/2026-12-23_p2_design.md section 4.1): both SPads have two banks,
+/// so the weights of pass k+1 can be written while pass k is read. load_clear_i (the start of a pass) swaps the banks,
+/// but only when weights have arrived since the last swap: a layer that sends its weights once keeps reading the bank
+/// they are in. The pass being read is always in the bank the writer does not fill. The beat timing is unchanged.
 module pe_wght_unit #(
     parameter integer PARALLEL_MACS          = 2,
     parameter integer WGHT_SPARSITY_EN       = 1,
@@ -58,6 +62,7 @@ module pe_wght_unit #(
     parameter integer WGHT_DATA_ADDR         = 96,   // data SPad words
     parameter integer WGHT_ADDR_ADDR         = 64,   // address SPad entries (CSC)
     parameter integer PSUM_ADDR              = 32,
+    parameter integer PASS_OVERLAP           = 0,    // >= 2: two banks, a pass is loaded while the previous one is read
     localparam integer FILTERS_M0_BITS       = $clog2(WGHT_ADDR_ADDR + 1) + 1,
     localparam integer WORD_LANE             = DATA_WGHT_BITWIDTH + ((WGHT_SPARSITY_EN != 0) ? DATA_WGHT_IGNORE_ZEROS : 0),
     localparam integer WORD                  = PARALLEL_MACS * WORD_LANE
@@ -104,6 +109,7 @@ module pe_wght_unit #(
   localparam integer AB     = $clog2(WGHT_ADDR_ADDR);
   localparam integer PB     = $clog2(PSUM_ADDR);
   localparam integer KB     = FILTERS_M0_BITS;             // word index inside a column (dense)
+  localparam [0:0]   TWO_BANKS = (PASS_OVERLAP >= 2);
 
   // --------------------------------------------------------------------------------------------------------
   // Write side: data_pipeline_wght and the SPads, as in PE.v
@@ -142,6 +148,31 @@ module pe_wght_unit #(
       .raw_mode_i         (cfg_raw_wght_i | (SPARSE & ~csc))
   );
 
+  // Bank the writer fills (two banks only; the pass being read is in the other one)
+  wire wr_bank;
+  generate
+    if (TWO_BANKS) begin : gen_bank
+      reg bank_q, fresh;           // fresh: weights arrived since the last swap
+      always @(posedge clk_i or negedge rst_ni) begin
+        if (!rst_ni) begin
+          bank_q <= 1'b0;
+          fresh  <= 1'b0;
+        end else if (load_clear_i) begin
+          bank_q <= bank_q ^ fresh;
+          fresh  <= 1'b0;
+        end else if (load_enable_i) begin
+          fresh  <= 1'b1;
+        end
+      end
+      assign wr_bank = bank_q;
+    end else begin : gen_no_bank
+      assign wr_bank = 1'b0;
+      /* verilator lint_off UNUSEDSIGNAL */
+      wire unused_bank = wr_bank;
+      /* verilator lint_on UNUSEDSIGNAL */
+    end
+  endgenerate
+
   // words per column (dense): ceil(M0 / PARALLEL_MACS), registered (constant within a layer)
   reg  [KB-1:0] wpc;
   always @(posedge clk_i or negedge rst_ni) begin
@@ -174,7 +205,7 @@ module pe_wght_unit #(
   reg            e_first;        // the next word read is the first of its column
   reg            e_last_tok;     // the column belongs to the last token of the pass
 
-  wire           can_read  = run_i & ~data_spad_we;
+  wire           can_read  = run_i & (TWO_BANKS | ~data_spad_we);   // one bank: one port
   wire           direct    = ~JUMP & ~e_valid & next_ready & can_read;
   wire           issue     = (e_valid & can_read) | direct;
   wire [DB-1:0]  cur_ptr   = e_valid ? e_ptr : (csc ? next_start : e_ptr);
@@ -191,17 +222,34 @@ module pe_wght_unit #(
   reg            m_first, m_last;
   reg  [KB-1:0]  m_k;
 
-  SPad_SP #(
-      .DATA_WIDTH(WORD),
-      .ADDR_WIDTH(DB)
-  ) wght_data_spad (
-      .clk_i (clk_i),
-      .re_i  (issue),
-      .we_i  (data_spad_we),
-      .addr_i(data_spad_we ? data_spad_waddr : cur_ptr),
-      .data_i(data_spad_wdata),
-      .data_o(data_spad_q)
-  );
+  generate
+    if (TWO_BANKS) begin : gen_two_banks
+      SPad_DP #(
+          .DATA_WIDTH(WORD),
+          .ADDR_WIDTH(DB + 1)
+      ) wght_data_spad (
+          .clk_i   (clk_i),
+          .re_i    (issue),
+          .we_i    (data_spad_we),
+          .addr_r_i({~wr_bank, cur_ptr}),
+          .addr_w_i({wr_bank, data_spad_waddr}),
+          .data_i  (data_spad_wdata),
+          .data_o  (data_spad_q)
+      );
+    end else begin : gen_one_bank
+      SPad_SP #(
+          .DATA_WIDTH(WORD),
+          .ADDR_WIDTH(DB)
+      ) wght_data_spad (
+          .clk_i (clk_i),
+          .re_i  (issue),
+          .we_i  (data_spad_we),
+          .addr_i(data_spad_we ? data_spad_waddr : cur_ptr),
+          .data_i(data_spad_wdata),
+          .data_o(data_spad_q)
+      );
+    end
+  endgenerate
 
   // --------------------------------------------------------------------------------------------------------
   // Column source: F stage (CSC) or the token itself (dense)
@@ -249,19 +297,34 @@ module pe_wght_unit #(
       wire          rd_f_end   = ~f_take & f_valid & ~has_end & ~f_req_end & (f_has_start | rd_start_1);
       wire [AB-1:0] col_in     = AB'(tok_col_i);
       wire [AB-1:0] a_addr     = rd_in ? (in_known ? col_in : col_in - 1'b1) : AB'(f_col);
-      wire          a_read     = (rd_in | rd_f_end) & ~addr_spad_we;
+      wire          a_read     = (rd_in | rd_f_end) & (TWO_BANKS | ~addr_spad_we);
 
-      SPad_SP #(
-          .DATA_WIDTH(DB),
-          .ADDR_WIDTH(AB)
-      ) wght_addr_spad (
-          .clk_i (clk_i),
-          .re_i  (a_read),
-          .we_i  (addr_spad_we),
-          .addr_i(addr_spad_we ? addr_spad_waddr : a_addr),
-          .data_i(addr_spad_wdata),
-          .data_o(addr_spad_q)
-      );
+      if (TWO_BANKS) begin : gen_two_banks
+        SPad_DP #(
+            .DATA_WIDTH(DB),
+            .ADDR_WIDTH(AB + 1)
+        ) wght_addr_spad (
+            .clk_i   (clk_i),
+            .re_i    (a_read),
+            .we_i    (addr_spad_we),
+            .addr_r_i({~wr_bank, a_addr}),
+            .addr_w_i({wr_bank, addr_spad_waddr}),
+            .data_i  (addr_spad_wdata),
+            .data_o  (addr_spad_q)
+        );
+      end else begin : gen_one_bank
+        SPad_SP #(
+            .DATA_WIDTH(DB),
+            .ADDR_WIDTH(AB)
+        ) wght_addr_spad (
+            .clk_i (clk_i),
+            .re_i  (a_read),
+            .we_i  (addr_spad_we),
+            .addr_i(addr_spad_we ? addr_spad_waddr : a_addr),
+            .data_i(addr_spad_wdata),
+            .data_o(addr_spad_q)
+        );
+      end
 
       always @(posedge clk_i or negedge rst_ni) begin
         if (!rst_ni) begin
@@ -422,14 +485,24 @@ module pe_wght_unit #(
 
   assign last_beat_o = beat_valid_o & m_last;
   // PE.v's sparse FSM raises the iact ready one cycle after it reads the last stored weight word (wght_data_vec >=
-  // second_spad_words_wght - 1 in CALCULATING); pe_ctrl repeats that from this signal
+  // second_spad_words_wght - 1 in CALCULATING); pe_ctrl repeats that from this signal. In a layer with overlapped passes
+  // the iact ready is high all the time and data_words_o may already count the next pass: the signal has no effect there
   assign read_last_word_o = issue & ({1'b0, cur_ptr} + 1'b1 >= {1'b0, data_words_o});
   assign busy_o      = pass_active;
 
 `ifndef SYNTHESIS
+  reg load_q;                      // a word is in the writer, on its way to the SPads
   always @(posedge clk_i) begin
-    if (e_valid && run_i && data_spad_we) begin
+    load_q <= load_enable_i;
+    if (!TWO_BANKS && e_valid && run_i && data_spad_we) begin
       $error("pe_wght_unit: the weight data SPad is written while a column is read");
+    end
+    // two banks: at a swap the pass being read is finished and the whole next block is in its bank
+    if (TWO_BANKS && load_clear_i && (load_enable_i || load_q)) begin
+      $error("pe_wght_unit: a weight word arrives while the banks swap");
+    end
+    if (TWO_BANKS && load_clear_i && pass_active) begin
+      $error("pe_wght_unit: bank swap while the previous pass is still being read");
     end
   end
 `endif

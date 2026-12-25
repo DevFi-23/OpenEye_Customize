@@ -1,0 +1,11 @@
+2026-12-23 14:39:56 start at e465504 + working tree, steps: unit base0 base1
+2026-12-23 14:43:18 unit: exit 0, ================ 1097 passed, 62 warnings in 195.07s (0:03:15) =================
+2026-12-23 14:54:09 base0: exit 0 (12 PASS, 0 FAIL); cases with a cycle change: 0
+2026-12-23 15:04:20 base1: exit 0 (12 PASS, 0 FAIL); cases with a cycle change: 10
+2026-12-23 15:04:20 done
+2026-12-23 15:49:39 start at e465504 + working tree, steps: reg1
+2026-12-23 18:48:44 reg1: 300 run, 298 passed, 2 skipped, 0 other; tests with RTL error messages: 0, without the simulator's output: 2
+2026-12-23 18:48:44 done
+2026-12-23 18:48:44 start at e465504 + working tree, steps: reg0
+2026-12-23 21:43:25 reg0: 300 run, 298 passed, 2 skipped, 0 other; tests with RTL error messages: 0, without the simulator's output: 2
+2026-12-23 21:43:25 done

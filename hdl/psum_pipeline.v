@@ -51,6 +51,10 @@ module psum_pipeline #(
     input wire [CLUSTERS*NUM_GLB_IACT-1:0] iact_enable_i_oep_w,
     input wire compute_reg,
     input wire status_reg_enable_reg,
+    // Overlapped passes (OpenEye_FPGA.v PASS_OVERLAP): overlap_layer marks such a layer, pass_start comes two cycles
+    // after the PEs' compute pulse. Both 0 in every other layer.
+    input wire overlap_layer,
+    input wire pass_start,
     input wire [3:0] fsm_current_state,
 
     input wire [11:0] psum_size_x,
@@ -339,6 +343,33 @@ module psum_pipeline #(
   wire all_psum_enable = &chain_enable_terms;  // PSUM_GET_RESULTS: every chain start streams a result
   // Next value of the sticky CALCULATE_PSUM flag, also used in the cycle it is set.
   wire results_ready_calc = results_ready | ((psum_ready_i_reg != 0) & all_psum_ready);
+
+  // Overlapped passes: WAIT_TO_SEND_READY_SIGNAL cannot count quiet send lines (the activations of the next pass are on
+  // them), so it waits until PASS_TO_CALC cycles after the compute pulse of the pass whose results are read next. That
+  // is the distance of the original flow (one cluster row per kernel); by then the PEs' psum ready of the previous pass
+  // is gone. pass_start comes in cycle 2 after the pulse, pass_cnt is 1 in cycle 3, CALCULATE_PSUM begins in PASS_TO_CALC.
+  localparam [3:0] PASS_TO_CALC = 4'd14;
+  reg              pass_seen;       // a pass has started whose results have not been asked for
+  reg  [3:0]       pass_cnt;
+  wire             pass_running = pass_seen & (pass_cnt == PASS_TO_CALC - 4'd3);
+  always @(posedge clk_i, negedge rst_n) begin
+    if (!rst_n) begin
+      pass_seen <= 0;
+      pass_cnt  <= 0;
+    end else begin
+      if (pass_start) begin
+        pass_seen <= 1;
+        pass_cnt  <= 1;
+      end else if (pass_seen & !pass_running) begin
+        pass_cnt  <= pass_cnt + 1;
+      end else if (fsm_psum_current_state == WAIT_TO_SEND_READY_SIGNAL) begin
+        pass_seen <= 0;
+      end
+      if (status_reg_enable_reg) begin
+        pass_seen <= 0;
+      end
+    end
+  end
   reg                                                 ready_dma_i_q1;
   reg                                                 ready_dma_i_q2;
   assign current_shift = quant_exp[current_filter];
@@ -637,12 +668,12 @@ module psum_pipeline #(
 
         WAIT_TO_SEND_READY_SIGNAL: begin
           results_ready <= 0;
-          if ((wght_enable_i_reg == 0) & (iact_enable_i_oep_w == 0)) begin
+          if ((wght_enable_i_reg == 0) & (iact_enable_i_oep_w == 0) & !overlap_layer) begin
             fsm_psum_cycle <= fsm_psum_cycle + 1;
           end
           psum_transmitted <= 1;
           psum_buffer_en_r <= {(((NUM_GLB_PSUM*CLUSTERS)+1)/2){1'd1}};
-          if (fsm_psum_cycle == 16) begin
+          if (overlap_layer ? pass_running : (fsm_psum_cycle == 16)) begin
             fsm_psum_cycle         <= 0;
             psum_ready_i_reg       <= {(NUM_GLB_PSUM*CLUSTER_ROWS*CLUSTER_COLUMNS){1'd1}};
             fsm_psum_last_state    <= WAIT_TO_SEND_READY_SIGNAL;

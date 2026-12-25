@@ -19,6 +19,10 @@ CSC has none when every column follows the one before (1-word columns included);
 only where the column fetch needs two address SPad reads and the column before had fewer than two words, and two per
 empty column. With run_i gated (rises 4 cycles after pass_start, as the PE control will do for PE.v's timing) the
 first beat comes in the cycle after run_i rises.
+
+PASS_OVERLAP = 2 (two banks): after most passes the next one keeps the format and M0 of the running one (a layer), and its
+weights are written in the background from the second cycle after pass_start on, in any phase of the running pass; one in
+four of these passes gets no weights and must read those of the previous pass again. Beats and timing as above.
 Environment: SEED, PASSES."""
 import math
 import os
@@ -75,6 +79,7 @@ def expected_beats(columns, tokens, mode, m0):
 @cocotb.test()
 async def test_random(dut):
     sparse = int(dut.WGHT_SPARSITY_EN.value) == 1
+    two_banks = int(dut.PASS_OVERLAP.value) >= 2
     seed = _env_int("SEED", 1)
     rng = random.Random(seed)
     lane_w = 12 if sparse else 8
@@ -90,12 +95,18 @@ async def test_random(dut):
         await RisingEdge(dut.clk_i)
     dut.rst_ni.value = 1
 
-    errors, stats = [], {"passes": 0, "beats": 0, "timed": 0, "raw": 0, "empty_cols": 0, "one_word": 0}
+    errors, stats = [], {"passes": 0, "beats": 0, "timed": 0, "raw": 0, "empty_cols": 0, "one_word": 0,
+                         "during": 0, "kept": 0}
     cycle = 0
+    background = []                   # weight words written while a pass is read: None or a word per cycle, None at the end
 
     async def step(**inputs):
         nonlocal cycle
         await FallingEdge(dut.clk_i)
+        if background:
+            word = background.pop(0)
+            inputs.update(load_enable_i=int(word is not None), load_data_i=word or 0)
+            stats["during"] += int(word is not None and int(dut.busy_o.value))
         for k, v in inputs.items():
             getattr(dut, k).value = v
         await Timer(1, unit="ns")
@@ -110,18 +121,20 @@ async def test_random(dut):
         cycle += 1
         return out
 
-    for p_idx in range(_env_int("PASSES", 50)):
-        mode = "dense" if not sparse else ("raw" if rng.random() < 0.25 else "csc")
-        m0 = rng.randint(1, 16) if mode != "csc" else rng.choice([2, 4, 6, 8, 10, 12, 16, 3, 5])
-        ncols = rng.randint(1, 15)
+    def make_pass(mode, m0, kept=None):
+        """A pass of format mode with random weights, or with those of `kept`; None if the encoder refuses them."""
+        ncols = len(kept["columns"]) if kept else rng.randint(1, 15)
         zero_p = rng.choice([0.0, 0.3, 0.6, 0.9, 1.0]) if mode == "csc" else rng.choice([0.0, 0.3])
-        columns = [[0 if rng.random() < zero_p else nonzero_int8(rng) for _ in range(m0)] for _ in range(ncols)]
-        if mode == "csc":
+        columns = kept["columns"] if kept else \
+            [[0 if rng.random() < zero_p else nonzero_int8(rng) for _ in range(m0)] for _ in range(ncols)]
+        if kept:
+            words = []
+        elif mode == "csc":
             block = ncols * math.ceil(m0 / 2)
             try:
                 words = cwe.encode_columns(columns, 2, block, block)
             except ValueError:
-                continue                    # a column the format cannot hold (the encoder refuses it): skip the case
+                return None                 # a column the format cannot hold (the encoder refuses it): skip the case
         else:
             words = [w for c in columns for w in column_words(c, mode)]
         stream = [sum((_u8(v) | (oh << 8 if sparse else 0)) << (lane_w * p) for p, (v, oh) in enumerate(w))
@@ -134,19 +147,41 @@ async def test_random(dut):
         tokens = [(rng.randint(1, 255), c, int(i == len(cols) - 1)) for i, c in enumerate(cols)]
         want = expected_beats(columns, tokens, "csc" if mode == "csc" else "dense", m0)
         empty_cols = [c for c in cols if mode == "csc" and len(column_words(columns[c], "csc")) == 0]
-        # load
-        for w in stream:
-            await step(cfg_m0_i=m0 % 64, cfg_raw_wght_i=int(mode == "raw"), load_enable_i=1, load_data_i=w)
-        await step(load_enable_i=0, load_data_i=0)
+        return {"mode": mode, "m0": m0, "ncols": ncols, "columns": columns, "stream": stream, "tokens": tokens,
+                "want": want, "empty_cols": empty_cols}
+
+    following = None                  # the next pass, written while the running one is read (two banks)
+    for p_idx in range(_env_int("PASSES", 50)):
+        current = following
+        if current is None:
+            mode = "dense" if not sparse else ("raw" if rng.random() < 0.25 else "csc")
+            m0 = rng.randint(1, 16) if mode != "csc" else rng.choice([2, 4, 6, 8, 10, 12, 16, 3, 5])
+            current = make_pass(mode, m0)
+            if current is None:
+                continue
+            # load
+            for w in current["stream"]:
+                await step(cfg_m0_i=m0 % 64, cfg_raw_wght_i=int(mode == "raw"), load_enable_i=1, load_data_i=w)
+            await step(load_enable_i=0, load_data_i=0)
+        mode, m0, ncols, columns, tokens, want, empty_cols = (
+            current[k] for k in ("mode", "m0", "ncols", "columns", "tokens", "want", "empty_cols"))
+        while background:
+            await step()
         for _ in range(rng.randint(1, 3)):
             await step()
         await step(load_clear_i=1)
+        following = None
+        if two_banks and rng.random() < 0.75:
+            following = make_pass(mode, m0, kept=current if rng.random() < 0.25 else None)
+            stats["kept"] += int(following is not None and not following["stream"])
         gated = rng.random() < 0.4
         fast = rng.random() < 0.7                           # tokens always available
         s = cycle
         got, beat_cycles, last_flags, done_at = [], [], [], None
         idx, delay = 0, 0
         await step(load_clear_i=0, pass_start_i=1, run_i=int(not gated))
+        if following and following["stream"]:
+            background[:] = [None] * rng.choice([0, 0, 1, 3, 8, 20]) + following["stream"] + [None]
         tok_first = s + (1 if not sparse else 2)            # the iact block's first token (dense +1, sparse +2)
         for t in range(600):
             avail = idx < len(tokens) and delay == 0 and cycle >= tok_first
@@ -230,4 +265,8 @@ async def test_random(dut):
     dut._log.info("seed %d (%s): %d passes (%d raw), %d beats, %d timed, %d empty and %d one-word columns",
                   seed, "sparse" if sparse else "dense", stats["passes"], stats["raw"], stats["beats"], stats["timed"],
                   stats["empty_cols"], stats["one_word"])
+    if two_banks:
+        dut._log.info("%d weight words written while a pass was read, %d passes with kept weights", stats["during"],
+                      stats["kept"])
+        assert stats["during"] > 100 and stats["kept"] > 3, "the test never loaded a pass during another one"
     assert not errors, "\n".join(errors)

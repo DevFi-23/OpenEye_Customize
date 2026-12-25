@@ -28,6 +28,15 @@ sparse activations, dense weights; first beat s + 4, the column of a token is re
 (doc/experiments/2026-12-05_runtime_sparsity.md) each layer picks its own formats among those the build can read
 (configuration stream: C0 word bit 8 = dense activations, M0 word bit 8 = dense weights) and every check above uses
 the layer's formats; the words keep the build's widths (12-bit lanes and slots on a (1, 1) build).
+PASS_OVERLAP = 1 (stage PA1 of P2, doc/experiments/2026-12-23_p2_design.md): three layers of four set bit 7 of the M0
+word. Their next activations arrive from 3 cycles after the start pulse on, in any phase of the running pass (weights
+still wait for the weight ready); the iact ready must never fall, the weight ready falls only in passes that compute,
+every other check stays, and no start pulse comes before the PE is idle (pass_sequencer's rule). Sparse layers of such a
+build go up to 16 positions.
+PASS_OVERLAP = 2 (stage PA2): in such a layer the next weights arrive in the background as well, next to the activations,
+and the weight ready must not fall either; some layers send their weights for the first pass only. The next pass starts
+as early as in the first cycle after the PE became idle. In every build free_next_o (idle in the next cycle unless a pass
+starts now) is compared with the state of the next cycle.
 Environment: SEED, LAYERS; DEBUG_LAYERS=1 logs the layer configurations.
 """
 import math
@@ -66,6 +75,14 @@ class Bench:
         self.pe_pass = -1                         # passes the PE has started (RUN or EMPTY)
         self.last_state = 0
         self.prev = {"iact_ready": 1, "wght_ready": 1, "psum_ready": 1}
+        self.overlap = 0                          # the layer's passes overlap (PASS_OVERLAP builds)
+        self.banks = 0                            # PASS_OVERLAP
+        self.iact_queue = []                      # iact words sent in the background: None or a word per cycle
+        self.wght_queue = []                      # the same for the weights (PASS_OVERLAP = 2)
+        self.during = 0                           # activation words that arrived while the PE computed
+        self.wght_during = 0
+        self.quiet = 99                           # cycles since the last activation or weight word
+        self.free_next = None                     # free_next_o of the last cycle
 
     def state(self):
         return int(self.dut.pe.current_state_computing.value)
@@ -73,10 +90,26 @@ class Bench:
     async def step(self, **inputs):
         dut = self.dut
         await FallingEdge(dut.clk_i)
+        if self.iact_queue:
+            assert "iact_enable_i" not in inputs
+            word = self.iact_queue.pop(0)
+            if word is not None:
+                inputs.update(iact_enable_i=1, iact_data_i=word)
+                self.during += int(self.last_state in range(1, 7))
+        if self.wght_queue:
+            assert "wght_enable_i" not in inputs
+            word = self.wght_queue.pop(0)
+            if word is not None:
+                inputs.update(wght_enable_i=1, wght_data_i=word)
+                self.wght_during += int(self.last_state in range(1, 7))
+        self.quiet = 0 if "iact_enable_i" in inputs or "wght_enable_i" in inputs else self.quiet + 1
         for name in INPUTS:
             getattr(dut, name).value = inputs.get(name, 1 if name == "psum_ready_i" else 0)
         await Timer(1, unit="ns")
         st = self.state()
+        if self.free_next is not None and st not in ((0, 1, 9) if self.free_next else range(1, 10)):
+            self.errors.append(f"cycle {self.cycle}: state {st} after free_next_o = {self.free_next}")
+        self.free_next = int(dut.free_next.value)
         # the observations belong to the PE's own pass count (a pass started by a compute_i during the previous
         # read-out begins before the bench moves on)
         if (st == 1 and self.last_state != 1) or (st == 9 and self.last_state != 9):
@@ -121,7 +154,8 @@ class Bench:
             await self.step()
 
     # ----------------------------------------------------------------------------------------------------------
-    def make_pass(self, m0, c0, amax, raw, nonzero=False):
+    def make_pass(self, m0, c0, amax, raw, nonzero=False, reuse=None):
+        """reuse: a pass whose weights are kept (no weight stream)"""
         rng = self.rng
         positions = c0 * amax
         zero_p = 0.0 if nonzero else rng.choice([0.0, 0.0, 0.3, 0.6, 1.0])
@@ -129,7 +163,7 @@ class Bench:
                  for _ in range(positions)]
         csc = self.lwsp and not raw
         wzero = 0.0 if nonzero else (rng.choice([0.0, 0.3, 0.6]) if csc else rng.choice([0.0, 0.3]))
-        while True:
+        while reuse is None:
             columns = [[0 if rng.random() < wzero else rng.randint(-128, 127) for _ in range(m0)]
                        for _ in range(positions)]
             if not csc:
@@ -144,6 +178,8 @@ class Bench:
                 break
             except ValueError:
                 continue
+        if reuse is not None:
+            columns, words = reuse["columns"], []
         lane = 12 if self.wsp else 8
         wstream = [sum((_u8(v) | ((oh << 8) if self.wsp else 0)) << (lane * p) for p, (v, oh) in enumerate(w))
                    for w in words]
@@ -158,16 +194,25 @@ class Bench:
         else:
             lengths = [math.ceil(m0 / 2)] * positions
         # S2.3 model of pe_wght_unit: CSC loses a cycle after a 1-word column when the next column does not follow it
-        # (two address SPad reads); dense weights never
-        idle = sum(1 for a, b in zip(toks, toks[1:]) if csc and lengths[a] == 1 and b != a + 1 and b != 0)
+        # (two address SPad reads), also in a raw layer, whose columns are fetched the same way; dense weights never
+        idle = sum(1 for a, b in zip(toks, toks[1:]) if self.lwsp and lengths[a] == 1 and b != a + 1 and b != 0)
         info = {"cols": [(t, lengths[t]) for t in toks], "beats": sum(lengths[t] for t in toks), "idle": idle}
         model = [sum(iacts[c] * columns[c][f] for c in range(positions)) for f in range(m0)]
         return {"istream": istream, "wstream": wstream, "empty": self.lisp and not any(iacts), "info": info,
-                "model": model}
+                "model": model, "columns": columns}
 
-    async def load(self, p):
+    def queue_iacts(self, p, gap):
+        """Send the activations of p in the background, starting in the gap-th step from now."""
+        assert not self.iact_queue
+        self.iact_queue = [None] * gap + [word for word, hold in p["istream"] for _ in range(hold)]
+
+    def queue_wghts(self, p, gap):
+        assert not self.wght_queue
+        self.wght_queue = [None] * gap + p["wstream"] if p["wstream"] else []
+
+    async def load(self, p, kinds="iw"):
         rng = self.rng
-        parts = [("i", p["istream"]), ("w", p["wstream"])]
+        parts = [(k, s) for k, s in (("i", p["istream"]), ("w", p["wstream"])) if k in kinds]
         if rng.random() < 0.5:
             parts.reverse()
         for kind, stream in parts:
@@ -202,6 +247,10 @@ class Bench:
     def check_pass(self, p, t, info, empty):
         mode = (self.lisp, self.lwsp)
         err = lambda msg: self.errors.append(f"pass {p} ({info['cols']}): {msg}")   # noqa: E731
+        if self.overlap and "iact_ready_fall" in t:
+            err(f"overlapped pass: iact_ready falls at {t['iact_ready_fall']}")
+        if self.overlap and (empty or self.banks >= 2) and "wght_ready_fall" in t:
+            err(f"overlapped pass: wght_ready falls at {t['wght_ready_fall']}")
         if empty:
             if "empty" not in t:
                 err("all activations zero, but no empty pass (state 9)")
@@ -233,7 +282,8 @@ class Bench:
             err(f"WAIT at L {t['wait'] - last:+d}, expected L {want_wait - last:+d}")
         if t.get("psum_ready_rise") != last + 2:
             err(f"psum_ready rises at {t.get('psum_ready_rise')}, expected L + 2 = {last + 2}")
-        for sig in ("iact_ready", "wght_ready"):
+        falling = ("iact_ready", "wght_ready")
+        for sig in falling[self.banks:] if self.overlap else falling:
             if t.get(f"{sig}_fall") != s:
                 err(f"{sig} falls at {t.get(f'{sig}_fall')}, expected s = {s}")
             rise = t.get(f"{sig}_rise")
@@ -247,9 +297,11 @@ async def test_pe_b(dut):
     isp = int(dut.IACT_SPARSITY_EN.value)
     wsp = int(dut.WGHT_SPARSITY_EN.value)
     runtime = int(dut.SPARSITY_RUNTIME_EN.value)
+    banks = int(dut.PASS_OVERLAP.value)
     seed = _env_int("SEED", 1)
     rng = random.Random(seed)
     b = Bench(dut, isp, wsp, rng)
+    b.banks = banks
     cocotb.start_soon(Clock(dut.clk_i, 10, unit="ns").start())
     for name in INPUTS:
         getattr(dut, name).value = 0
@@ -257,7 +309,8 @@ async def test_pe_b(dut):
     for _ in range(3):
         await RisingEdge(dut.clk_i)
     dut.rst_ni.value = 1
-    stats = {"layers": 0, "passes": 0, "empty": 0, "raw": 0, "pending": 0, "through": 0, "beats": 0}
+    stats = {"layers": 0, "passes": 0, "empty": 0, "raw": 0, "pending": 0, "through": 0, "beats": 0, "overlap": 0,
+             "kept": 0}
     layer_modes = {}
 
     await b.reset_and_prime()
@@ -268,7 +321,9 @@ async def test_pe_b(dut):
             b.lisp, b.lwsp = rng.randint(0, isp), rng.randint(0, wsp)
         layer_modes[(b.lisp, b.lwsp)] = layer_modes.get((b.lisp, b.lwsp), 0) + 1
         # sparse activations: at most 15 positions (16 overflow the 4-bit address SPad, bug #53)
-        limit = 15 if b.lisp else 16
+        limit = 15 if b.lisp and not banks else 16
+        b.overlap = int(banks and rng.random() < 0.75)
+        stats["overlap"] += b.overlap
         while True:
             c0, amax = rng.randint(1, 5), rng.randint(1, 4)
             if c0 * amax <= limit:
@@ -277,14 +332,16 @@ async def test_pe_b(dut):
         raw = int(b.lwsp and rng.random() < 0.25)
         xrep = rng.randint(0, 3)
         # configuration stream: [26:18] = amax | xrep << 4 | raw << 8, [17:9] = C0 | dense activations << 8,
-        # [8:0] = M0 | dense weights << 8 (the two dense bits: runtime formats only)
+        # [8:0] = M0 | dense weights << 8 (the two dense bits: runtime formats only) | overlapped passes << 7
         iact_dense, wght_dense = int(isp and not b.lisp), int(wsp and not b.lwsp)
-        for word in (amax | (xrep << 4) | (raw << 8), c0 | (iact_dense << 8), m0 | (wght_dense << 8)):
+        for word in (amax | (xrep << 4) | (raw << 8), c0 | (iact_dense << 8),
+                     m0 | (wght_dense << 8) | (b.overlap << 7)):
             await b.step(enable_stream_i=1, data_stream_i=word)
         await b.step()
         stats["layers"] += 1
         stats["raw"] += raw
         npasses = rng.randint(1, 4)
+        once = banks >= 2 and rng.random() < 0.3          # weights for the first pass only
         cur = b.make_pass(m0, c0, amax, raw)
         if _env_int("DEBUG_LAYERS", 0):
             dut._log.info("layer %d (%d, %d): M0 %d C0 %d amax %d raw %d xrep %d, first pass %d: tokens %s, %d weight "
@@ -299,14 +356,25 @@ async def test_pe_b(dut):
                 await b.readout(rng.randint(1, 6), None, [])
                 await b.wait_state((0,))
                 stats["through"] += 1
+            nxt = b.make_pass(m0, c0, amax, raw, reuse=cur if once else None) if k + 1 < npasses else None
+            stats["kept"] += int(once and nxt is not None)
             if not pending_compute:
                 await b.step(compute_i=1)
+            if b.overlap and nxt is not None:
+                b.queue_iacts(nxt, rng.choice([2, 2, 3, 4, 7, 12, 25]))
+                if banks >= 2:
+                    b.queue_wghts(nxt, rng.choice([2, 2, 3, 4, 7, 12, 25]))
             if not await b.wait_state((7, 9), limit=1500):
                 break
             stats["empty"] += int(b.state() == 9)
             enter = b.cycle
-            nxt = b.make_pass(m0, c0, amax, raw) if k + 1 < npasses else None
-            if nxt is not None:
+            if b.overlap and nxt is not None and banks < 2:
+                for _ in range(40):
+                    if int(dut.wght_ready.value):
+                        break
+                    await b.step()
+                await b.load(nxt, "w")
+            elif nxt is not None and not b.overlap:
                 for _ in range(40):
                     if int(dut.iact_ready.value) and int(dut.wght_ready.value):
                         break
@@ -315,15 +383,25 @@ async def test_pe_b(dut):
             while b.cycle < enter + rng.randint(5, 15):
                 await b.step()
             compute_at = None
-            if nxt is not None and rng.random() < 0.3:
+            if nxt is not None and not b.overlap and rng.random() < 0.3:
                 compute_at = rng.randint(0, max(0, m0 - 1))
                 stats["pending"] += 1
             await b.readout(max(1, m0), compute_at, cur["model"])
             pending_compute = compute_at is not None
             if not pending_compute:
                 await b.wait_state((0,))
-            for _ in range(rng.randint(0, 3)):
+            while b.iact_queue or b.wght_queue:
                 await b.step()
+            if banks >= 2:
+                # the next compute pulse comes at the earliest one cycle after the PE became idle and three cycles
+                # after the last word
+                while b.quiet < 2:
+                    await b.step()
+                for _ in range(rng.choice([0, 0, 1, 3])):
+                    await b.step()
+            else:
+                for _ in range(rng.randint(2 * b.overlap, 3)):
+                    await b.step()
             b.check_pass(b.pass_idx, b.timing.get(b.pass_idx, {}), cur["info"], cur["empty"])
             stats["passes"] += 1
             stats["beats"] += b.timing.get(b.pass_idx, {}).get("beats", 0)
@@ -338,4 +416,9 @@ async def test_pe_b(dut):
                   "CSC" if wsp else "dense", stats["layers"], stats["raw"], stats["passes"], stats["empty"],
                   stats["pending"], stats["through"], stats["beats"], b.checked, b.cycle,
                   {k: layer_modes[k] for k in sorted(layer_modes)} if runtime else "fixed")
+    if banks:
+        dut._log.info("%d layers with overlapped passes, %d activation and %d weight words arrived while the PE "
+                      "computed, %d passes with kept weights", stats["overlap"], b.during, b.wght_during, stats["kept"])
+        assert stats["overlap"] and b.during > 50, "the test never loaded activations during a computing pass"
+        assert banks < 2 or b.wght_during > 20, "the test never loaded weights during a computing pass"
     assert not b.errors, "\n".join(b.errors[:25])

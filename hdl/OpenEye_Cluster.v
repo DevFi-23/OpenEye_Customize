@@ -114,6 +114,7 @@ module OpenEye_Cluster #(
     parameter IACT_SPARSITY_EN    = SPARSITY_EN,  // iact zero compression (OpenEye_FPGA.v, step S1)
     parameter WGHT_SPARSITY_EN    = SPARSITY_EN,  // weight zero compression (CSC columns)
     parameter SPARSITY_RUNTIME_EN = 0,  // per-layer formats from the config words (pe_b, OpenEye_Parallel.v)
+    parameter PASS_OVERLAP        = 0,  // a pass is loaded during the previous one (pe_b, OpenEye_Parallel.v)
     parameter DATA_IACT_BITWIDTH  = 8,
     parameter DATA_PSUM_BITWIDTH  = 20,
     parameter DATA_WGHT_BITWIDTH  = 8,
@@ -236,7 +237,10 @@ module OpenEye_Cluster #(
 
     input [  $clog2(BANO_MODES)*NUM_GLB_PSUM-1:0] bano_cluster_mode_i,
     input [    $clog2(AF_MODES)*NUM_GLB_PSUM-1:0] af_cluster_mode_i,
-    input [                                  3:0] delay_psum_glb_i
+    input [                                  3:0] delay_psum_glb_i,
+
+    // every PE of the cluster is idle (PASS_OVERLAP >= 2, else constant 0; PE_cluster.v)
+    output                                        pes_idle_o
 );
   ///#######################
   ///Reset synchronization
@@ -287,6 +291,7 @@ module OpenEye_Cluster #(
       .IACT_SPARSITY_EN(IACT_SPARSITY_EN),
       .WGHT_SPARSITY_EN(WGHT_SPARSITY_EN),
       .SPARSITY_RUNTIME_EN(SPARSITY_RUNTIME_EN),
+      .PASS_OVERLAP(PASS_OVERLAP),
 
       .DATA_IACT_BITWIDTH(DATA_IACT_BITWIDTH),
       .DATA_WGHT_BITWIDTH(DATA_WGHT_BITWIDTH),
@@ -341,8 +346,8 @@ module OpenEye_Cluster #(
       .pe_router_psum_data_o  (pe_router_psum_data_out),
       .pe_router_psum_enable_o(pe_router_psum_enable_out),
       .enable_stream_i        (enable_stream_i),
-      .data_stream_i          (data_stream_i)
-
+      .data_stream_i          (data_stream_i),
+      .pes_idle_o             (pes_idle_o)
   );
 
 

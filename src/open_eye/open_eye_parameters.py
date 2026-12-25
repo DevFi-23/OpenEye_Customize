@@ -259,6 +259,12 @@ class OpenEyeParameters(object):
         self.SPARSITY_RUNTIME_EN = int(os.getenv("SPARSITY_RUNTIME_EN", "0"))
         if self.SPARSITY_RUNTIME_EN not in (0, 1):
             raise ValueError(f"SPARSITY_RUNTIME_EN={self.SPARSITY_RUNTIME_EN!r}: use 0 or 1")
+        # Overlapped passes (parameter PASS_OVERLAP of OpenEye_FPGA.v, doc/experiments/2026-12-23_p2_design.md): 0 the
+        # original flow, 1 a Conv layer sends the activations of a pass while the previous one computes, 2 also its
+        # weights, and the next pass starts as soon as the PEs are free. Hardware only: the streams are the same.
+        self.PASS_OVERLAP = int(os.getenv("PASS_OVERLAP", "0"))
+        if self.PASS_OVERLAP not in (0, 1, 2):
+            raise ValueError(f"PASS_OVERLAP={self.PASS_OVERLAP!r}: use 0, 1 or 2")
         # SPARSITY_EN (the former single flag) follows the activations: code that still reads it means the iact format
         self.SPARSITY_EN = self.IACT_SPARSITY_EN
 

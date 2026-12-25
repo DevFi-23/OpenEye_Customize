@@ -36,13 +36,19 @@
 /// formats (doc/experiments/2026-12-05_runtime_sparsity.md); 0 makes the block behave as the IACT_SPARSITY_EN = 0
 /// build (every activation stored, N = C0 * addr max, first token at pass_start + 1). Ignored when
 /// IACT_SPARSITY_EN = 0.
+/// PASS_OVERLAP != 0 (stage PA1 of P2, doc/experiments/2026-12-23_p2_design.md section 4.1): the data SPad has two banks,
+/// so the activations of pass k+1 can be written while pass k is read. load_clear_i (the start of a pass) swaps them:
+/// the bank just written becomes the bank to read (always the other one than the writer's), and the writer's count of
+/// stored activations is latched as N of the pass (sparse). The address SPad, whose only use is N, is not built. The
+/// token timing is that of PASS_OVERLAP = 0.
 module pe_iact_unit #(
     parameter integer TRANS_BITWIDTH_IACT = 24,
     parameter integer IACT_SPARSITY_EN    = 1,
     parameter integer DATA_IACT_BITWIDTH  = 8,
     parameter integer DATA_IACT_OVERHEAD  = 4,
     parameter integer IACT_DATA_ADDR      = 16,   // data SPad entries
-    parameter integer IACT_ADDR_ADDR      = 9     // address SPad entries (sparse)
+    parameter integer IACT_ADDR_ADDR      = 9,    // address SPad entries (sparse)
+    parameter integer PASS_OVERLAP        = 0     // != 0: two banks, a pass is loaded while the previous one is read
 ) (
     input                                         clk_i,
     input                                         rst_ni,
@@ -75,6 +81,7 @@ module pe_iact_unit #(
   localparam integer TOK_W      = DATA_IACT_BITWIDTH + DATA_IACT_OVERHEAD + 1;
   localparam [0:0]   SPARSE     = (IACT_SPARSITY_EN != 0);
   wire               sparse     = SPARSE & sparse_i;                     // format of this layer
+  localparam [0:0]   TWO_BANKS  = (PASS_OVERLAP != 0);
 
   // --------------------------------------------------------------------------------------------------------
   // Write side: data_pipeline_iact and the SPads, as in PE.v
@@ -125,19 +132,19 @@ module pe_iact_unit #(
   reg  [        1:0]   occ;           // FIFO entries
   reg  [  TOK_W-1:0]   fifo_0, fifo_1;
 
-  wire [ADDR_DATA-1:0] addr_spad_q;
+  wire [       NW-1:0] sparse_n;      // N of a sparse pass, valid from the cycle after pass_start
   wire [ DATA_WORD-1:0] data_spad_q;
 
   wire [NW-1:0] dense_n = cfg_c0_i * cfg_iact_addr_max_i;
   wire          known   = n_known & ~pass_start_i;          // N of this pass is latched (not the previous pass's)
-  wire [NW-1:0] n_now   = known ? n_q : (sparse ? {{(NW-ADDR_DATA){1'b0}}, addr_spad_q} : dense_n);
+  wire [NW-1:0] n_now   = known ? n_q : (sparse ? sparse_n : dense_n);
   wire          n_valid = known | (sparse ? addr_rd_1 : pass_start_i);
   wire [NW-1:0] rd_now  = pass_start_i ? {NW{1'b0}} : rd_ptr;
   wire          pop     = ((occ != 2'd0) | inflight) & tok_ready_i;
   // A read is issued only if its entry will find room (stored entries + the read in flight < 2, counted before this
-  // cycle's pop) and the writer is not using the SPad port.
+  // cycle's pop) and the writer is not using the SPad port (one bank: one port).
   wire          issue   = (active | pass_start_i) & n_valid & (rd_now < n_now) &
-                          ({1'b0, occ} + {2'b0, inflight} < 3'd2) & ~data_spad_we;
+                          ({1'b0, occ} + {2'b0, inflight} < 3'd2) & (TWO_BANKS | ~data_spad_we);
   wire          addr_rd = sparse & pass_start_i;
 
   // Weight column of the entry read last cycle: its tag (sparse) or its index (dense)
@@ -154,7 +161,9 @@ module pe_iact_unit #(
   endgenerate
 
   generate
-    if (SPARSE) begin : gen_addr_spad
+    if (SPARSE && !TWO_BANKS) begin : gen_addr_spad
+      wire [ADDR_DATA-1:0] addr_spad_q;
+      assign sparse_n = {{(NW-ADDR_DATA){1'b0}}, addr_spad_q};
       SPad_SP #(
           .DATA_WIDTH(ADDR_DATA),
           .ADDR_WIDTH(ADDR_BITS)
@@ -167,24 +176,57 @@ module pe_iact_unit #(
           .data_o(addr_spad_q)
       );
     end else begin : gen_no_addr_spad
-      assign addr_spad_q = {ADDR_DATA{1'b0}};
+      if (SPARSE) begin : gen_count_n
+        // two banks: the writer already counts the next pass while this one is read, so its count is kept here
+        reg [$clog2(IACT_DATA_ADDR+1)-1:0] words_q;
+        always @(posedge clk_i or negedge rst_ni) begin
+          if (!rst_ni)           words_q <= '0;
+          else if (load_clear_i) words_q <= data_words_o;
+        end
+        assign sparse_n = {{(NW-$clog2(IACT_DATA_ADDR+1)){1'b0}}, words_q};
+      end else begin : gen_no_count_n
+        assign sparse_n = {NW{1'b0}};
+      end
       /* verilator lint_off UNUSEDSIGNAL */
       wire unused_addr_write = addr_spad_we | (|addr_spad_waddr) | (|addr_spad_wdata);
       /* verilator lint_on UNUSEDSIGNAL */
     end
   endgenerate
 
-  SPad_SP #(
-      .DATA_WIDTH(DATA_WORD),
-      .ADDR_WIDTH(DATA_BITS)
-  ) iact_data_spad (
-      .clk_i (clk_i),
-      .re_i  (issue),
-      .we_i  (data_spad_we),
-      .addr_i(data_spad_we ? data_spad_waddr : rd_now[DATA_BITS-1:0]),
-      .data_i(data_spad_wdata),
-      .data_o(data_spad_q)
-  );
+  generate
+    if (TWO_BANKS) begin : gen_two_banks
+      // bank the writer fills; the pass being read is in the other one
+      reg wr_bank;
+      always @(posedge clk_i or negedge rst_ni) begin
+        if (!rst_ni)           wr_bank <= 1'b0;
+        else if (load_clear_i) wr_bank <= ~wr_bank;
+      end
+      SPad_DP #(
+          .DATA_WIDTH(DATA_WORD),
+          .ADDR_WIDTH(DATA_BITS + 1)
+      ) iact_data_spad (
+          .clk_i   (clk_i),
+          .re_i    (issue),
+          .we_i    (data_spad_we),
+          .addr_r_i({~wr_bank, rd_now[DATA_BITS-1:0]}),
+          .addr_w_i({wr_bank, data_spad_waddr}),
+          .data_i  (data_spad_wdata),
+          .data_o  (data_spad_q)
+      );
+    end else begin : gen_one_bank
+      SPad_SP #(
+          .DATA_WIDTH(DATA_WORD),
+          .ADDR_WIDTH(DATA_BITS)
+      ) iact_data_spad (
+          .clk_i (clk_i),
+          .re_i  (issue),
+          .we_i  (data_spad_we),
+          .addr_i(data_spad_we ? data_spad_waddr : rd_now[DATA_BITS-1:0]),
+          .data_i(data_spad_wdata),
+          .data_o(data_spad_q)
+      );
+    end
+  endgenerate
 
   always @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
@@ -252,15 +294,23 @@ module pe_iact_unit #(
     if (sparse && addr_rd_1 && ({{(NW-$clog2(IACT_DATA_ADDR+1)){1'b0}}, words_2} != n_now)) begin
       $error("pe_iact_unit: N = %0d from the address SPad, %0d activations stored", n_now, words_2);
     end
-    if (data_spad_we && active && n_valid && ({{(NW-DATA_BITS){1'b0}}, data_spad_waddr} >= rd_ptr) &&
+    if (!TWO_BANKS && data_spad_we && active && n_valid && ({{(NW-DATA_BITS){1'b0}}, data_spad_waddr} >= rd_ptr) &&
         ({{(NW-DATA_BITS){1'b0}}, data_spad_waddr} < n_now)) begin
       $error("pe_iact_unit: entry %0d written before it was read", data_spad_waddr);
     end
     if (pass_start_i && (active || inflight || occ != 2'd0)) begin
       $fatal(1, "pe_iact_unit: pass_start while the previous pass is still being read");
     end
-    if (addr_rd && addr_spad_we) begin
+    if (!TWO_BANKS && addr_rd && addr_spad_we) begin
       $fatal(1, "pe_iact_unit: pass_start while the address SPad is written");
+    end
+    // two banks: a swap may only happen once the pass being read is finished, and the writer never stores more
+    // activations than the pass has positions
+    if (TWO_BANKS && load_clear_i && (active || inflight || occ != 2'd0)) begin
+      $error("pe_iact_unit: bank swap while the previous pass is still being read");
+    end
+    if (TWO_BANKS && sparse && addr_rd_1 && (n_now > dense_n)) begin
+      $error("pe_iact_unit: %0d activations stored, the pass has %0d positions", n_now, dense_n);
     end
   end
 `endif

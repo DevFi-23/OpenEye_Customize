@@ -1,0 +1,34 @@
+none_q               unit          pass            
+early_ignored        unit          FAIL            SystemExit: FAILED 1 tests.
+early_first_pass     unit          FAIL            SystemExit: FAILED 1 tests.
+early_every_layer    unit          FAIL            SystemExit: FAILED 1 tests.
+idle_not_seen_fall   unit          FAIL            SystemExit: FAILED 1 tests.
+idle_ignored         unit          FAIL            SystemExit: FAILED 1 tests.
+worked_kept          unit          FAIL            SystemExit: FAILED 1 tests.
+none_f               c4_f32        pass            
+none_f               c8_f16        pass            
+none_f               k5_c8_f16     pass            
+early_all_kernels    c4_f32        pass            
+early_all_kernels    c8_f16        pass            
+early_all_kernels    k5_c8_f16     pass            
+one_cluster_idle     c4_f32        pass            
+one_cluster_idle     c8_f16        pass            
+one_cluster_idle     k5_c8_f16     pass            
+one_pe_idle          c4_f32        pass            
+one_pe_idle          c8_f16        pass            
+one_pe_idle          k5_c8_f16     pass            
+start_before_idle    c4_f32        FAIL            SystemExit: FAILED 1 tests.
+start_before_idle    c8_f16        pass            
+start_before_idle    k5_c8_f16     pass            
+wght_never_swapped   c4_f32        FAIL            SystemExit: FAILED 1 tests.
+wght_never_swapped   c8_f16        FAIL            SystemExit: FAILED 1 tests.
+wght_never_swapped   k5_c8_f16     FAIL            SystemExit: FAILED 1 tests.
+wght_always_swapped  c4_f32        FAIL            SystemExit: FAILED 1 tests.
+wght_always_swapped  c8_f16        pass            
+wght_always_swapped  k5_c8_f16     pass            
+wght_ready_falls     c4_f32        pass            
+wght_ready_falls     c8_f16        FAIL            layer 0: (1051, 882, 882) compute cycles with PASS_OVERLAP 0, 1, 2
+wght_ready_falls     k5_c8_f16     FAIL            layer 0: (5297, 5284, 5284) compute cycles with PASS_OVERLAP 0, 1, 2
+bottom_pe_idle       c4_f32        FAIL            96 messages of the RTL (pe_ctrl: start of an overlapped pass while the PE is busy)
+bottom_pe_idle       c8_f16        pass
+bottom_pe_idle       k5_c8_f16     pass

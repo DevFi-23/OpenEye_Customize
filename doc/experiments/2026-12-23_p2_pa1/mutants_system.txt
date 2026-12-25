@@ -1,0 +1,51 @@
+
+============================== 15 passed in 0.13s ==============================
+none_q               unit          pass            
+settle_shorter       unit          FAIL            SystemExit: FAILED 1 tests.
+psum_level           unit          FAIL            SystemExit: FAILED 1 tests.
+iact_flag_kept       unit          FAIL            SystemExit: FAILED 1 tests.
+wght_flag_kept       unit          FAIL            SystemExit: FAILED 1 tests.
+psum_flag_kept       unit          FAIL            SystemExit: FAILED 1 tests.
+first_pass_ignored   unit          FAIL            SystemExit: FAILED 1 tests.
+once_ignored         unit          FAIL            SystemExit: FAILED 1 tests.
+pass_start_early     unit          FAIL            SystemExit: FAILED 1 tests.
+send_ignored         unit          FAIL            SystemExit: FAILED 1 tests.
+overlap_ignored      unit          FAIL            SystemExit: FAILED 1 tests.
+none_f               c4_f4         pass            
+none_f               c8_f8         pass            
+none_f               empty_middle  pass            
+none_f               dense_chain   pass            
+calc_too_early       c4_f4         pass            
+calc_too_early       c8_f8         pass            
+calc_too_early       empty_middle  pass            
+calc_too_early       dense_chain   pass            
+psum_ignores_start   c4_f4         FAIL (timeout)  
+psum_ignores_start   c8_f8         FAIL (timeout)  
+psum_ignores_start   empty_middle  FAIL (timeout)  
+psum_ignores_start   dense_chain   pass            
+pe_bit_missing       c4_f4         FAIL            layer 0: 902 compute cycles with overlapped passes, 902 without
+pe_bit_missing       c8_f8         FAIL            layer 0: 887 compute cycles with overlapped passes, 887 without
+pe_bit_missing       empty_middle  FAIL            layer 0: 854 compute cycles with overlapped passes, 854 without
+pe_bit_missing       dense_chain   pass            
+fpga_old_detection   c4_f4         FAIL (timeout)  
+fpga_old_detection   c8_f8         FAIL (timeout)  
+fpga_old_detection   empty_middle  FAIL (timeout)  
+fpga_old_detection   dense_chain   pass            
+fc_overlapped        c4_f4         pass            
+fc_overlapped        c8_f8         pass            
+fc_overlapped        empty_middle  pass            
+fc_overlapped        dense_chain   FAIL            layer 0: 1496 compute cycles with PASS_OVERLAP = 1, 1511 with 0
+seq_settle_none      c4_f4         pass            
+seq_settle_none      c8_f8         pass            
+seq_settle_none      empty_middle  pass            
+seq_settle_none      dense_chain   pass            
+bank_not_swapped     c4_f4         FAIL (timeout)  
+bank_not_swapped     c8_f8         FAIL (timeout)  
+bank_not_swapped     empty_middle  FAIL (timeout)  
+bank_not_swapped     dense_chain   FAIL (timeout)  
+
+real	11m2.268s
+user	54m11.653s
+sys	3m42.133s
+
+[exited with code 0]

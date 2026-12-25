@@ -1,0 +1,49 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (win64) Build 5239630 Fri Nov 08 22:35:27 MST 2024
+| Date         : Thu Dec 24 11:02:13 2026
+| Host         : TruongPhi running 64-bit major release  (build 9200)
+| Command      : report_utilization -cells [get_cells {OpenEye_Parallel/gen_x[0].gen_y[0].OpenEye_Cluster/pe_cluster/gen_X[0].gen_Y[0].pe}] -hierarchical -hierarchical_depth 3 -file reports/pe00_hier.txt
+| Design       : OpenEye_FPGA
+| Device       : xczu7ev-ffvc1156-2-e
+| Speed File   : -2
+| Design State : Synthesized
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++--------------------------------------------+------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+|                  Instance                  |            Module            | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++--------------------------------------------+------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+| gen_X[0].gen_Y[0].pe                       |                    pe_b_1031 |        979 |        927 |      52 |    0 | 691 |      0 |      1 |    0 |          0 |
+|   gen_X[0].gen_Y[0].pe                     |                    pe_b_1031 |        979 |        927 |      52 |    0 | 691 |      0 |      1 |    0 |          0 |
+|     (gen_X[0].gen_Y[0].pe)                 |                    pe_b_1031 |        406 |        406 |       0 |    0 |   0 |      0 |      0 |    0 |          0 |
+|     ctrl                                   |                 pe_ctrl_1340 |         47 |         47 |       0 |    0 |  29 |      0 |      0 |    0 |          0 |
+|     iact_unit                              |            pe_iact_unit_1341 |        118 |        110 |       8 |    0 | 122 |      0 |      0 |    0 |          0 |
+|       (iact_unit)                          |            pe_iact_unit_1341 |         41 |         41 |       0 |    0 |  62 |      0 |      0 |    0 |          0 |
+|       gen_two_banks.iact_data_spad         |                 SPad_DP_1363 |         30 |         22 |       8 |    0 |  12 |      0 |      0 |    0 |          0 |
+|       writer                               |      data_pipeline_iact_1364 |         47 |         47 |       0 |    0 |  48 |      0 |      0 |    0 |          0 |
+|     mac_unit                               |             pe_mac_unit_1342 |        141 |        117 |      24 |    0 | 294 |      0 |      0 |    0 |          0 |
+|       (mac_unit)                           |             pe_mac_unit_1342 |         40 |         40 |       0 |    0 | 162 |      0 |      0 |    0 |          0 |
+|       gen_lane[0].add                      |                   adder_1351 |          2 |          2 |       0 |    0 |  20 |      0 |      0 |    0 |          0 |
+|       gen_lane[0].mult                     |              multiplier_1352 |          6 |          6 |       0 |    0 |  16 |      0 |      0 |    0 |          0 |
+|       gen_lane[0].psum_spad                | SPad_DP__parameterized2_1353 |         33 |         21 |      12 |    0 |  20 |      0 |      0 |    0 |          0 |
+|       gen_lane[1].add                      |                   adder_1354 |          2 |          2 |       0 |    0 |  20 |      0 |      0 |    0 |          0 |
+|       gen_lane[1].mult                     |              multiplier_1355 |          6 |          6 |       0 |    0 |  16 |      0 |      0 |    0 |          0 |
+|       gen_lane[1].psum_spad                | SPad_DP__parameterized2_1356 |         32 |         20 |      12 |    0 |  20 |      0 |      0 |    0 |          0 |
+|       lane_tree                            |              adder_tree_1357 |         20 |         20 |       0 |    0 |  20 |      0 |      0 |    0 |          0 |
+|     wght_unit                              |            pe_wght_unit_1343 |        303 |        283 |      20 |    0 | 246 |      0 |      1 |    0 |          0 |
+|       (wght_unit)                          |            pe_wght_unit_1343 |          6 |          6 |       0 |    0 |  96 |      0 |      0 |    0 |          0 |
+|       gen_csc.gen_two_banks.wght_addr_spad | SPad_DP__parameterized1_1344 |        113 |         93 |      20 |    0 |   8 |      0 |      0 |    0 |          0 |
+|       gen_two_banks.wght_data_spad         | SPad_DP__parameterized0_1345 |         76 |         76 |       0 |    0 |   0 |      0 |      1 |    0 |          0 |
+|       writer                               |      data_pipeline_wght_1346 |        108 |        108 |       0 |    0 | 142 |      0 |      0 |    0 |          0 |
++--------------------------------------------+------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+
+

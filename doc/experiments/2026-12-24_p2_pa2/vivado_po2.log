@@ -1,0 +1,11 @@
+2026-12-24 10:43:16 export at e465504 + working tree, PASS_OVERLAP=2
+[OK] Verilog parameters written to /mnt/c/openeye_vivado/p2_pa2_po2/include/regmap_params.vh.
+[OK] Python pack/unpack written to /mnt/c/openeye_vivado/p2_pa2_po2/regmap_pack.py.
+[OK] Pipelined dma_storage module written to /mnt/c/openeye_vivado/p2_pa2_po2/rtl/dma_storage.v.
+[OK] Vivado sources for OpenEye_FPGA written to /mnt/c/openeye_vivado/p2_pa2_po2
+     45 sources, headers in include/, part xczu7ev-ffvc1156-2-e, clock 4.0 ns
+    "PASS_OVERLAP": 2
+2026-12-24 10:43:17 synth+impl start
+2026-12-24 11:01:36 synth+impl exit 0, 18 min
+2026-12-24 11:03:10 done: 1 critical, 0 errors; OPENEYE_RESULT post-synthesis part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.209 ns  fmax~263.8 MHz OPENEYE_RESULT post-route part=xczu7ev-ffvc1156-2-e clock_ns=4 WNS=0.107 ns  fmax~256.9 MHz 
+2026-12-24 11:03:10 compare written

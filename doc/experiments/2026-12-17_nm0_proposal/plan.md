@@ -545,7 +545,7 @@ script và kết quả.
 | Q0 | Trước P0 | Chủ dự án | Chốt D5 (ngưỡng độ chính xác); commit cây làm việc (bước 0). **Xong 2026-12-21:** D5 giữ mặc định (chip ≥ 90,17 % / ≥ 89,17 %) |
 | G0 | Cuối P0 | Dev đo, chủ dự án duyệt | Nhóm cột đúng; 0 vi phạm; độ chính xác 50 % / 25 %. **Duyệt 2026-12-21:** `nm50_ft` 90,43 %, `nm25_sr` 89,76 % (mục 5, "Kết quả P0 và G0") |
 | G1 | Cuối P1 | Dev đo, chủ dự án duyệt | RTL khớp từng bit với khối ngắn; hồi quy; số chu kỳ |
-| Q1 | Sau G1 | Chủ dự án | Bật phương án C mặc định (D9)? **Có, 2026-12-23.** Còn chờ quyết: Làm P2 (sửa RTL)? Chỉ 50 % hay cả 25 % (mức 25 % đổi khoảng 0,9 điểm độ chính xác lấy số chu kỳ đo ở P1.6)? Kết quả P0.7: mặt nạ cố định 12 epoch ≈ SR-STE (chênh 0,33 điểm, không phân biệt được) |
+| Q1 | Sau G1 | Chủ dự án | Bật phương án C mặc định (D9)? **Có, 2026-12-23.** Chỉ 50 % hay cả 25 %? **Cả hai, 2026-12-23:** mọi mô phỏng và phép thử đánh giá chạy trên `nm50_ft` và `nm25_sr`. Làm P2 (sửa RTL)? **Có, 2026-12-23:** phương án PA2, làm hai chặng, dừng báo số đo sau chặng 1 (`doc/experiments/2026-12-23_p2_design.md`). Kết quả P0.7: mặt nạ cố định 12 epoch ≈ SR-STE (chênh 0,33 điểm, không phân biệt được) |
 
 ---
 
@@ -553,7 +553,7 @@ script và kết quả.
 
 | Pha | Việc | Cần trước khi làm |
 |---|---|---|
-| P2 | Đệm đôi SPad iact, để gửi activation lượt sau chồng lên MAC lượt trước (báo cáo mục 7.2: một lượt L3 → 113 / 72) | Thiết kế RTL (module, FSM, tài nguyên), chủ dự án duyệt; hồi quy đầy đủ; Vivado |
+| P2 | Đệm đôi SPad iact, để gửi activation lượt sau chồng lên MAC lượt trước (báo cáo mục 7.2: một lượt L3 → 113 / 72; tính lại 2026-12-23 từ số đo: 105,4 / 84,6, vì báo cáo bỏ sót việc đọc psum) | Thiết kế RTL (module, FSM, tài nguyên): **duyệt 2026-12-23 (PA2, làm hai chặng)**, `doc/experiments/2026-12-23_p2_design.md`; chặng 1 (PA1) đã làm và đo, `doc/experiments/2026-12-23_p2_pa1.md`: cả mạng −13,7 % / −13,6 %; chặng 2 (PA2) đã làm và đo 2026-12-24, `doc/experiments/2026-12-24_p2_pa2.md`: cả mạng −22,9 % / −15,6 % so với mạch cũ, WNS +0,107 ns; **chờ chủ dự án quyết có đổi mặc định sang `PASS_OVERLAP = 2` không**; hồi quy đầy đủ; Vivado |
 | P3 | Giữ weight trong PE với layer vừa dung lượng (báo cáo mục 7.3) | Như P2; kiểm dung lượng RAMB18 bằng tổng hợp |
 | P4 | Activation 8 bit trên đường tới PE | Trước hết đọc bộ chuyển iact: 72 chu kỳ bị chặn bởi độ rộng bus hay bởi `NUM_GLB_IACT` |
 | P0c | Đổi nhãn filter và mặt nạ lồng nhau cho bản dựng khác (báo cáo mục 6.4, 6.5) | Chỉ khi cần chạy trên bản dựng khác bản gốc |

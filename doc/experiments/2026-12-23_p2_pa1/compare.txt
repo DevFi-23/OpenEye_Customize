@@ -1,0 +1,57 @@
+A. whole network, cycles (Verilator)
+model    image     today       PA1   change   compute today       PA1   change   other phases   gate
+nm50_ft      0   645,971   557,389   -13.7 %         471,609   383,027   -18.8 %             +0   <= 572,000: met
+nm50_ft      1   644,722   556,479   -13.7 %         470,360   382,117   -18.8 %             +0   <= 572,000: met
+nm25_sr      0   546,281   471,958   -13.6 %         408,687   334,364   -18.2 %             +0   <= 482,500: met
+nm25_sr      1   545,781   471,927   -13.5 %         408,187   334,333   -18.1 %             +0   <= 482,500: met
+base         0   934,170   934,149    -0.0 %         686,272   686,251    -0.0 %             +0   
+base         1   933,210   933,161    -0.0 %         685,312   685,263    -0.0 %             +0   
+
+B. PASS_OVERLAP = 0 against the runs saved before P2 (2026-12-21, same streams)
+nm50_ft  image 0: 109 values, 0 differ 
+nm50_ft  image 1: 109 values, 0 differ 
+nm25_sr  image 0: 109 values, 0 differ 
+nm25_sr  image 1: 109 values, 0 differ 
+base     image 0: 109 values, 0 differ 
+base     image 1: 109 values, 0 differ 
+
+C. per layer, mean cycles from one pass start to the next (Icarus, image 0)
+         layer passes   today   model     PA1   diff   last condition of the starts
+50 %         0    128   179.7   179.7   179.7   +0.0   {'wght': 127}  empty PEs up to 1
+50 %         1   1024   126.4   103.2   102.2   -1.0   {'psum': 1017, 'iact': 6}  empty PEs up to 4
+50 %         3    512   128.6   105.4   104.4   -1.0   {'psum': 511}  empty PEs up to 4
+50 %         4   1024   119.0    95.7    94.8   -1.0   {'psum': 991, 'iact': 32}  empty PEs up to 14
+50 %         6    256   119.3    96.0    95.0   -0.9   {'psum': 239, 'iact': 16}  empty PEs up to 10
+50 %         7    256   111.2    88.6    87.9   -0.7   {'psum': 174, 'iact': 81}  empty PEs up to 22
+50 %         8    256   111.8    89.0    88.2   -0.7   {'psum': 191, 'iact': 64}  empty PEs up to 22
+50 %        10     64   114.2    91.0    90.2   -0.8   {'psum': 52, 'iact': 11}  empty PEs up to 8
+50 %        11     64   105.0    85.0    84.6   -0.3   {'psum': 22, 'iact': 41}  empty PEs up to 28
+50 %        12     64   105.8    85.6    85.2   -0.4   {'psum': 25, 'iact': 38}  empty PEs up to 20
+50 %        13     64   111.0    88.7    88.0   -0.7   {'psum': 43, 'iact': 20}  empty PEs up to 32
+50 %        14     64   112.4    90.1    89.4   -0.7   {'psum': 44, 'iact': 19}  empty PEs up to 20
+50 %        15     64   116.1    93.2    92.4   -0.8   {'psum': 53, 'iact': 10}  empty PEs up to 8
+50 %        16     15    89.1    89.1    89.1   +0.0   (original flow)  empty PEs up to 6
+25 %         0    128   179.2   179.2   179.2   +0.0   {'wght': 127}  empty PEs up to 1
+25 %         1   1024   105.8    84.3    83.8   -0.5   {'psum': 523, 'iact': 500}  empty PEs up to 4
+25 %         3    512   106.7    84.6    83.9   -0.7   {'psum': 365, 'iact': 146}  empty PEs up to 4
+25 %         4   1024   103.0    83.3    83.1   -0.2   {'psum': 157, 'iact': 866}  empty PEs up to 16
+25 %         6    256   102.8    83.2    83.1   -0.1   {'psum': 31, 'iact': 224}  empty PEs up to 16
+25 %         7    256    99.8    83.0    83.0   -0.0   {'psum': 1, 'iact': 254}  empty PEs up to 22
+25 %         8    256    99.6    83.0    83.0   -0.0   {'psum': 3, 'iact': 252}  empty PEs up to 16
+25 %        10     64   100.7    83.2    83.1   -0.1   {'psum': 4, 'iact': 59}  empty PEs up to 8
+25 %        11     64    98.4    83.1    83.1   -0.0   {'psum': 1, 'iact': 62}  empty PEs up to 28
+25 %        12     64    98.5    83.1    83.1   -0.0   {'psum': 1, 'iact': 62}  empty PEs up to 28
+25 %        13     64    99.9    83.3    83.2   -0.1   {'psum': 6, 'iact': 57}  empty PEs up to 28
+25 %        14     64   100.9    83.3    83.2   -0.1   {'psum': 7, 'iact': 56}  empty PEs up to 8
+25 %        15     64   101.7    83.5    83.3   -0.2   {'psum': 12, 'iact': 51}  empty PEs up to 8
+25 %        16     15    89.7    89.7    89.7   +0.0   (original flow)  empty PEs up to 6
+base         0    128       -       -   179.7      -   {'wght': 127}  empty PEs up to 1
+base         3    512       -       -   196.5      -   {'wght': 511}  empty PEs up to 4
+base         8    256       -       -   160.7      -   {'wght': 255}  empty PEs up to 22
+50 %     compute passes of all layers: today 470,030, model 384,811, measured 381,449
+25 %     compute passes of all layers: today 406,948, model 333,737, measured 332,626
+
+D. fixed distances over all passes of the overlapped layers (min / max)
+  start - last condition (iact / weight end + 3, psum_transmitted + 2): 0 / 0  (8547 passes)
+  start of pass k -> first activation word of pass k+1: 8 / 8  (8547 passes)
+  MAC end of pass k -> first weight word of pass k+1: 4 / 4  (8547 passes)

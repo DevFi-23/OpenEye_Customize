@@ -1,0 +1,15 @@
+none                       wght_unit: ====================== 12 passed, 8 deselected in 54.20s ======================= pe_b: ================ 36 passed, 72 deselected in 100.59s (0:01:40) =================
+data_same_bank             wght_unit: ====================== 12 failed, 8 deselected in 15.84s ======================= pe_b: ====================== 36 failed, 72 deselected in 50.13s ======================
+addr_same_bank             wght_unit: ================== 6 failed, 6 passed, 8 deselected in 40.19s ================== pe_b: =========== 18 failed, 18 passed, 72 deselected in 73.79s (0:01:13) ============
+no_swap                    wght_unit: ====================== 12 failed, 8 deselected in 16.54s ======================= pe_b: ====================== 36 failed, 72 deselected in 46.80s ======================
+always_swap                wght_unit: ====================== 12 failed, 8 deselected in 26.24s ======================= pe_b: ============ 35 failed, 1 passed, 72 deselected in 78.97s (0:01:18) ============
+fresh_kept                 wght_unit: ====================== 12 failed, 8 deselected in 24.41s ======================= pe_b: ============ 35 failed, 1 passed, 72 deselected in 79.07s (0:01:19) ============
+data_read_waits_for_write  wght_unit: ====================== 12 failed, 8 deselected in 18.55s ======================= pe_b: ================= 36 failed, 72 deselected in 75.17s (0:01:15) =================
+addr_read_waits_for_write  wght_unit: ================== 6 failed, 6 passed, 8 deselected in 27.12s ================== pe_b: =========== 17 failed, 19 passed, 72 deselected in 126.98s (0:02:06) ===========
+wght_ready_falls           wght_unit: ====================== 12 passed, 8 deselected in 32.25s ======================= pe_b: ================= 36 failed, 72 deselected in 75.47s (0:01:15) =================
+wght_overlap_all_layers    wght_unit: ====================== 12 passed, 8 deselected in 33.50s ======================= pe_b: ================= 36 failed, 72 deselected in 96.23s (0:01:36) =================
+free_in_wait               wght_unit: ====================== 12 passed, 8 deselected in 31.53s ======================= pe_b: ====================== 36 failed, 72 deselected in 32.77s ======================
+free_ignores_readout       wght_unit: ====================== 12 passed, 8 deselected in 30.31s ======================= pe_b: ====================== 36 failed, 72 deselected in 48.11s ======================
+free_one_cycle_late        wght_unit: ====================== 12 passed, 8 deselected in 29.53s ======================= pe_b: ================= 36 failed, 72 deselected in 62.14s (0:01:02) =================
+param_not_passed           wght_unit: ====================== 12 passed, 8 deselected in 35.91s ======================= pe_b: ====================== 36 failed, 72 deselected in 45.16s ======================
+pe rc 0

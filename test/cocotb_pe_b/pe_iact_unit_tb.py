@@ -12,6 +12,9 @@ Consumer (tok_ready_i): always ready; random; or like the weight block, one toke
 ready consumer the timing is checked too: first token in cycle pass_start + 2 (sparse) / + 1 (dense), then one token
 per cycle. Some passes load the next pass's activations as soon as the last token is visible (all SPad reads done)
 while the consumer is still taking the earlier ones. busy_o must fall within 2 cycles after the last token.
+PASS_OVERLAP = 1 (two banks, doc/experiments/2026-12-23_p2_design.md): the next pass is loaded from any cycle after
+pass_start + 2 on, whatever the reads of the current pass; the tokens and their timing must not notice. Sparse passes
+then go up to 16 positions (N is the writer's count, not the 4-bit address SPad entry of bug #53).
 Environment: SEED, PASSES."""
 import os
 import random
@@ -35,6 +38,7 @@ async def test_random(dut):
     trans = int(dut.TRANS_BITWIDTH_IACT.value)
     slot_w = 12 if sparse else 8
     slots = trans // slot_w
+    banks = int(dut.PASS_OVERLAP.value) != 0
     seed = _env_int("SEED", 1)
     rng = random.Random(seed)
 
@@ -50,7 +54,7 @@ async def test_random(dut):
 
     cycle = 0
     errors = []
-    stats = {"passes": 0, "tokens": 0, "empty": 0, "timed": 0}
+    stats = {"passes": 0, "tokens": 0, "empty": 0, "timed": 0, "during": 0, "full": 0}
 
     async def step(**inputs):
         """Drive the inputs of one cycle (at the falling edge), return the outputs of that cycle after they settle."""
@@ -73,7 +77,7 @@ async def test_random(dut):
         # Sparse: at most 15 positions. With 16 the writer (data_pipeline_iact, unchanged) adds the last group
         # boundary in 4 bits (12 + 4 = 0) and counts positions 13-15 into a fifth address SPad entry, so N from
         # entry addr_max - 1 misses them; PE.v reads N from the same entry (doc/experiments/2026-12-01_s2_2_...).
-        limit = 15 if sparse else 16
+        limit = 15 if sparse and not banks else 16
         while True:
             c0, amax = rng.randint(1, 5), rng.randint(1, 4)
             if c0 * amax <= limit:
@@ -139,7 +143,8 @@ async def test_random(dut):
         expected = [(_u8(v), pos) for pos, v in enumerate(values) if v != 0 or not sparse]
         policy = rng.choice(["always", "always", "random", "wpc2", "wpc3", "wpc8"])
         ready, on_accept, tick = make_ready(policy)
-        overlap = rng.random() < 0.4
+        overlap = rng.random() < (0.8 if banks else 0.4)
+        load_from = rng.choice([1, 1, 2, 3, 5, 9])       # two banks: load after this many cycles of the pass
         got.clear()
         accepted_at.clear()
         for _ in range(rng.randint(0, 2)):
@@ -165,7 +170,14 @@ async def test_random(dut):
             guard += 1
             if not expected and guard > 4:
                 break
-            if overlap and not loaded_next and out["valid"] and out.get("last") == 1 and not last_ready["v"]:
+            if banks and overlap and not loaded_next and guard >= load_from:
+                # two banks: load the next pass while this one is read
+                stats["during"] += int(not got or got[-1][2] != 1)
+                dut.cfg_c0_i.value, dut.cfg_iact_addr_max_i.value = nxt[0], nxt[1]
+                await load(nxt[2], nxt[0], ready, sink)
+                loaded_next = True
+            if not banks and overlap and not loaded_next and out["valid"] and out.get("last") == 1 \
+                    and not last_ready["v"]:
                 # the last token is visible but not taken yet: every SPad read of this pass is done; load the next
                 # pass while the consumer goes on
                 dut.cfg_c0_i.value, dut.cfg_iact_addr_max_i.value = nxt[0], nxt[1]
@@ -178,7 +190,7 @@ async def test_random(dut):
         want = [(v, pos, int(i == len(expected) - 1)) for i, (v, pos) in enumerate(expected)]
         if got != want:
             errors.append(f"pass {p} (C0 {c0}, addr max {amax}, {policy}): tokens {got}, expected {want}")
-        if policy == "always" and want and not overlap:
+        if policy == "always" and want and (banks or not overlap):
             first = 2 if sparse else 1
             times = [t - s for t in accepted_at]
             if times != list(range(first, first + len(want))):
@@ -187,12 +199,17 @@ async def test_random(dut):
         stats["passes"] += 1
         stats["tokens"] += len(got)
         stats["empty"] += int(not want)
+        stats["full"] += int(len(want) == 16)
         if not loaded_next:
             dut.cfg_c0_i.value, dut.cfg_iact_addr_max_i.value = nxt[0], nxt[1]
             await load(nxt[2], nxt[0], lambda: 0, sink_none)
         pending = nxt
         if len(errors) > 10:
             break
-    dut._log.info("seed %d (%s): %d passes, %d tokens, %d empty passes, %d passes timed", seed,
-                  "sparse" if sparse else "dense", stats["passes"], stats["tokens"], stats["empty"], stats["timed"])
+    dut._log.info("seed %d (%s, %d bank%s): %d passes, %d tokens, %d empty passes, %d passes timed, %d loaded during the "
+                  "reads of the previous pass, %d with 16 tokens", seed, "sparse" if sparse else "dense", 1 + banks,
+                  "s" * banks, stats["passes"], stats["tokens"], stats["empty"], stats["timed"], stats["during"],
+                  stats["full"])
+    if banks:
+        assert stats["during"] >= 10, "the test never loaded a pass during the previous one"
     assert not errors, "\n".join(errors)

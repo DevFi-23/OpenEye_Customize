@@ -137,6 +137,12 @@ module OpenEye_FPGA #(
       // (layer_iact_dense) and / or dense 8-bit weights (layer_wght_dense) on hardware built for the sparse formats.
       // 0 (default): the layer bits are ignored and the build behaves exactly as before.
       parameter SPARSITY_RUNTIME_EN = 0,
+      // Overlapped passes (doc/experiments/2026-12-23_p2_design.md): 1 (stage PA1) gives each PE two activation banks,
+      // and a Conv layer sends the activations of pass k+1 while pass k computes; pass_sequencer.v starts the passes.
+      // 2 (stage PA2) adds two weight banks, so the weights of pass k+1 are sent then too, and starts pass k+1 once the
+      // PEs are free instead of when the psums are back (kernels within one cluster row).
+      // FC and GEMM layers keep the original flow. 0 (default): the build behaves exactly as before.
+      parameter PASS_OVERLAP = 0,
       parameter TRANS_BITWIDTH_IACT = 24,
       parameter TRANS_BITWIDTH_WGHT = 8,
       parameter STRIDE_ENABLED = 1,  // 1: use each layer's stride_x/y_reg; 0: stride tied to 1 (smaller). 1 since 2026-11-09
@@ -589,6 +595,9 @@ reg [1023:0] fst_path;
   wire [BRANCHES_CLOG == 0 ? 0 : BRANCHES_CLOG-1:0] choose_iact_buffer_input;                                // Value choose_iact_buffer should take when the host is loading new activations (from dma_storage).
   wire [BRANCHES_CLOG == 0 ? 0 : BRANCHES_CLOG-1:0] choose_iact_buffer_output;                               // Value choose_iact_buffer should take when psums are being written back as activations (from dma_storage).
   wire fully_connected_layer;                                   // When 1: layer is a fully-connected (FC) layer; modifies iact packing and weight/psum addressing (from dma_storage).
+  // Overlapped passes (PASS_OVERLAP): this layer uses them; pass_start comes two cycles after a pass's compute pulse
+  wire        overlap_layer = (PASS_OVERLAP != 0) && !fully_connected_layer && !gemm_mode;
+  wire        pass_start;
   wire pooling;                                             // When 1: skip compute; instead run a 2×2 max-pool on the iact buffer (from dma_storage).
   reg [           BUFFER_WIDTH-1:0] iact_buffer_addr_reg      [IACT_RAM_CELLS-1:0]; // Per-cell read/write address; advanced by the sliding-window logic in CONVERT_IACT.
   reg [           BUFFER_WIDTH-1:0] buffer_addr_temp_reg; // Saved address snapshot used to restart a cell's address in MAXPOOLING_SEND.
@@ -797,7 +806,10 @@ reg [1023:0] fst_path;
   //
   // Delivery detection: a new delivery starts when iact_ready_o_oep_w != all-ones
   // (i.e. at least one PE is still consuming data) and single_iteration is not yet set.
+  // With overlapped passes the PEs always take activations; there pass_start (one cycle per pass) says so instead, in
+  // the cycle in which iact_ready_o_oep_w falls in the original flow. new_pass is the condition of Processes 2 and 5.
   // -----------------------------------------------------------------------
+  wire new_pass = overlap_layer ? pass_start : (iact_ready_o_oep_w != {CLUSTERS*NUM_GLB_IACT{1'b1}});
   always @(posedge clk_i, negedge rst_n) begin
     if (!rst_n) begin
       current_cycle       <= 0;
@@ -809,7 +821,7 @@ reg [1023:0] fst_path;
     end else begin
       single_iteration3 <= 0;
       if (current_cycle <= needed_cycles - 1) begin
-        if (iact_ready_o_oep_w != {CLUSTERS*NUM_GLB_IACT{1'b1}}) begin
+        if (new_pass) begin
           if (!single_iteration) begin
             single_iteration  <= 1;
             single_iteration3 <= 1;
@@ -1281,7 +1293,7 @@ end
           end
         end
         if (current_cycle < needed_cycles - 1) begin
-          if (iact_ready_o_oep_w != {CLUSTERS*NUM_GLB_IACT{1'b1}}) begin
+          if (new_pass) begin
             if (!single_iteration) begin
               for (a = 0; a < CLUSTER_COLUMNS; a=a+1) begin
                 for (b = 0; b < CLUSTER_ROWS; b=b+1) begin
@@ -2773,6 +2785,8 @@ end
       .iact_enable_i_oep_w(iact_enable_i_oep_w),
       .compute_reg(compute_reg),
       .status_reg_enable_reg(status_reg_enable_reg),
+      .overlap_layer(overlap_layer),
+      .pass_start(pass_start),
       .fsm_current_state(fsm_current_state),
       .psum_size_x(psum_size_x),
       .psum_size_y(psum_size_y),
@@ -3391,6 +3405,7 @@ end
         .IACT_SPARSITY_EN(IACT_SPARSITY_EN),
         .WGHT_SPARSITY_EN(WGHT_SPARSITY_EN),
         .SPARSITY_RUNTIME_EN(SPARSITY_RUNTIME_EN),
+        .PASS_OVERLAP(PASS_OVERLAP),
 
         .DATA_IACT_BITWIDTH(DATA_IACT_BITWIDTH),
         .DATA_PSUM_BITWIDTH(DATA_PSUM_BITWIDTH),
@@ -3461,6 +3476,10 @@ end
         .raw_wght_i                   (fully_connected_layer | gemm_mode),
         .iact_dense_i                 (rt_iact_dense),
         .wght_dense_i                 (rt_wght_dense),
+        .pass_overlap_i               (overlap_layer),
+        // Process 5 sends the weights again for every pass except in such a layer
+        .wght_once_i                  ((iact_channel_max_cycles == 1) && (needed_wght_cycles == 1)),
+        .pass_start_o                 (pass_start),
         .fraction_bit_i               (fraction_bit_reg),
         .needed_cycles_i              (needed_cycles),
         .needed_x_cls_i               (needed_x_cls_reg),

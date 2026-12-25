@@ -10,7 +10,7 @@
 /// The processing element built from blocks (step S2.4 of the sparsity split, doc/experiments/2026-11-30_pe_b_interface.md,
 /// doc/experiments/2026-12-01_s2_4_pe_b.md): pe_ctrl (pass control), pe_iact_unit (activations -> tokens),
 /// pe_wght_unit (tokens -> MAC beats), pe_mac_unit (MACs, psums, read-out). Same parameters and ports as the former
-/// PE.v; PE_cluster.v instantiates it by default (PE_MODULE macro). PE.v was removed on 2026-12-02 (step D,
+/// PE.v (plus free_next_o, stage PA2 of P2); PE_cluster.v instantiates it by default (PE_MODULE macro). PE.v was removed on 2026-12-02 (step D,
 /// doc/experiments/2026-12-02_pe_b_default.md; last version in commit cba1714); "PE.v" in the comments of the pe_*
 /// files refers to that version.
 ///
@@ -51,6 +51,7 @@ module pe_b #(
     parameter integer IACT_SPARSITY_EN = SPARSITY_EN,
     parameter integer WGHT_SPARSITY_EN = SPARSITY_EN,
     parameter integer SPARSITY_RUNTIME_EN = 0,
+    parameter integer PASS_OVERLAP = 0,   // != 0: a pass is loaded while the previous one computes (1 iacts, 2 also weights)
     localparam integer WGHT_WORDWIDTH_SINGLE = (WGHT_SPARSITY_EN != 0) ? (DATA_WGHT_BITWIDTH + DATA_WGHT_IGNORE_ZEROS)
                                                                          : DATA_WGHT_BITWIDTH,
     localparam integer WGHT_DATA_DATA = WGHT_WORDWIDTH_SINGLE * PARALLEL_MACS,
@@ -79,7 +80,8 @@ module pe_b #(
     output                                            iact_pass_ready_o,
     output     [              DATA_IACT_BITWIDTH-1:0] iact_pass_data_o,
     output                                            iact_pass_enable_o,
-    input                                             iact_pass_ready_i
+    input                                             iact_pass_ready_i,
+    output                                            free_next_o   // idle in the next cycle unless a pass starts (pe_ctrl.v)
 );
 
   localparam integer FILTERS_M0_BITS = $clog2(WGHT_ADDR_ADDR + 1) + 1;
@@ -181,6 +183,7 @@ module pe_b #(
       .CSC_TIMING     (WGHT_SPARSITY_EN),
       .IACT_SPARSE    (IACT_SPARSITY_EN),
       .SPARSITY_RUNTIME_EN(SPARSITY_RUNTIME_EN),
+      .PASS_OVERLAP   (PASS_OVERLAP),
       .PARALLEL_MACS  (PARALLEL_MACS),
       .FILTERS_M0_BITS(FILTERS_M0_BITS),
       .IACT_ADDR_DATA (IACT_ADDR_DATA),
@@ -215,6 +218,7 @@ module pe_b #(
       .wght_ready_o       (wght_ready_o),
       .psum_select_o      (psum_select),
       .psum_enable_i      (psum_enable_i),
+      .free_next_o        (free_next_o),
       .state_o            (state_code)
   );
 
@@ -224,7 +228,8 @@ module pe_b #(
       .DATA_IACT_BITWIDTH (DATA_IACT_BITWIDTH),
       .DATA_IACT_OVERHEAD (DATA_IACT_OVERHEAD),
       .IACT_DATA_ADDR     (IACT_DATA_ADDR),
-      .IACT_ADDR_ADDR     (IACT_ADDR_ADDR)
+      .IACT_ADDR_ADDR     (IACT_ADDR_ADDR),
+      .PASS_OVERLAP       (PASS_OVERLAP)
   ) iact_unit (
       .clk_i              (clk_i),
       .rst_ni             (rst_ni),
@@ -256,7 +261,8 @@ module pe_b #(
       .DATA_WGHT_IGNORE_ZEROS(DATA_WGHT_IGNORE_ZEROS),
       .WGHT_DATA_ADDR        (WGHT_DATA_ADDR),
       .WGHT_ADDR_ADDR        (WGHT_ADDR_ADDR),
-      .PSUM_ADDR             (PSUM_ADDR)
+      .PSUM_ADDR             (PSUM_ADDR),
+      .PASS_OVERLAP          (PASS_OVERLAP)
   ) wght_unit (
       .clk_i         (clk_i),
       .rst_ni        (rst_ni),

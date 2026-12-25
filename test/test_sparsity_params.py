@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: SHL-2.1
 """Step S1 of the sparsity split (doc/experiments/2026-11-30_split_sparsity_en.md): IACT_SPARSITY_EN / WGHT_SPARSITY_EN
 in the Python parameters and in the generated parameters_FPGA.vh; since 2026-12-05 also (0, 1) and the runtime formats
-(SPARSITY_RUNTIME_EN, open_eye.layer_formats; doc/experiments/2026-12-05_runtime_sparsity.md). No simulation."""
+(SPARSITY_RUNTIME_EN, open_eye.layer_formats; doc/experiments/2026-12-05_runtime_sparsity.md) and since 2026-12-23
+PASS_OVERLAP (doc/experiments/2026-12-23_p2_design.md). No simulation."""
 import pytest
 
 from open_eye.open_eye_parameters import OpenEyeParameters, check_sparsity_pair
@@ -10,7 +11,7 @@ import open_eye.layer_formats as lf
 import open_eye.vh_file_creator as vh_file_creator
 
 FLAGS = ("SPARSITY_EN", "IACT_SPARSITY_EN", "WGHT_SPARSITY_EN")
-ENVS = FLAGS + ("SPARSITY_RUNTIME_EN", "OPENEYE_LAYER_MODES")
+ENVS = FLAGS + ("SPARSITY_RUNTIME_EN", "OPENEYE_LAYER_MODES", "PASS_OVERLAP")
 
 
 @pytest.fixture
@@ -72,6 +73,20 @@ def test_runtime_flag(clean_env):
     assert OpenEyeParameters().SPARSITY_RUNTIME_EN == 1
     clean_env.setenv("SPARSITY_RUNTIME_EN", "2")
     with pytest.raises(ValueError):
+        OpenEyeParameters()
+
+
+def test_pass_overlap_flag(clean_env, tmp_path):
+    for value in (None, "0", "1", "2"):
+        if value is not None:
+            clean_env.setenv("PASS_OVERLAP", value)
+        p = OpenEyeParameters()
+        assert p.PASS_OVERLAP == int(value or 0)
+        path = tmp_path / f"parameters_{value}.vh"
+        vh_file_creator.create_vh_file(p, str(path), toplevel="OpenEye_FPGA")
+        assert f"parameter PASS_OVERLAP = {int(value or 0)},\n" in path.read_text()
+    clean_env.setenv("PASS_OVERLAP", "3")
+    with pytest.raises(ValueError, match="PASS_OVERLAP"):
         OpenEyeParameters()
 
 

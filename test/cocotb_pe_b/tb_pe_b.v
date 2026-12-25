@@ -11,6 +11,7 @@ module tb_pe_b #(
     parameter integer WGHT_SPARSITY_EN    = 1,
     parameter integer TRANS_BITWIDTH_IACT = 24,
     parameter integer SPARSITY_RUNTIME_EN = 0,
+    parameter integer PASS_OVERLAP        = 0,
     localparam integer WGHT_DATA_DATA     = 2 * ((WGHT_SPARSITY_EN != 0) ? 12 : 8)
 ) (
     input                            clk_i,
@@ -29,7 +30,8 @@ module tb_pe_b #(
     output                           wght_ready,
     output                           psum_ready,
     output [                   19:0] psum_data,
-    output                           psum_enable
+    output                           psum_enable,
+    output                           free_next
 );
 
   /* verilator lint_off UNUSEDSIGNAL */
@@ -43,6 +45,7 @@ module tb_pe_b #(
       .IACT_SPARSITY_EN   (IACT_SPARSITY_EN),
       .WGHT_SPARSITY_EN   (WGHT_SPARSITY_EN),
       .SPARSITY_RUNTIME_EN(SPARSITY_RUNTIME_EN),
+      .PASS_OVERLAP       (PASS_OVERLAP),
       .NUM_GLB_IACT       (1),
       .IS_TOPLEVEL        (0),
       .SERIAL             (1),
@@ -60,7 +63,7 @@ module tb_pe_b #(
       .psum_ready_i(psum_ready_i), .compute_i(compute_i), .enable_stream_i(enable_stream_i),
       .data_stream_i(data_stream_i), .iact_pass_data_i(8'd0), .iact_pass_enable_i(1'b0),
       .iact_pass_ready_o(pass_ready), .iact_pass_data_o(pass_data), .iact_pass_enable_o(pass_en),
-      .iact_pass_ready_i(1'b0)
+      .iact_pass_ready_i(1'b0), .free_next_o(free_next)
   );
 
 endmodule

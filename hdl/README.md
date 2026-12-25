@@ -75,6 +75,7 @@ OpenEye_FPGA                         top: DMA, các bộ đệm lớn, FSM đi�
 ├── ring_buffer_pipelined            hàng đợi vòng cho max-pooling
 │   └── RAM_DP
 └── OpenEye_Parallel                 lõi tính: lưới cluster + FSM phát cấu hình cho PE
+    ├── pass_sequencer               chỉ khi PASS_OVERLAP ≠ 0: quyết định lúc bắt đầu lượt kế tiếp
     └── OpenEye_Cluster[cc][cr]
         ├── GLB_cluster              SERIAL=1: chỉ đi thẳng (không có RAM)
         ├── router_iact[NUM_GLB_IACT]   (trừ khi chỉ có 1 cluster)
@@ -88,10 +89,10 @@ OpenEye_FPGA                         top: DMA, các bộ đệm lớn, FSM đi�
                 ├── pe_ctrl          FSM của PE, giải mã cấu hình
                 ├── pe_iact_unit     ghi/đọc SPad iact
                 │   ├── data_pipeline_iact
-                │   └── SPad_SP ×2  (địa chỉ, dữ liệu)
+                │   └── SPad_SP ×2  (địa chỉ, dữ liệu); PASS_OVERLAP ≠ 0: SPad_DP ×1 (dữ liệu, hai ngăn)
                 ├── pe_wght_unit     ghi/đọc SPad weight (CSC hoặc dense)
                 │   ├── data_pipeline_wght
-                │   └── SPad_SP ×2
+                │   └── SPad_SP ×2; PASS_OVERLAP ≥ 2: SPad_DP ×2 (hai ngăn)
                 └── pe_mac_unit      PARALLEL_MACS làn nhân-cộng + SPad psum
                     ├── multiplier, adder (mỗi làn)
                     ├── SPad_DP (psum)
@@ -106,6 +107,7 @@ OpenEye_FPGA                         top: DMA, các bộ đệm lớn, FSM đi�
 |---|---|---|---|
 | `OpenEye_FPGA.v` | OpenEye_FPGA | Top: DMA, FSM layer, bộ đệm iact/weight/psum, pooling, ghi ngược | Có (top) |
 | `OpenEye_Parallel.v` | OpenEye_Parallel | Lưới cluster, FSM phát 3 word cấu hình cho mọi PE, FSM tính | Có |
+| `pass_sequencer.v` | pass_sequencer | Ba cờ (iact, weight, psum) quyết định lúc bắt đầu lượt kế tiếp của layer chồng lượt | Khi `PASS_OVERLAP ≠ 0` |
 | `OpenEye_Cluster.v` | OpenEye_Cluster | Một cluster: PE_cluster + GLB + router + delay | Có |
 | `PE_cluster.v` | PE_cluster | Mảng 3×4 PE, nối iact/weight/psum giữa các PE | Có |
 | `pe_b.v` | pe_b | PE mặc định (sparse/dense, PARALLEL_MACS làn) | Có |
@@ -175,6 +177,7 @@ Vivado dùng header sinh ra (cột "cấu hình baseline", xem `tools/export_viv
 | `SPARSITY_EN` | 1 | 1 | Bật sparse (đặt cả hai cờ dưới) |
 | `IACT_SPARSITY_EN` / `WGHT_SPARSITY_EN` | = SPARSITY_EN | 1 / 1 | Sparse riêng cho iact / weight (4 tổ hợp đều build được) |
 | `SPARSITY_RUNTIME_EN` | 0 | 0 | 1 = từng layer được chọn dense lúc chạy |
+| `PASS_OVERLAP` | 0 | 0 | 1 = layer Conv gửi iact của lượt sau trong lúc lượt trước đang tính; 2 = gửi cả weight, và lượt sau bắt đầu ngay khi các PE rảnh (mục 7.6); 0 = như cũ |
 | `STRIDE_ENABLED` | 1 | 1 | Hỗ trợ stride > 1 (+~155 LUT) |
 | `BIAS_PER_FILTER_EN` | 1 | 1 | Bias theo filter (bảng bias + tái tạo bias) |
 | `CHANNEL_CYCLE_WIDTH` | 10 | 10 | Độ rộng bộ đếm kênh (đến 1023 vòng kênh) |
@@ -549,7 +552,7 @@ FSM `fsm_psum_current_state`:
 | Mã | Trạng thái | Việc làm |
 |---|---|---|
 | 0 | `PSUM_IDLE` | Nạp bias vào bộ đệm psum (từ DMA khi `GET_BIAS`; FC và conv đi hai nhánh khác nhau); tái tạo bias từ `bias_table` (`bias_regen`) |
-| 1 | `WAIT_TO_SEND_READY_SIGNAL` | Chờ 16 chu kỳ sau khi luồng weight/iact hết `enable` |
+| 1 | `WAIT_TO_SEND_READY_SIGNAL` | Chờ 16 chu kỳ sau khi luồng weight/iact hết `enable`; layer chồng lượt: chờ 14 chu kỳ kể từ xung `compute` của lượt |
 | 2 | `CALCULATE_PSUM` | Đọc bộ đệm psum, đưa vào làm `psum_data_i` cho các PE đầu chuỗi (qua router psum); dùng `all_psum_ready` (bug #49: `chain_ready_terms`); `filters + 1` chu kỳ |
 | 3 | `PSUM_GET_RESULTS` | Ghi `psum_data_o` từ mảng PE (sau `delay_cluster`) vào bộ đệm; `storage_cycles`, `psum_buffer_addr_storage += filters`; lặp đến `needed_cycles` |
 | 4 | `WAIT_FOR_SENDING_RESULTS` | Chờ top sẵn sàng xuất |
@@ -567,10 +570,24 @@ tra ready với số GLB lẻ), #36 (độ rộng đọc ra), #49.
   (word gửi trước nằm ở bit cao):
   - FIRST → bit 26..18: `{raw_wght, x_line_rep, iact_addr_max (= kernel_size_y)}`
   - SECOND → bit 17..9: `{iact_dense, channels_per_pe (c0)}`
-  - THIRD → bit 8..0: `{wght_dense, filters (m0)}`
+  - THIRD → bit 8..0: `{wght_dense, pass_overlap, filters (m0)}` (bit 7 = chồng lượt)
 - **FSM tính** `MAIN_IDLE / COMPUTING`: đếm `finished_cycles`; mỗi lượt đặt
   `compute_cluster_i_reg = compute_mask`; ngắt chu kỳ khi
   `cycle_break_counter >= needed_y_cls*2`.
+- **Chồng lượt** (`PASS_OVERLAP ≥ 1`, chỉ layer Conv; FC và GEMM giữ đường cũ): iact của lượt
+  k+1 được gửi trong lúc lượt k đang tính, vì mỗi PE có hai ngăn SPad iact. Khi đó không còn
+  suy ra được "lượt mới" từ `ready` của PE, nên `pass_sequencer` giữ ba cờ, xoá ở mỗi lần bắt
+  đầu: iact của lượt đã gửi hết và im lặng `2*needed_y_cls + 1` chu kỳ; weight cũng vậy (hoặc
+  chỉ lượt đầu, nếu layer gửi weight một lần); `psum_transmitted` đã lên. Đủ ba cờ thì phát
+  xung `compute`, và 2 chu kỳ sau báo `pass_start` cho `OpenEye_FPGA` (Tiến trình 2, 5) và
+  `psum_pipeline`. Thiết kế và số đo: `doc/experiments/2026-12-23_p2_design.md`,
+  `doc/experiments/2026-12-23_p2_pa1.md`.
+- **Bắt đầu sớm** (`PASS_OVERLAP = 2`, `doc/experiments/2026-12-24_p2_pa2.md`): weight cũng có
+  hai ngăn nên được gửi cùng lúc với iact. Từ lượt thứ hai của layer, cờ psum được thay bằng
+  "mọi PE đã rảnh" (`pes_idle_o` của các cluster: đã hạ xuống từ lần bắt đầu trước và nay lên
+  lại), sớm hơn lúc psum về hết bộ đệm tới 24 chu kỳ; `psum_pipeline` vẫn thu psum của lượt k
+  trong lúc lượt k+1 tính. Kernel trải trên nhiều hàng cluster (`needed_y_cls > 1`) đổi router
+  psum ở đầu lượt nên vẫn chờ `psum_transmitted`.
 - **FSM weight** `READY / BUSY`.
 - **Lưới cluster** (`gen_x`, `gen_y`):
   - iact: nối ngang vòng tròn tới cluster `(cc+1) % CLUSTER_COLUMNS`, và nối dọc
@@ -668,6 +685,10 @@ psum_select`.
 - Giải mã `stream_data` (27 bit): `m0 = [5:0]`, `c0 = [12:9]`,
   `iact_addr_max = [18 +: ...]`, `x_line_rep = [25:22]`, `raw_wght = [26]`;
   `csc = WGHT_SPARSE & ~(RUNTIME & [8])`; `iact_sparse = IACT_SPARSE & ~(RUNTIME & [17])`.
+- Layer chồng lượt (`PASS_OVERLAP ≠ 0` và `stream_data[7]`): `iact_ready` luôn bằng 1, empty
+  pass không hạ `wght_ready`. `PASS_OVERLAP ≥ 2`: `wght_ready` cũng luôn bằng 1.
+- `free_next_o`: chu kỳ sau PE rảnh (nếu không có lượt nào bắt đầu); `PE_cluster` gom 12 PE
+  qua một thanh ghi thành `pes_idle_o`.
 - Cờ `iact_set`/`wght_set` (SPad đã được nạp), `compute_pending`. Bắt đầu tính khi cả hai
   SPad có dữ liệu; nếu một SPad rỗng → **empty pass** (giữ 16 chu kỳ, không tính).
 - FSM `S_IDLE → S_RUN → S_WAIT → S_SEND` (+ `S_EMPTY`). Dense-dense kết thúc khi đếm đủ
@@ -683,6 +704,8 @@ psum_select`.
 - Phía đọc: phát luồng **token** `{value, col, last}` qua FIFO 2 entry; `col` = tag (sparse)
   hoặc chỉ số (dense). Số token `N = addrSPad[addr_max-1]` (sparse) hoặc
   `c0 × addr_max` (dense). Token đầu ra ở `s+2` (sparse) / `s+1` (dense).
+- `PASS_OVERLAP ≠ 0`: SPad dữ liệu có hai ngăn (`SPad_DP`, bit địa chỉ cao = ngăn); đầu mỗi
+  lượt hai ngăn đổi vai, `N` sparse là số iact bộ ghi đã đếm (không dựng SPad địa chỉ).
 
 **`pe_wght_unit`**:
 
@@ -695,6 +718,8 @@ psum_select`.
 - Mỗi beat gồm: giá trị iact, `PARALLEL_MACS` weight, `PARALLEL_MACS` địa chỉ psum
   (CSC: `base + overhead (+1 mỗi làn)`; dense: `k × PM + p`), `lane_en` (dense: `< m0`),
   `last_beat`, `done`, `read_last_word`.
+- `PASS_OVERLAP ≥ 2`: cả hai SPad có hai ngăn (`SPad_DP`); đầu lượt chỉ đổi ngăn nếu có weight
+  mới từ lần đổi trước, nên layer gửi weight một lần đọc mãi một ngăn.
 
 **`pe_mac_unit`**:
 
@@ -874,7 +899,8 @@ xem bug #58 ở mục 11).
 
 Đo thời gian từng pha: biến môi trường `OPENEYE_PROFILE` (xem
 `doc/perf/baseline_2026-11-18`). Kết quả đo cho thấy pha nạp và pha tính **không chồng
-lên nhau** (FSM chạy tuần tự).
+lên nhau** (FSM chạy tuần tự). Bản dựng `PASS_OVERLAP = 1` chồng việc gửi iact của lượt sau
+lên lượt đang tính, `PASS_OVERLAP = 2` chồng cả weight và việc trả psum.
 
 ---
 
@@ -953,7 +979,8 @@ sau `stream_data`, hoặc không cho Vivado gộp các thanh ghi trùng nhau).
 - **Mode router không xoay trong lúc tính** (nhánh xoay chỉ chạy ở mã trạng thái 12).
 - **`delay_cluster`** luôn 22 tầng, bỏ qua cổng chọn độ trễ.
 - **`GLB_cluster`** không có RAM khi `SERIAL = 1`; `SERIAL = 0` chưa được kiểm chứng.
-- **FSM tuần tự**: nạp weight/iact và tính không chồng lên nhau.
+- **FSM tuần tự**: nạp weight/iact và tính không chồng lên nhau (trừ bản dựng
+  `PASS_OVERLAP ≥ 1`, mục 7.6).
 - **Ràng buộc phía phần mềm** (bị chặn trong Python, không phải lỗi RTL đang mở):
   pooling chiều rộng lẻ (#57) và > 64; số kênh lớp giữa/Dense nên là bội của 4 (#45);
   lượt weight không đều (#40). Danh sách đầy đủ: `README_FI.md` và `doc/experiments/`.
